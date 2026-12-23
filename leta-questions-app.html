@@ -699,6 +699,30 @@
     .stepnav{display:none;}
   }
 
+
+  /* ---------- drop zone ---------- */
+  .droptarget{
+    border:1px dashed #44444C;border-radius:4px;
+    padding:30px 20px;margin:26px 0 0;text-align:center;
+    color:var(--muted);background:#08080A;
+  }
+  .droptarget p{margin:0 0 8px;font-size:19px;color:var(--ink);}
+  .droptarget span{font-size:16px;}
+  .droptarget.over{border-color:var(--gold);border-style:solid;background:#17090B;}
+
+  .dropactions{display:flex;align-items:center;gap:18px;margin-top:26px;flex-wrap:wrap;}
+  .dropactions .big{flex:0 0 auto;}
+  .dropstatus{font-size:17px;color:var(--muted);}
+  .dropstatus.good{color:var(--gold);}
+
+  .droplist .item{
+    border:1px solid var(--line);border-radius:4px;
+    padding:16px 18px;margin-bottom:12px;background:#08080A;
+  }
+  .droplist .item b{display:block;font-size:19px;color:var(--ink);margin-bottom:4px;}
+  .droplist .item span{font-size:16px;color:var(--muted);}
+  .dropempty{color:var(--muted);margin:0;}
+
 </style>
 </head>
 <body>
@@ -1311,6 +1335,52 @@
     </div>
   </section>
 
+  <!-- ============ DROP ZONE ============ -->
+  <section data-tab="Drop Zone" id="paneDrop">
+    <div class="sec-head">
+      <span class="sec-num">DROP ZONE</span>
+      <h2>Anything you have written</h2>
+      <p class="sub">Paste it here and it is saved. Nothing is lost, nothing needs tidying first.</p>
+    </div>
+
+    <div class="q">
+      <p class="qnum">What this is for</p>
+      <h3>Put the raw material somewhere safe</h3>
+      <p>Chapters, notes, things you wrote with ChatGPT, voice notes you typed up, a thought at two in the morning. Anything that might belong in the book.</p>
+      <p>It does not have to be finished, titled, or good. Getting it out of twelve different apps and into one place is the whole point.</p>
+    </div>
+
+    <div class="q" id="dropcard">
+      <p class="qnum">Drop it in</p>
+      <h3>Paste or drop a file</h3>
+
+      <label class="field-label" for="dropTitle">What is it? A few words is plenty.</label>
+      <input type="text" id="dropTitle" placeholder="Chapter on boundaries, or just: notes from Tuesday">
+
+      <label class="field-label" for="dropNote">Anything you want to say about it (optional)</label>
+      <input type="text" id="dropNote" placeholder="Rough. Second half is the good bit.">
+
+      <div id="dropTarget" class="droptarget">
+        <p>Drag a text file here, or just paste below</p>
+        <span>.txt, .md and .rtf can be dropped. Word and PDF need pasting for now.</span>
+      </div>
+
+      <label class="field-label" for="dropText">The text</label>
+      <textarea id="dropText" placeholder="Paste here. There is no length limit." style="min-height:300px;"></textarea>
+
+      <div class="dropactions">
+        <button type="button" class="big" id="dropSave">Save this</button>
+        <span class="dropstatus" id="dropStatus"></span>
+      </div>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Your file</p>
+      <h3>What you have saved</h3>
+      <div id="dropList" class="droplist"><p class="dropempty">Nothing yet.</p></div>
+    </div>
+  </section>
+
   <!-- ============ SECTION 6 ============ -->
   <section data-tab="What's next" id="pane7">
     <div class="sec-head">
@@ -1645,7 +1715,7 @@
   }
 
   function where(){
-    return mode === "cloud" ? "saved" : "saving...";
+    return mode === "cloud" ? "saved" : "saves as you type";
   }
 
   function updateStatus(justSaved){
@@ -2019,6 +2089,120 @@
     if(b.querySelector("svg")) return;
     b.insertBefore(window.OOTO_SVG(window.OOTO_ICONS[i % 9]), b.firstChild);
   });
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var E = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
+  var KEYNAME = "ooto-leta";
+  var LOG = "ooto_leta_drops_v1";
+
+  var title = document.getElementById("dropTitle");
+  var note  = document.getElementById("dropNote");
+  var text  = document.getElementById("dropText");
+  var btn   = document.getElementById("dropSave");
+  var stat  = document.getElementById("dropStatus");
+  var list  = document.getElementById("dropList");
+  var zone  = document.getElementById("dropTarget");
+  if(!btn || !text) return;
+
+  function log(){
+    try{ return JSON.parse(window.localStorage.getItem(LOG) || "[]"); }catch(e){ return []; }
+  }
+  function writeLog(a){
+    try{ window.localStorage.setItem(LOG, JSON.stringify(a.slice(0,200))); }catch(e){}
+  }
+  function human(n){
+    if(n < 1000) return n + " characters";
+    if(n < 1000000) return Math.round(n/100)/10 + "k characters";
+    return Math.round(n/100000)/10 + "M characters";
+  }
+  function when(iso){
+    try{ return new Date(iso).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }
+    catch(e){ return ""; }
+  }
+  function render(){
+    var a = log();
+    if(!a.length){ list.innerHTML = '<p class="dropempty">Nothing yet.</p>'; return; }
+    list.innerHTML = "";
+    a.forEach(function(d){
+      var el = document.createElement("div");
+      el.className = "item";
+      var b = document.createElement("b"); b.textContent = d.title || "Untitled";
+      var s = document.createElement("span");
+      s.textContent = when(d.when) + "  \u00b7  " + human(d.characters) + (d.note ? "  \u00b7  " + d.note : "");
+      el.appendChild(b); el.appendChild(s);
+      list.appendChild(el);
+    });
+  }
+
+  function say(msg, good){
+    stat.textContent = msg;
+    stat.className = "dropstatus" + (good ? " good" : "");
+  }
+
+  btn.addEventListener("click", function(){
+    var body = text.value.trim();
+    if(!body){ say("There is nothing in the box yet."); return; }
+    btn.disabled = true;
+    say("Saving...");
+    var payload = JSON.stringify({
+      key: KEYNAME, kind: "drop",
+      title: (title.value || "").trim() || "Untitled",
+      note: (note.value || "").trim(),
+      text: body
+    });
+    fetch(E, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:payload})
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        btn.disabled = false;
+        if(!res || !res.ok){ say("That did not save. Try again, or copy it somewhere safe first."); return; }
+        var a = log();
+        a.unshift({when: res.saved, title: (title.value||"").trim() || "Untitled",
+                   note: (note.value||"").trim(), characters: res.characters});
+        writeLog(a); render();
+        text.value = ""; title.value = ""; note.value = "";
+        say("Saved. " + human(res.characters) + ".", true);
+      })
+      .catch(function(){
+        btn.disabled = false;
+        say("That did not save. Check you are online, then try again.");
+      });
+  });
+
+  function readFile(f){
+    if(!f) return;
+    if(f.size > 8 * 1024 * 1024){ say("That file is very large. Paste the text instead."); return; }
+    var r = new FileReader();
+    r.onload = function(){
+      text.value = String(r.result || "");
+      if(!title.value) title.value = f.name.replace(/\.[^.]+$/, "");
+      say("File read. Press Save this.", true);
+    };
+    r.onerror = function(){ say("Could not read that file. Try pasting the text."); };
+    r.readAsText(f);
+  }
+
+  ["dragenter","dragover"].forEach(function(ev){
+    zone.addEventListener(ev, function(e){ e.preventDefault(); zone.classList.add("over"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    zone.addEventListener(ev, function(e){ e.preventDefault(); zone.classList.remove("over"); });
+  });
+  zone.addEventListener("drop", function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    readFile(f);
+  });
+  zone.addEventListener("click", function(){
+    var i = document.createElement("input");
+    i.type = "file"; i.accept = ".txt,.md,.markdown,.rtf,text/plain";
+    i.addEventListener("change", function(){ readFile(i.files && i.files[0]); });
+    i.click();
+  });
+
+  render();
 })();
 </script>
 </body>
