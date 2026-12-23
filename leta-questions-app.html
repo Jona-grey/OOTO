@@ -1603,6 +1603,101 @@
   }
   @media print{ .secmark{ height:64px; } .qb-mark{ display:none; } }
 
+
+  /* ---------- the sticky drop ---------- */
+  #capBtn{
+    position:fixed; right:18px; z-index:900;
+    bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+    width:62px; height:62px; border-radius:50%;
+    border:0; background:#C2101A; color:#fff; cursor:pointer;
+    box-shadow:0 8px 24px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.2);
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .18s ease, box-shadow .18s ease, opacity .25s ease;
+  }
+  #capBtn svg{ width:26px; height:26px; stroke:#fff; stroke-width:2.4; stroke-linecap:round; fill:none; }
+  #capBtn:active{ transform:scale(.93); }
+  #capBtn.hide{ opacity:0; pointer-events:none; transform:scale(.8); }
+  @media (min-width:900px){ #capBtn{ right:32px; bottom:32px; } }
+
+  #capBack{
+    position:fixed; inset:0; z-index:950; background:rgba(10,6,7,.55);
+    opacity:0; transition:opacity .25s ease;
+  }
+  #capBack.on{ opacity:1; }
+
+  #capSheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:960;
+    background:#fff; border-radius:20px 20px 0 0;
+    padding:10px 22px calc(28px + env(safe-area-inset-bottom, 0px));
+    max-height:88vh; max-height:88dvh; overflow-y:auto;
+    box-shadow:0 -10px 40px rgba(0,0,0,.25);
+    transform:translateY(100%); transition:transform .3s cubic-bezier(.22,.9,.3,1);
+  }
+  #capSheet.on{ transform:translateY(0); }
+  @media (min-width:760px){
+    #capSheet{ left:50%; right:auto; width:600px; transform:translate(-50%,100%); border-radius:20px 20px 0 0; }
+    #capSheet.on{ transform:translate(-50%,0); }
+  }
+  .cap-grip{ width:44px; height:5px; border-radius:3px; background:#D8D4CE; margin:0 auto 18px; }
+  #capSheet h3{ font-size:25px; margin:0 0 6px; letter-spacing:-.01em; }
+  #capSheet .cap-sub{ font-size:16px; color:#5C5852; margin:0 0 20px; line-height:1.5; }
+
+  .cap-choice{
+    display:flex; align-items:center; gap:16px; width:100%; text-align:left;
+    background:#fff; border:1.5px solid #E2DED7; border-radius:12px;
+    padding:17px 18px; margin-bottom:12px; cursor:pointer; min-height:72px;
+    transition:border-color .16s ease, background .16s ease;
+  }
+  .cap-choice:active{ background:#FAF8F5; border-color:#C2101A; }
+  .cap-ico{
+    flex:0 0 auto; width:42px; height:42px; border-radius:50%;
+    background:#F6F3EE; color:#C2101A; font-size:19px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cap-choice b{ display:block; font-size:18px; font-weight:600; margin-bottom:2px; }
+  .cap-choice i{ display:block; font-style:normal; font-size:14.5px; color:#6B665F; }
+
+  .cap-back{
+    background:none; border:0; color:#6B665F; font-size:15px;
+    padding:4px 0 14px; cursor:pointer; font-family:inherit;
+  }
+  .cap-back::before{ content:"\2190\00a0"; }
+
+  #capSheet textarea, #capSheet input{
+    width:100%; font-family:inherit; font-size:17px; line-height:1.55;
+    border:1.5px solid #E2DED7; border-radius:10px; padding:14px;
+    margin-bottom:12px; background:#fff; color:#1A1714; box-sizing:border-box;
+  }
+  #capSheet textarea{ min-height:190px; resize:vertical; }
+  #capSheet #capWhy{ min-height:88px; }
+  #capSheet textarea:focus, #capSheet input:focus{ outline:2px solid #C2101A; outline-offset:1px; border-color:#C2101A; }
+
+  .cap-save{
+    width:100%; min-height:56px; font-family:inherit; font-size:18px; font-weight:600;
+    background:#C2101A; color:#fff; border:0; border-radius:10px; cursor:pointer;
+  }
+  .cap-save:disabled{ opacity:.55; }
+  .cap-stat{ font-size:15px; margin:12px 0 0; min-height:22px; color:#8A4B10; }
+  .cap-stat.good{ color:#1E6B34; }
+
+  #capMic{
+    display:block; margin:4px auto 20px; width:86px; height:86px; border-radius:50%;
+    border:2.5px solid #C2101A; background:#fff; cursor:pointer;
+  }
+  #capMic span{ display:block; width:34px; height:34px; border-radius:50%; background:#C2101A; margin:0 auto; transition:all .2s ease; }
+  #capMic.live{ border-color:#C2101A; animation:mic-pulse 1.4s ease-in-out infinite; }
+  #capMic.live span{ width:26px; height:26px; border-radius:5px; }
+  @keyframes mic-pulse{
+    0%,100%{ box-shadow:0 0 0 0 rgba(194,16,26,.32); }
+    50%{ box-shadow:0 0 0 14px rgba(194,16,26,0); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #capSheet, #capBack, #capBtn{ transition:none; }
+    #capMic.live{ animation:none; }
+  }
+  @media print{ #capBtn, #capSheet, #capBack{ display:none !important; } }
+
 </style>
 </head>
 <body>
@@ -3145,6 +3240,13 @@
       return n;
     }catch(e){ return 0; }
   }
+  function dropInfo(){
+    try{
+      var a = JSON.parse(window.localStorage.getItem("ooto_leta_drops_v1") || "[]");
+      var waiting = a.filter(function(d){ return d.pending; }).length;
+      return { n: a.length, waiting: waiting };
+    }catch(e){ return { n:0, waiting:0 }; }
+  }
   function drops(){
     try{ return (JSON.parse(window.localStorage.getItem("ooto_leta_drops_v1") || "[]")).length; }catch(e){ return 0; }
   }
@@ -3161,7 +3263,14 @@
     q.textContent = n + " of 46";
     document.getElementById("dQsub").textContent =
       n === 0 ? "Nothing answered yet" : (n < 10 ? "A good start" : "Well under way");
-    document.getElementById("dDrops").textContent = String(drops());
+    var d = dropInfo();
+    document.getElementById("dDrops").textContent = String(d.n);
+    var ds = document.querySelector('.dcard[data-go="drop"] .dsub');
+    if(ds){
+      ds.textContent = d.waiting
+        ? (d.waiting + (d.waiting === 1 ? " still to file" : " still to file"))
+        : (d.n === 0 ? "Chapters, notes, anything" : "All filed, nothing sorted yet");
+    }
     var w = place();
     document.getElementById("dWhere").textContent = w;
   }
@@ -3180,6 +3289,7 @@
   document.addEventListener("input", function(){ setTimeout(paint, 700); });
   setTimeout(paint, 300);
   window.OOTO_PAINT = paint;
+  window.OOTO_DROPS_CHANGED = paint;
 })();
 </script>
 
@@ -3208,6 +3318,275 @@
     var secs = Math.max(18, Math.round((el.scrollWidth + bar.clientWidth) / 26));
     el.style.animation = "qb-drift " + secs + "s linear infinite";
   });
+})();
+</script>
+
+<button type="button" id="capBtn" aria-label="Drop something in">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<div id="capBack" hidden></div>
+
+<div id="capSheet" hidden role="dialog" aria-modal="true" aria-label="Drop something in">
+  <div class="cap-grip"></div>
+
+  <div class="cap-pane" data-pane="menu">
+    <h3>Drop something in</h3>
+    <p class="cap-sub">It saves the moment you hit save. Nothing needs a title, a category, or tidying up.</p>
+    <button type="button" class="cap-choice" data-go="type">
+      <span class="cap-ico">&#9998;</span>
+      <span><b>Type or paste it</b><i>Chapter, notes, anything from ChatGPT</i></span>
+    </button>
+    <button type="button" class="cap-choice" data-go="say">
+      <span class="cap-ico">&#9679;</span>
+      <span><b>Say it out loud</b><i>Talk and it writes it down</i></span>
+    </button>
+    <button type="button" class="cap-choice" data-go="link">
+      <span class="cap-ico">&#9741;</span>
+      <span><b>Save a link</b><i>Something to come back to</i></span>
+    </button>
+  </div>
+
+  <div class="cap-pane" data-pane="type" hidden>
+    <button type="button" class="cap-back">Back</button>
+    <h3>Type or paste it</h3>
+    <textarea id="capText" placeholder="Paste here. There is no length limit."></textarea>
+    <input type="text" id="capTitle" placeholder="What is it? Optional.">
+    <button type="button" class="cap-save" data-kind="text">Save it</button>
+    <p class="cap-stat" id="capStat1"></p>
+  </div>
+
+  <div class="cap-pane" data-pane="say" hidden>
+    <button type="button" class="cap-back">Back</button>
+    <h3>Say it out loud</h3>
+    <p class="cap-sub" id="capSayHint">Press the circle and talk. Press it again when you are done.</p>
+    <button type="button" id="capMic" aria-label="Start recording"><span></span></button>
+    <textarea id="capHeard" placeholder="What you say turns up here. You can fix it before saving."></textarea>
+    <input type="text" id="capTitle2" placeholder="What is it? Optional.">
+    <button type="button" class="cap-save" data-kind="voice">Save it</button>
+    <p class="cap-stat" id="capStat2"></p>
+  </div>
+
+  <div class="cap-pane" data-pane="link" hidden>
+    <button type="button" class="cap-back">Back</button>
+    <h3>Save a link</h3>
+    <input type="url" id="capUrl" placeholder="https://" inputmode="url">
+    <input type="text" id="capTitle3" placeholder="What is it? Optional.">
+    <textarea id="capWhy" placeholder="Why it matters. Optional."></textarea>
+    <button type="button" class="cap-save" data-kind="link">Save it</button>
+    <p class="cap-stat" id="capStat3"></p>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var E = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
+  var KEYNAME = "ooto-leta";
+  var LOG = "ooto_leta_drops_v1";
+  var QUEUE = "ooto_leta_pending_v1";
+
+  var btn   = document.getElementById("capBtn");
+  var back  = document.getElementById("capBack");
+  var sheet = document.getElementById("capSheet");
+  if(!btn || !sheet) return;
+
+  var panes = sheet.querySelectorAll(".cap-pane");
+  function show(name){
+    Array.prototype.forEach.call(panes, function(p){
+      if(p.getAttribute("data-pane") === name) p.removeAttribute("hidden");
+      else p.setAttribute("hidden","");
+    });
+    sheet.scrollTop = 0;
+  }
+
+  function open(){
+    show("menu");
+    back.hidden = false; sheet.hidden = false;
+    requestAnimationFrame(function(){ back.classList.add("on"); sheet.classList.add("on"); });
+    btn.classList.add("hide");
+  }
+  function close(){
+    back.classList.remove("on"); sheet.classList.remove("on");
+    btn.classList.remove("hide");
+    stopMic();
+    setTimeout(function(){ back.hidden = true; sheet.hidden = true; }, 300);
+  }
+  btn.addEventListener("click", open);
+  back.addEventListener("click", close);
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !sheet.hidden) close(); });
+
+  Array.prototype.forEach.call(sheet.querySelectorAll(".cap-choice"), function(b){
+    b.addEventListener("click", function(){ show(b.getAttribute("data-go")); });
+  });
+  Array.prototype.forEach.call(sheet.querySelectorAll(".cap-back"), function(b){
+    b.addEventListener("click", function(){ show("menu"); stopMic(); });
+  });
+
+  // ---- storage: it is saved here before it is sent anywhere ----
+  function read(k){ try{ return JSON.parse(window.localStorage.getItem(k) || "[]"); }catch(e){ return []; } }
+  function write(k, a){ try{ window.localStorage.setItem(k, JSON.stringify(a.slice(0,300))); }catch(e){} }
+
+  function send(item){
+    return fetch(E, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({
+        key:KEYNAME, kind:"drop", bucket:"unsorted", how:item.how,
+        title:item.title, note:item.note, text:item.text
+      })
+    }).then(function(r){ return r.json(); });
+  }
+
+  // anything that did not get through is tried again later
+  function flush(){
+    var q = read(QUEUE);
+    if(!q.length) return;
+    var item = q[0];
+    send(item).then(function(res){
+      if(res && res.ok){
+        var left = read(QUEUE); left.shift(); write(QUEUE, left);
+        var l = read(LOG);
+        for(var i=0;i<l.length;i++){ if(l[i].id === item.id){ l[i].pending = false; break; } }
+        write(LOG, l);
+        if(left.length) setTimeout(flush, 800);
+        if(window.OOTO_DROPS_CHANGED) window.OOTO_DROPS_CHANGED();
+      }
+    }).catch(function(){});
+  }
+  window.addEventListener("online", flush);
+
+  function stash(how, title, note, text){
+    var item = {
+      id: String(Date.now()) + "-" + Math.random().toString(36).slice(2,7),
+      when: new Date().toISOString(), how: how, bucket: "unsorted",
+      title: title || "Untitled", note: note || "", text: text,
+      characters: text.length, pending: true
+    };
+    var l = read(LOG); l.unshift({
+      id:item.id, when:item.when, how:how, bucket:"unsorted",
+      title:item.title, note:item.note, characters:item.characters, pending:true
+    });
+    write(LOG, l);
+    var q = read(QUEUE); q.push(item); write(QUEUE, q);
+    if(window.OOTO_DROPS_CHANGED) window.OOTO_DROPS_CHANGED();
+    return item;
+  }
+
+  var STAT = {text:"capStat1", voice:"capStat2", link:"capStat3"};
+  function say(kind, msg, good){
+    var el = document.getElementById(STAT[kind]);
+    if(!el) return;
+    el.textContent = msg;
+    el.className = "cap-stat" + (good ? " good" : "");
+  }
+
+  Array.prototype.forEach.call(sheet.querySelectorAll(".cap-save"), function(b){
+    b.addEventListener("click", function(){
+      var kind = b.getAttribute("data-kind");
+      var title = "", note = "", text = "";
+
+      if(kind === "text"){
+        text  = (document.getElementById("capText").value || "").trim();
+        title = (document.getElementById("capTitle").value || "").trim();
+      } else if(kind === "voice"){
+        text  = (document.getElementById("capHeard").value || "").trim();
+        title = (document.getElementById("capTitle2").value || "").trim();
+      } else {
+        var u = (document.getElementById("capUrl").value || "").trim();
+        if(u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+        note  = (document.getElementById("capWhy").value || "").trim();
+        title = (document.getElementById("capTitle3").value || "").trim();
+        text  = u;
+      }
+
+      if(!text){ say(kind, "There is nothing to save yet."); return; }
+
+      // saved on this phone first, so it cannot be lost
+      var item = stash(kind, title, note, text);
+      b.disabled = true;
+      say(kind, "Saved. Filing it...", true);
+
+      send(item).then(function(res){
+        b.disabled = false;
+        if(res && res.ok){
+          var q = read(QUEUE).filter(function(x){ return x.id !== item.id; }); write(QUEUE, q);
+          var l = read(LOG);
+          for(var i=0;i<l.length;i++){ if(l[i].id === item.id){ l[i].pending = false; break; } }
+          write(LOG, l);
+          say(kind, "Saved and filed.", true);
+          if(window.OOTO_DROPS_CHANGED) window.OOTO_DROPS_CHANGED();
+        } else {
+          say(kind, "Saved on this phone. It will file itself when you are back online.", true);
+        }
+        clear(kind);
+        setTimeout(close, 1100);
+      }).catch(function(){
+        b.disabled = false;
+        say(kind, "Saved on this phone. It will file itself when you are back online.", true);
+        clear(kind);
+        setTimeout(close, 1400);
+      });
+    });
+  });
+
+  function clear(kind){
+    if(kind === "text"){ document.getElementById("capText").value=""; document.getElementById("capTitle").value=""; }
+    else if(kind === "voice"){ document.getElementById("capHeard").value=""; document.getElementById("capTitle2").value=""; }
+    else { document.getElementById("capUrl").value=""; document.getElementById("capWhy").value=""; document.getElementById("capTitle3").value=""; }
+  }
+
+  // ---- talking ----
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var mic = document.getElementById("capMic");
+  var heard = document.getElementById("capHeard");
+  var hint = document.getElementById("capSayHint");
+  var rec = null, listening = false, settled = "";
+
+  if(!SR && mic){
+    mic.style.display = "none";
+    hint.textContent = "This phone will not let the page listen. Use the keyboard's own microphone key in the box below, which does the same thing.";
+  }
+
+  function stopMic(){
+    if(rec && listening){ try{ rec.stop(); }catch(e){} }
+    listening = false;
+    if(mic) mic.classList.remove("live");
+  }
+
+  if(SR && mic){
+    mic.addEventListener("click", function(){
+      if(listening){ stopMic(); hint.textContent = "Stopped. Fix anything you want, then save."; return; }
+      rec = new SR();
+      rec.continuous = true; rec.interimResults = true; rec.lang = "en-US";
+      settled = heard.value ? heard.value + " " : "";
+      rec.onresult = function(e){
+        var live = "";
+        for(var i = e.resultIndex; i < e.results.length; i++){
+          if(e.results[i].isFinal) settled += e.results[i][0].transcript + " ";
+          else live += e.results[i][0].transcript;
+        }
+        heard.value = settled + live;
+        heard.scrollTop = heard.scrollHeight;
+      };
+      rec.onerror = function(ev){
+        stopMic();
+        hint.textContent = (ev && ev.error === "not-allowed")
+          ? "The microphone was not allowed. Use the keyboard's own microphone key in the box below instead."
+          : "That did not catch. Try again, or type it in the box below.";
+      };
+      rec.onend = function(){ if(listening){ try{ rec.start(); }catch(e){ stopMic(); } } };
+      try{
+        rec.start(); listening = true; mic.classList.add("live");
+        hint.textContent = "Listening. Press the square when you are done.";
+      }catch(e){
+        hint.textContent = "Could not start listening. Type it in the box below.";
+      }
+    });
+  }
+
+  setTimeout(flush, 1500);
 })();
 </script>
 </body>
