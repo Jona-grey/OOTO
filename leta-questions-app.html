@@ -733,7 +733,7 @@
   body::before{
     content:"";
     position:fixed; inset:0;
-    background:url("OCTOPUS.png") center 32% / 150% no-repeat;
+    background:url("OCTOPUS.svg") center 32% / 150% no-repeat;
     filter:grayscale(1) contrast(.85);
     opacity:.055;
     pointer-events:none;
@@ -889,7 +889,7 @@
   #cover::before{
     content:"";
     position:absolute; inset:0;
-    background:url("OCTOPUS.png") center / 150% no-repeat;
+    background:url("OCTOPUS.svg") center / 150% no-repeat;
     filter:grayscale(1);
     opacity:.07;
     pointer-events:none;
@@ -1565,6 +1565,44 @@
   }
   @media print{ #quotebar{ display:none; } }
 
+
+  /* ---------- her artwork ---------- */
+  #cover .seal{
+    display:block; width:min(58vw,210px); height:auto; margin:0 auto 20px;
+    filter:invert(1);
+    opacity:0; animation:seal-in 1.5s ease .15s forwards;
+  }
+  #cover .cover-word{
+    display:block; width:min(66vw,250px); height:auto; margin:0 auto 26px;
+    opacity:0; animation:seal-in 1.1s ease .5s forwards;
+  }
+  @keyframes seal-in{
+    from{ opacity:0; transform:translateY(10px) scale(.96); }
+    to{ opacity:1; transform:none; }
+  }
+
+  .sec-head h2 > svg{ display:none; }
+  .secmark{
+    display:block; height:92px; width:auto; max-width:60%;
+    margin:0 auto 20px;
+    opacity:.92;
+    animation:mark-in .7s ease both;
+  }
+  @keyframes mark-in{
+    from{ opacity:0; transform:translateY(-6px); }
+    to{ opacity:.92; transform:none; }
+  }
+  section[data-tab="Home"] .secmark{ height:118px; }
+
+  #quotebar{ display:flex; align-items:center; }
+  .qb-track{ flex:1 1 auto; min-width:0; overflow:hidden; }
+
+  @media (prefers-reduced-motion: reduce){
+    #cover .seal, #cover .cover-word, .secmark{ animation:none; opacity:1; }
+    #cover .seal{ filter:invert(1); }
+  }
+  @media print{ .secmark{ height:64px; } .qb-mark{ display:none; } }
+
 </style>
 </head>
 <body>
@@ -1586,7 +1624,8 @@
 </svg>
 
 <div id="cover">
-<img class="mark" src="TOGETHER.png" alt="The Order of the Octopus">
+<img class="seal" src="OCTOSEAL.svg" alt="The Order of the Octopus">
+  <img class="cover-word" src="OOTO.svg" alt="">
     <h1>Build Questions<br>for Leta</h1>
   <p>Everything you have written is already here. These are the decisions that turn it into a book, a workshop, and a living.</p>
   <button type="button" id="begin">Begin</button>
@@ -1594,7 +1633,7 @@
 </div>
 
 <header>
-  <img class="mark-wordmark" src="OOTO.png" alt="The Order of the Octopus">
+  <img class="mark-wordmark" src="OOTO.svg" alt="The Order of the Octopus">
     <h1>Build Questions for Leta</h1>
   <p>Everything you have written is already here. These are the decisions that turn it into a book, a workshop, and a living.</p>
 </header>
@@ -1612,6 +1651,7 @@
   <!-- ============ HOME ============ -->
   <section data-tab="Home" data-group="Home" id="paneHome">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="OCTOSEAL.svg" alt="The Order of the Octopus">
       <span class="sec-num">ORDER OF THE OCTOPUS</span>
       <h2>Welcome back, Leta</h2>
       <p class="sub">Everything you have written is already here. This is where it turns into a book, a workshop, and a living.</p>
@@ -1664,6 +1704,7 @@
   </div>
 
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="MOON.svg" alt="The moon">
       <span class="sec-num">START HERE</span>
       <h2>The plan between now and March</h2>
       <p class="sub">Four things, in order, all built from writing that already exists. Nothing new has to be written. It builds to your first workshop in March.</p>
@@ -1749,6 +1790,7 @@
   <!-- ============ SECTION 1 ============ -->
   <section data-tab="The big three" data-group="Questions" id="pane1">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="STONE%20FEATHER.svg" alt="Stone and feather">
       <span class="sec-num">SECTION 1</span>
       <h2>The three that block everything else</h2>
       <p class="sub">Nothing can be printed, priced, or published until these are settled.</p>
@@ -1832,6 +1874,7 @@
   <!-- ============ SECTION 2 ============ -->
   <section data-tab="Money" data-group="Questions" id="pane2">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="ARMOR.svg" alt="Armor">
       <span class="sec-num">SECTION 2</span>
       <h2>Getting paid sooner</h2>
       <p class="sub">The original plan had the first sale around month seven. What you have already written could sell much sooner.</p>
@@ -1901,6 +1944,7 @@
   <!-- ============ SECTION 3 ============ -->
   <section data-tab="The book" data-group="Questions" id="pane3">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="CANDLE.svg" alt="The candle, clear sight">
       <span class="sec-num">SECTION 3</span>
       <h2>The book</h2>
       <p class="sub">There are drafted chapters, jacket copy, and an imprint named. These questions turn that into a table of contents.</p>
@@ -2018,6 +2062,7 @@
   <!-- ============ SECTION 4 ============ -->
   <section data-tab="Voice" data-group="Questions" id="pane4">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="MIRROR.svg" alt="The mirror">
       <span class="sec-num">SECTION 4</span>
       <h2>Voice and format</h2>
       <p class="sub">Smaller decisions, but each one is currently pointing in two directions at once.</p>
@@ -2106,6 +2151,7 @@
   <!-- ============ SECTION 5 ============ -->
   <section data-tab="To clear" data-group="The Plan" id="pane5">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="WATER%20BOWL.svg" alt="The water bowl">
       <span class="sec-num">SECTION 5</span>
       <h2>Things to clear before anything is printed</h2>
       <p class="sub">Not questions. Just items to tick off. Mostly quotes that need permission or removal.</p>
@@ -2164,6 +2210,7 @@
   <!-- ============ LATER ============ -->
   <section data-tab="Later" data-group="The Plan" id="pane6">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="MOON.svg" alt="The moon">
       <span class="sec-num">LATER</span>
       <h2>Once something is working</h2>
       <p class="sub">None of this is for now. It is here so you can see where the road goes, and so nothing gets lost.</p>
@@ -2226,6 +2273,7 @@
   <!-- ============ DROP ZONE ============ -->
   <section data-tab="Drop Zone" data-group="Drop Zone" id="paneDrop">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="WATER%20BOWL.svg" alt="The water bowl">
       <span class="sec-num">DROP ZONE</span>
       <h2>Anything you have written</h2>
       <p class="sub">Paste it here and it is saved. Nothing is lost, nothing needs tidying first.</p>
@@ -2272,6 +2320,7 @@
   <!-- ============ SECTION 6 ============ -->
   <section data-tab="What's next" data-group="The Plan" id="pane7">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="MOON.svg" alt="The moon">
       <span class="sec-num">SECTION 6</span>
       <h2>What happens after you answer</h2>
       <p class="sub">So you can see where this is going. Nothing here needs filling in.</p>
@@ -2292,6 +2341,7 @@
   <!-- ============ SECTION 7 ============ -->
   <section data-tab="Agreement" data-group="Agreement" id="pane8">
     <div class="sec-head">
+      <img class="secmark" loading="lazy" src="ARMOR.svg" alt="Armor">
       <span class="sec-num">SECTION 7</span>
       <h2>The partnership agreement</h2>
       <p class="sub">You asked for this before anything goes commercial. You were right to. Here is the first draft.</p>
