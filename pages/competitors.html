@@ -46,77 +46,113 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 #mic.live{animation:pulse 1.4s ease-in-out infinite}
 #mic.live span{width:24px;height:24px;border-radius:4px}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,24,32,.3)}50%{box-shadow:0 0 0 13px rgba(232,24,32,0)}}
-</style></head><body><div class="wrap">
+
+.rowz{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.chip{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;background:var(--soft)}
+.chip.red{border-color:var(--red);color:var(--red);background:#FFF4F4;font-weight:700}
+.dl{margin:12px 0 0}
+.dl dt{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.dl dd{margin:0;font-size:16.5px;line-height:1.5}
+</style></head><body>
+<div class="wrap">
 <span class="kick">Who else is out there</span>
 <h1>Competitors</h1>
-<p class="sub">Drop in anyone's website. The card appears straight away with whatever their page says about itself, and the real read gets filled in afterwards.</p>
+<p class="sub">Drop in a website. It reads their actual page, not a bookmark: what they sell, what they charge, what they claim, and how they take money.</p>
 
 <div class="row" style="margin-bottom:10px">
   <input type="url" id="sUrl" placeholder="https://" inputmode="url" style="flex:3 1 240px">
 </div>
-<button type="button" class="btn full" id="sAdd">Add them</button>
+<button type="button" class="btn red full" id="sAdd">Read their site</button>
 <p class="stat" id="sStat"></p>
 
 <div id="sites" style="margin-top:26px"></div>
 
-<div class="note" style="margin-top:22px"><b>What gets filled in later.</b> What they actually sell, what they charge, who they are talking to, and where the gap is. A page can only tell you what it says about itself.</div>
+<div class="note" style="margin-top:22px"><b>What this can and cannot see.</b> It reads their own pages, which is where the useful stuff is: offers, prices, claims, whether they sell online or book calls. It cannot see their traffic, their ad spend or their revenue. Those need a paid subscription and we are not buying one.</div>
 </div>
-<script>
-var ENDPOINT = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
-var KEYNAME  = "ooto-leta";
-function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
-function post(b){ return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-  body:JSON.stringify(b)}).then(function(r){return r.json()}); }
-</script>
 
 <script>
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
+var KEYNAME = "ooto-leta";
+function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
+
 (function(){
-  var K = "ooto_sites_v1";
-  function mine(){ try{ return JSON.parse(localStorage.getItem(K)||"[]"); }catch(e){ return []; } }
-  function save(a){ try{ localStorage.setItem(K, JSON.stringify(a)); }catch(e){} }
-  function stat(m, good){
-    var s = document.getElementById("sStat");
-    s.textContent = m; s.className = "stat" + (good ? " good" : "");
+  var K = "ooto_competitors_v1";
+  var box = document.getElementById("sites"), stat = document.getElementById("sStat");
+  function all(){ try{ return JSON.parse(localStorage.getItem(K)||"[]"); }catch(e){ return []; } }
+  function save(a){ try{ localStorage.setItem(K, JSON.stringify(a.slice(0,60))); }catch(e){} }
+  function host(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return u; } }
+
+  function card(s){
+    var el = document.createElement("div"); el.className = "card red";
+    var h = document.createElement("h3"); h.textContent = s.name || host(s.url);
+    var a = document.createElement("p"); a.className = "meta";
+    var link = document.createElement("a"); link.href = s.url; link.target = "_blank";
+    link.rel = "noopener"; link.textContent = host(s.url); link.style.color = "inherit";
+    a.appendChild(link);
+    el.appendChild(h); el.appendChild(a);
+
+    var dl = document.createElement("dl"); dl.className = "dl";
+    function part(label, val){
+      if(!val || (val.join && !val.length)) return;
+      var dt = document.createElement("dt"); dt.textContent = label;
+      var dd = document.createElement("dd");
+      dd.textContent = val.join ? val.join("  \u00b7  ") : val;
+      dl.appendChild(dt); dl.appendChild(dd);
+    }
+    part("What they sell", s.sells);
+    part("What they claim", s.claims);
+    part("What they charge", s.prices);
+    part("Where they are", s.socials);
+    el.appendChild(dl);
+
+    if(s.signals && s.signals.length){
+      var r = document.createElement("div"); r.className = "rowz";
+      s.signals.forEach(function(x){
+        var sp = document.createElement("span");
+        sp.className = "chip" + (/divination|coaching/.test(x) ? " red" : "");
+        sp.textContent = x; r.appendChild(sp);
+      });
+      el.appendChild(r);
+    }
+
+    var rm = document.createElement("button");
+    rm.type="button"; rm.className="pill"; rm.textContent="remove";
+    rm.style.marginTop="14px";
+    rm.onclick = function(){ var a2 = all().filter(function(x){ return x.url !== s.url; }); save(a2); draw(); };
+    el.appendChild(rm);
+    return el;
   }
-  function host(u){ try{ return u.replace(/^https?:\/\//,"").split("/")[0]; }catch(e){ return u; } }
+
   function draw(){
-    var box = document.getElementById("sites"), a = mine();
-    if(!a.length){ box.innerHTML = '<p class="empty">Nobody yet.</p>'; return; }
-    box.innerHTML = "";
-    a.forEach(function(d, i){
-      var el = document.createElement("div"); el.className = "card ink";
-      var h = document.createElement("h3"); h.textContent = d.title || host(d.url);
-      var m = document.createElement("p"); m.className = "meta"; m.textContent = host(d.url);
-      el.appendChild(h); el.appendChild(m);
-      if(d.desc){ var p = document.createElement("p"); p.textContent = d.desc; el.appendChild(p); }
-      if(d.sells){ var s = document.createElement("p"); s.innerHTML = "<b>Sells:</b> " + d.sells; el.appendChild(s); }
-      var open = document.createElement("a"); open.className = "pill"; open.href = d.url;
-      open.target = "_blank"; open.rel = "noopener"; open.textContent = "visit";
-      el.appendChild(open);
-      var rm = document.createElement("button"); rm.type="button"; rm.className="pill"; rm.textContent="remove";
-      rm.onclick=function(){ var b=mine(); b.splice(i,1); save(b); draw(); };
-      el.appendChild(rm);
-      box.appendChild(el);
-    });
+    var a = all(); box.innerHTML = "";
+    if(!a.length){ box.innerHTML = '<p class="meta">Nobody added yet.</p>'; return; }
+    a.forEach(function(s){ box.appendChild(card(s)); });
   }
+
   document.getElementById("sAdd").onclick = function(){
     var u = document.getElementById("sUrl").value.trim();
-    if(!u){ stat("Put a web address in first."); return; }
+    if(!u){ stat.textContent = "Put a web address in first."; return; }
     if(!/^https?:\/\//i.test(u)) u = "https://" + u;
-    var a = mine(); a.unshift({url:u, title:"", desc:"", sells:""}); save(a);
-    document.getElementById("sUrl").value = ""; draw();
-    stat("Saved. Reading their page...", true);
-    post({key:KEYNAME, kind:"site", url:u, who:(who().email||"")})
+    var btn = this; btn.disabled = true;
+    stat.className = "stat"; stat.textContent = "Reading their site\u2026";
+
+    fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({key:KEYNAME, kind:"site", url:u, who:(who().email||"")})})
+      .then(function(r){ return r.json(); })
       .then(function(r){
-        if(r && r.ok){
-          var b = mine();
-          for(var i=0;i<b.length;i++) if(b[i].url === r.url || b[i].url === u){
-            b[i].title = r.title || ""; b[i].desc = r.desc || ""; break; }
-          save(b); draw();
-          stat(r.title ? "Read their page." : "Saved. Their page gave nothing away, so it gets filled in by hand.", true);
-        } else { stat("Saved here. Their page could not be read.", true); }
+        btn.disabled = false;
+        if(r && r.ok && r.site){
+          var s = r.site; s.url = u;
+          if(!s.ok){ stat.textContent = "Could not reach that site. " + (s.signals[0] || ""); return; }
+          var a = all().filter(function(x){ return x.url !== u; });
+          a.unshift(s); save(a); draw();
+          document.getElementById("sUrl").value = "";
+          stat.className = "stat good"; stat.textContent = "Read and saved.";
+        } else {
+          stat.textContent = "That did not come back. Try again in a moment.";
+        }
       })
-      .catch(function(){ stat("Saved here. Their page could not be read.", true); });
+      .catch(function(){ btn.disabled = false; stat.textContent = "No connection right now."; });
   };
   draw();
 })();

@@ -46,57 +46,167 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 #mic.live{animation:pulse 1.4s ease-in-out infinite}
 #mic.live span{width:24px;height:24px;border-radius:4px}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,24,32,.3)}50%{box-shadow:0 0 0 13px rgba(232,24,32,0)}}
-</style></head><body><div class="wrap">
-<span class="kick">Between now and March</span>
+
+.wk{border:1.5px solid var(--ink);border-radius:8px;padding:16px;margin:0 0 20px}
+.wk h3{margin:0 0 3px;font-size:21px;font-weight:800}
+.tick{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);
+      border-radius:8px;padding:14px 15px;margin:9px 0 0;cursor:pointer;min-height:60px;font:inherit;font-size:17.5px}
+.tick .bx{flex:0 0 auto;width:28px;height:28px;border:2px solid var(--ink);border-radius:5px;display:flex;
+      align-items:center;justify-content:center;font-size:17px;line-height:1;color:#fff}
+.tick.on .bx{background:var(--red);border-color:var(--red)}
+.tick.on{border-color:var(--red);background:#FFF7F7}
+.tick b{font-weight:700}.tick i{font-style:normal;color:var(--muted);font-size:15px;display:block;margin-top:1px}
+.phase{margin:26px 0 0}
+.phase h3{margin:0 0 4px;font-size:19px;font-weight:800}
+.phase ul{margin:6px 0 0;padding-left:20px}.phase li{margin:0 0 5px;font-size:16.5px;line-height:1.5}
+</style></head><body>
+<div class="wrap">
+<span class="kick">Her week, then the year</span>
 <h1>Calendar</h1>
-<p class="sub">What you are doing and when. Anything you hand to Lyra that has a date in it turns up here once it has been filed.</p>
+<p class="sub">The top of this page is the only part that repeats. Everything under it is the order the plan runs in.</p>
 
-<div class="note red"><b>Nothing here is a deadline someone set for you.</b> It is the order the plan runs in. A date that slips, slips.</div>
+<div class="note red"><b>Nothing here is a deadline someone set for you.</b> A date that slips, slips. Phase zero is the one thing that does not stop.</div>
 
+<div class="wk">
+  <span class="lab" style="margin-top:0">Phase zero &middot; this week</span>
+  <h3 id="wkRange"></h3>
+  <p class="meta" id="wkCount"></p>
+  <div id="wkList"></div>
+  <p class="meta" style="margin-top:12px">Her voice, her own Instagram, no OOTO branding yet. She picks every topic.</p>
+</div>
+
+<h2>Shoot weekends</h2>
+<p class="sub" style="margin-bottom:8px">Every other weekend, two full days. Front-loaded on purpose.</p>
+<div id="shoots"></div>
+
+<h2>The year</h2>
+<div id="phases"></div>
+
+<h2>Hers</h2>
 <div id="list"></div>
-
-<h2>Add something</h2>
 <div class="row" style="margin-bottom:10px">
   <input type="text" id="cWhat" placeholder="What" style="flex:2 1 220px">
   <input type="text" id="cWhen" placeholder="When, in your words" style="flex:1 1 140px">
 </div>
-<button type="button" class="btn plain full" id="cAdd">Add it</button>
+<button type="button" class="btn full" id="cAdd">Add it</button>
 </div>
+
 <script>
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
 var KEYNAME  = "ooto-leta";
 function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
-function post(b){ return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-  body:JSON.stringify(b)}).then(function(r){return r.json()}); }
-</script>
 
-<script>
 (function(){
-  var K = "ooto_calendar_v1";
-  var SEED = [
-    {what:"Phase zero running: two or three posts a week, one live, one reel", when:"Now, every week", fixed:true},
-    {what:"Answer the three that block everything else", when:"Before anything gets printed", fixed:true},
-    {what:"Choose the title of the first workshop", when:"This week", fixed:true},
-    {what:"Pick the date and the room for March", when:"January", fixed:true},
-    {what:"Open the doors and take the first booking", when:"February", fixed:true},
-    {what:"The first workshop", when:"March", fixed:true}
+  // ---- the weekly cadence, from the build plan: 2-3 posts, 1 live, 1 reel
+  var CAD = [
+    {id:"p1", t:"A post",  s:"One initiation word, one thing to say about it"},
+    {id:"p2", t:"A post",  s:"Same format. Different word, or the same one said differently"},
+    {id:"p3", t:"A third post", s:"Optional. Two is the floor, three is the aim"},
+    {id:"lv", t:"Go live", s:"Whether or not anyone joins. This is reps, not audience"},
+    {id:"rl", t:"A reel",  s:"Short. Nothing needs to be a production"}
   ];
+  function monday(d){ var x=new Date(d); var g=(x.getDay()+6)%7; x.setDate(x.getDate()-g); x.setHours(0,0,0,0); return x; }
+  function key(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function pretty(d){ return d.toLocaleDateString(undefined,{month:"short",day:"numeric"}); }
+
+  var M = monday(new Date()), SUN = new Date(M); SUN.setDate(SUN.getDate()+6);
+  var WK = "ooto_week_" + key(M);
+  document.getElementById("wkRange").textContent = pretty(M) + " to " + pretty(SUN);
+
+  function done(){ try{ return JSON.parse(localStorage.getItem(WK)||"{}"); }catch(e){ return {}; } }
+  function setDone(o){ try{ localStorage.setItem(WK, JSON.stringify(o)); }catch(e){} }
+
+  function drawWeek(){
+    var box = document.getElementById("wkList"), d = done(); box.innerHTML = "";
+    var n = CAD.filter(function(x){ return d[x.id]; }).length;
+    document.getElementById("wkCount").textContent =
+      n === 0 ? "Nothing yet this week." : n + " of " + CAD.length + " done. The floor is three.";
+    CAD.forEach(function(x){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "tick" + (d[x.id] ? " on" : "");
+      var bx = document.createElement("span"); bx.className = "bx"; bx.textContent = d[x.id] ? "\u2713" : "";
+      var s = document.createElement("span");
+      var t = document.createElement("b"); t.textContent = x.t;
+      var i = document.createElement("i"); i.textContent = x.s;
+      s.appendChild(t); s.appendChild(i);
+      b.appendChild(bx); b.appendChild(s);
+      b.onclick = function(){ var o = done(); o[x.id] = !o[x.id]; setDone(o); drawWeek(); };
+      box.appendChild(b);
+    });
+  }
+  drawWeek();
+
+  // ---- shoot weekends: every other weekend from the next Saturday
+  (function(){
+    var box = document.getElementById("shoots"), d = new Date();
+    d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
+    for(var i = 0; i < 6; i++){
+      var sat = new Date(d); sat.setDate(sat.getDate() + i*14);
+      var sun = new Date(sat); sun.setDate(sun.getDate()+1);
+      var el = document.createElement("div"); el.className = "card";
+      var h = document.createElement("h3");
+      h.textContent = pretty(sat) + " and " + pretty(sun);
+      var m = document.createElement("p"); m.className = "meta";
+      m.textContent = i === 0 ? "The next one. Book it even if the scripts are not finished." : "Two full days";
+      el.appendChild(h); el.appendChild(m); box.appendChild(el);
+    }
+  })();
+
+  // ---- the year, straight from the build plan
+  var PH = [
+    ["Months 1 to 3", "Get her on camera", [
+      "The eight initiations broken into episode topics. The biggest single piece of work in the phase",
+      "Scripts written to be spoken, not read",
+      "Teleprompter set up and tested",
+      "A shoot space that looks like the brand",
+      "Brand guidelines drafted, enough to keep her copy consistent"]],
+    ["Months 4 to 6", "Build audience", [
+      "Batch shoot on the cadence above",
+      "Cut long-form into shorts. Long-form is the format, shorts are the distribution",
+      "A booking list of shows, podcasts and channels worth appearing on",
+      "Editors hired and briefed",
+      "Enough footage banked that a missed weekend does not leave a gap"]],
+    ["Months 7 to 9", "Sell the first thing", [
+      "The REFLECT workshop, in person, $60 a seat, 6 to 10 people, March 2027",
+      "Workshops every two months after that. Everyone leaves with an object",
+      "The teaching content written out, not just outlined",
+      "A price and a payment path",
+      "Live cohorts or a recorded course. Both are buildable, they are different businesses"]],
+    ["Months 10 to 12", "The product", [
+      "A crystallized citrus and ginger lozenge. Legal at home in California, cheap to test, films beautifully",
+      "ANSI-accredited food handler course completed",
+      "Cottage food registration filed",
+      "Packaging designed. Bespoke and handmade, nothing that looks mass-packed",
+      "Shipping outside California is prohibited. This bites before the line matures"]]
+  ];
+  (function(){
+    var box = document.getElementById("phases");
+    PH.forEach(function(p){
+      var d = document.createElement("div"); d.className = "phase";
+      var k = document.createElement("span"); k.className = "kick"; k.textContent = p[0];
+      var h = document.createElement("h3"); h.textContent = p[1];
+      var u = document.createElement("ul");
+      p[2].forEach(function(t){ var li = document.createElement("li"); li.textContent = t; u.appendChild(li); });
+      d.appendChild(k); d.appendChild(h); d.appendChild(u); box.appendChild(d);
+    });
+  })();
+
+  // ---- anything she adds herself
+  var K = "ooto_calendar_v1";
   function mine(){ try{ return JSON.parse(localStorage.getItem(K)||"[]"); }catch(e){ return []; } }
   function save(a){ try{ localStorage.setItem(K, JSON.stringify(a)); }catch(e){} }
   function draw(){
     var box = document.getElementById("list"); box.innerHTML = "";
-    SEED.concat(mine()).forEach(function(d, i){
-      var el = document.createElement("div");
-      el.className = "card " + (d.fixed ? "ink" : "gold");
+    var a = mine();
+    if(!a.length){ box.innerHTML = '<p class="meta">Nothing added yet. Anything you hand to Lyra with a date in it turns up here once it is filed.</p>'; return; }
+    a.forEach(function(d, i){
+      var el = document.createElement("div"); el.className = "card gold";
       var h = document.createElement("h3"); h.textContent = d.what;
       var m = document.createElement("p"); m.className = "meta"; m.textContent = d.when;
-      el.appendChild(h); el.appendChild(m);
-      if(!d.fixed){
-        var b = document.createElement("button");
-        b.type="button"; b.className="pill"; b.textContent="remove";
-        b.onclick=function(){ var a=mine(); a.splice(i - SEED.length,1); save(a); draw(); };
-        el.appendChild(b);
-      }
+      var b = document.createElement("button");
+      b.type="button"; b.className="pill"; b.textContent="remove";
+      b.onclick=function(){ var x=mine(); x.splice(i,1); save(x); draw(); };
+      el.appendChild(h); el.appendChild(m); el.appendChild(b);
       box.appendChild(el);
     });
   }
