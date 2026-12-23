@@ -11,6 +11,9 @@
 <link rel="apple-touch-icon" href="ooto-icon-180_1.png">
 <link rel="icon" type="image/png" sizes="192x192" href="ooto-icon-192_1.png">
 <link rel="manifest" href="ooto.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <title>Order of the Octopus - Build Questions</title>
 <style>
   :root{
@@ -1341,6 +1344,216 @@
     .topbar, header, .stepnav{ display:none; }
   }
 
+
+  /* ===================================================================
+     Rebuilt on the house system: Inter, white ground, one accent,
+     1.5px rules, 6px radius, 44px tap targets.
+     =================================================================== */
+
+  :root{
+    --acc:#E8181F;
+    --ink:#111111;
+    --muted:#6B6B66;
+    --line:#E6E6E2;
+    --soft:#F4F4F2;
+    --bg:#FFFFFF;
+  }
+
+  html,body{
+    font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    font-size:17px;
+    line-height:1.62;
+    letter-spacing:-.003em;
+  }
+  body::before{
+    content:"";position:fixed;top:0;left:0;right:0;height:6px;z-index:60;
+    background:linear-gradient(90deg,#E8181F,#8A8E94,#111111);
+    display:block;opacity:1;filter:none;
+  }
+  body::after{ display:none; }
+
+  .wrap{ max-width:720px; padding:0 20px 120px; }
+
+  /* ---- chrome ---- */
+  header{
+    background:var(--bg);
+    border-bottom:1.5px solid var(--line);
+    padding:22px 20px 16px;
+    margin-top:6px;
+  }
+  header .mark-wordmark{ max-width:132px; width:40%; }
+  .topbar{ background:var(--bg); box-shadow:none; backdrop-filter:none; }
+  .status{
+    background:var(--bg);
+    border-bottom:1.5px solid var(--line);
+    color:var(--muted);
+    font-family:'Inter',sans-serif;
+    font-size:12px; letter-spacing:.1em; text-transform:uppercase; font-weight:600;
+    padding:11px 14px;
+  }
+  .status .saved{ color:var(--acc); animation:none; }
+
+  /* ---- navigation as pills ---- */
+  .tabs{ background:var(--bg); border-bottom:1.5px solid var(--line); padding:12px 16px 14px; gap:8px; }
+  .tabs button{
+    font-family:'Inter',sans-serif;
+    border:1.5px solid var(--line);
+    background:#fff;
+    border-radius:99px;
+    padding:9px 14px;
+    min-height:40px;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0;
+    text-transform:none;
+    color:var(--ink);
+  }
+  .tabs button svg{ width:15px; height:15px; opacity:.55; }
+  .tabs button:hover{ border-color:var(--ink); color:var(--ink); }
+  .tabs button[aria-selected="true"]{
+    background:var(--ink); border-color:var(--ink); color:#fff;
+  }
+  .tabs button[aria-selected="true"] svg{ opacity:1; }
+
+  /* ---- headings ---- */
+  .sec-head{ border-bottom:1.5px solid var(--line); padding:34px 0 20px; }
+  .sec-num{
+    font-family:'Inter',sans-serif; font-size:11px; font-weight:800;
+    letter-spacing:.14em; color:var(--acc); margin-bottom:12px;
+  }
+  .sec-head h2{
+    font-family:'Inter',sans-serif; font-weight:800; letter-spacing:-.025em;
+    font-size:30px; line-height:1.14; color:var(--ink);
+  }
+  .sec-head h2 svg{ width:22px; height:22px; color:var(--acc); }
+  .sec-head .sub{ color:var(--muted); font-style:normal; font-size:17px; }
+
+  .q h3{
+    font-family:'Inter',sans-serif; font-weight:800; letter-spacing:-.02em;
+    font-size:24px; line-height:1.22; color:var(--ink); margin-bottom:16px;
+  }
+  .q .qnum{
+    font-family:'Inter',sans-serif; font-size:11px; font-weight:800;
+    letter-spacing:.14em; color:var(--muted); margin-bottom:12px;
+  }
+  label.field-label{
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:600;
+    letter-spacing:0; text-transform:none; color:var(--ink); margin:20px 0 8px;
+  }
+
+  /* ---- the dashboard ---- */
+  .dash{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:26px; }
+  .dcard{
+    font-family:'Inter',sans-serif; text-align:left; cursor:pointer;
+    background:#fff; border:1.5px solid var(--line); border-radius:8px;
+    padding:18px 16px 16px 20px; position:relative; min-height:118px;
+    display:flex; flex-direction:column; gap:3px;
+    transition:border-color .16s ease, transform .12s ease;
+  }
+  .dcard::before{
+    content:""; position:absolute; left:-1.5px; top:-1.5px; bottom:-1.5px;
+    width:6px; border-radius:8px 0 0 8px; background:var(--acc);
+  }
+  .dcard:hover{ border-color:var(--ink); transform:translateY(-1px); }
+  .dlabel{ font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .dbig{ font-size:22px; font-weight:800; letter-spacing:-.02em; color:var(--ink); line-height:1.2; }
+  .dsub{ font-size:13px; color:var(--muted); line-height:1.4; }
+
+  .nextup{
+    margin-top:22px; background:var(--soft); border-radius:8px;
+    padding:20px 22px; border:1.5px solid var(--line);
+  }
+  .nextup ul{ margin:10px 0 0; padding-left:20px; }
+  .nextup li{ margin-bottom:7px; font-size:16px; }
+  .dfoot{ margin:14px 0 0; font-size:14px; color:var(--muted); }
+
+  /* ---- content ---- */
+  .step{ background:transparent; border:none; box-shadow:none; padding:0; margin-top:28px; }
+  .why{
+    background:var(--soft); border:1.5px solid var(--line); border-left:6px solid var(--acc);
+    border-radius:8px; padding:16px 18px; font-style:normal; font-size:16px; color:var(--muted);
+  }
+  .why strong{ color:var(--ink); }
+  .note{ background:var(--soft); border:1.5px solid var(--line); border-left:6px solid var(--acc); border-radius:8px; padding:18px 20px; }
+
+  textarea, input[type=text]{
+    font-family:'Inter',sans-serif; font-size:16px;
+    background:#fff; border:1.5px solid var(--line); border-radius:6px;
+    color:var(--ink); padding:13px 14px; min-height:48px; box-shadow:none;
+  }
+  textarea{ min-height:150px; }
+  textarea:focus, input[type=text]:focus{ border-color:var(--ink); background:#fff; box-shadow:none; }
+  textarea::placeholder, input::placeholder{ color:#A3A099; }
+
+  .choice, .check{
+    background:#fff; border:1.5px solid var(--line); border-radius:6px;
+    padding:13px 15px; min-height:48px; margin-bottom:9px;
+  }
+  .choice span, .check .ctext{ font-size:16px; color:var(--ink); }
+  .check .cwhy{ font-size:14px; color:var(--muted); }
+  .choice:hover, .check:hover{ border-color:var(--ink); transform:none; }
+  .choice.on{ background:var(--ink); border-color:var(--ink); }
+  .choice.on span{ color:#fff; }
+  .choice input, .check input{ accent-color:#111; width:22px; height:22px; }
+
+  /* ---- buttons, exactly the house button ---- */
+  .stepnav{ border-top:1.5px solid var(--line); padding-top:22px; margin-top:34px; gap:10px; }
+  .stepnav button, button.big, .dropactions .big{
+    font-family:'Inter',sans-serif; font-size:14px; font-weight:600;
+    letter-spacing:0; text-transform:none;
+    background:#fff; color:var(--ink);
+    border:1.5px solid var(--ink); border-radius:6px;
+    padding:12px 16px; min-height:48px;
+  }
+  .stepnav button:hover, button.big:hover{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .stepnav button:not(.ghost){ background:var(--acc); border-color:var(--acc); color:#fff; }
+  .stepnav button:not(.ghost):hover{ background:#C9131A; border-color:#C9131A; color:#fff; }
+  .stepnav button.ghost{ border-color:var(--line); color:var(--ink); }
+  .stepnav button.ghost:hover{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .stepnav .pos{ font-size:12px; font-weight:600; letter-spacing:.08em; color:var(--muted); }
+
+  /* ---- everything else back to light ---- */
+  .listbox, .droplist .item, .droptarget{ background:var(--soft); border:1.5px solid var(--line); border-radius:8px; }
+  .listbox h4{ color:var(--acc); font-family:'Inter',sans-serif; }
+  .steps li{ border-left:3px solid var(--line); background:transparent; }
+  .steps li::before{ color:var(--acc); background:var(--bg); }
+  .steps li b{ color:var(--ink); font-family:'Inter',sans-serif; font-weight:800; }
+  .steps li span{ color:var(--muted); }
+  .clause h4{ font-family:'Inter',sans-serif; font-weight:800; color:var(--ink); font-size:21px; }
+  .clause h4 .n{ color:var(--acc); }
+  .blank{ background:#FFF1F1; color:var(--acc); border-bottom:1.5px solid var(--acc); }
+  .flagnote, .decide, .callout{
+    background:var(--soft); border:1.5px solid var(--line); border-left:6px solid var(--acc);
+    border-radius:8px; color:var(--muted); font-style:normal; padding:16px 18px;
+  }
+  .flagnote b, .decide h3, .callout h3{ color:var(--ink); }
+  .doc h3.title{ font-family:'Inter',sans-serif; font-weight:800; }
+  .sigline{ border-bottom:1.5px solid var(--ink); }
+  .footer-note{ color:var(--muted); font-style:normal; font-size:14px; }
+  .stepglyph{ display:none; }
+
+  /* ---- cover keeps the drama ---- */
+  #cover{ background:#000; }
+  #cover p{ font-family:'Inter',sans-serif; color:#B9B4AE; font-size:18px; }
+  #cover button{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px;
+    letter-spacing:.12em; background:#fff; color:#111;
+    border:1.5px solid #fff; border-radius:6px; padding:16px 40px; min-height:52px;
+  }
+  #cover button:hover{ background:var(--acc); border-color:var(--acc); color:#fff; }
+  #cover .foot{ font-family:'Inter',sans-serif; font-style:normal; font-size:14px; }
+
+  @media (max-width:600px){
+    html,body{ font-size:16px; }
+    .wrap{ padding:0 16px 110px; }
+    .sec-head h2{ font-size:26px; }
+    .q h3{ font-size:21px; }
+    .dash{ grid-template-columns:1fr; }
+    .dcard{ min-height:0; }
+  }
+
 </style>
 </head>
 <body>
@@ -1383,6 +1596,51 @@
 <div class="wrap">
 
 
+
+  <!-- ============ HOME ============ -->
+  <section data-tab="Home" id="paneHome">
+    <div class="sec-head">
+      <span class="sec-num">ORDER OF THE OCTOPUS</span>
+      <h2>Welcome back, Leta</h2>
+      <p class="sub">Everything you have written is already here. This is where it turns into a book, a workshop, and a living.</p>
+    </div>
+
+    <div class="dash">
+      <button type="button" class="dcard" data-go="1">
+        <span class="dlabel">Your answers</span>
+        <span class="dbig" id="dQ">0 of 46</span>
+        <span class="dsub" id="dQsub">Nothing answered yet</span>
+      </button>
+
+      <button type="button" class="dcard" data-go="resume">
+        <span class="dlabel">Where you left off</span>
+        <span class="dbig" id="dWhere">Start here</span>
+        <span class="dsub">Tap to carry on</span>
+      </button>
+
+      <button type="button" class="dcard" data-go="drop">
+        <span class="dlabel">Things you have saved</span>
+        <span class="dbig" id="dDrops">0</span>
+        <span class="dsub">Chapters, notes, anything</span>
+      </button>
+
+      <button type="button" class="dcard" data-go="agreement">
+        <span class="dlabel">The agreement</span>
+        <span class="dbig">Draft</span>
+        <span class="dsub">Not signed. Read it when you can.</span>
+      </button>
+    </div>
+
+    <div class="nextup">
+      <p class="dlabel">This month</p>
+      <ul>
+        <li>Shoot a batch of Blindspot shorts, two a week</li>
+        <li>Record The Still Point and put it on YouTube</li>
+        <li>One essay a week, free, on Substack</li>
+      </ul>
+      <p class="dfoot">The first REFLECT workshop is March. Everything before it is the runway.</p>
+    </div>
+  </section>
 
   <!-- ============ START HERE ============ -->
   <section data-tab="Start here" id="pane0">
@@ -2823,6 +3081,65 @@
   });
 
   render();
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  function tabs(){ return Array.prototype.slice.call(document.querySelectorAll("#tabs button")); }
+  function goTab(name){
+    var b = tabs().filter(function(x){ return x.textContent.trim().toLowerCase() === name.toLowerCase(); })[0];
+    if(b) b.click();
+  }
+  function count(){
+    try{
+      var raw = JSON.parse(window.localStorage.getItem("ooto_leta_questions_v1") || "{}");
+      var f = raw.fields || {};
+      var n = 0;
+      Object.keys(f).forEach(function(k){
+        var v = f[k];
+        if(typeof v === "string" && v.trim() !== "") n++;
+        else if(typeof v === "string") return;
+      });
+      return n;
+    }catch(e){ return 0; }
+  }
+  function drops(){
+    try{ return (JSON.parse(window.localStorage.getItem("ooto_leta_drops_v1") || "[]")).length; }catch(e){ return 0; }
+  }
+  function place(){
+    try{
+      var p = (window.localStorage.getItem("ooto_leta_place_v1") || "0:0").split(":")[0];
+      var panes = document.querySelectorAll("section[data-tab]");
+      var s = panes[parseInt(p,10)];
+      return s ? s.getAttribute("data-tab") : "Start here";
+    }catch(e){ return "Start here"; }
+  }
+  function paint(){
+    var q = document.getElementById("dQ"); if(!q) return;
+    var n = count();
+    q.textContent = n + " of 46";
+    document.getElementById("dQsub").textContent =
+      n === 0 ? "Nothing answered yet" : (n < 10 ? "A good start" : "Well under way");
+    document.getElementById("dDrops").textContent = String(drops());
+    var w = place();
+    document.getElementById("dWhere").textContent = w === "Home" ? "Start here" : w;
+  }
+
+  document.addEventListener("click", function(e){
+    var card = e.target.closest ? e.target.closest(".dcard") : null;
+    if(!card) return;
+    var go = card.getAttribute("data-go");
+    if(go === "drop") goTab("Drop Zone");
+    else if(go === "agreement") goTab("Agreement");
+    else if(go === "resume") goTab(place());
+    else goTab("Start here");
+  });
+
+  document.addEventListener("input", function(){ setTimeout(paint, 700); });
+  setTimeout(paint, 300);
+  window.OOTO_PAINT = paint;
 })();
 </script>
 </body>
