@@ -53,6 +53,9 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 .clause h4{margin:0 0 7px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700}
 .blank{display:inline-block;min-width:76px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
 .sigblock,.sigrow,.sigline,.who,.date{display:none}
+
+select{width:100%;border:1.5px solid var(--line);border-radius:6px;padding:13px;min-height:48px;font:inherit;font-size:16px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+select:focus{outline:2px solid var(--red);border-color:var(--red)}
 </style></head><body><div class="wrap"><span class="kick">Between the two of you</span><h1>The partnership agreement</h1><p class="sub">Read it all the way through. Nothing here is signed yet, and nothing here is final. If a line is wrong, say so and it gets changed.</p><div class="note red"><b>Three amounts are still blank</b>, in the section about one partner leaving. Those are the ones to take to a lawyer. They are marked in red so you cannot miss them.</div><div class="doc">
     <h3 class="title">Order of the Octopus Partnership Agreement</h3>
     <p class="sub">First draft for review &middot; 23 December 2026</p>
@@ -197,4 +200,67 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
       <p>Both partners confirm that they have been advised to obtain independent legal advice before signing, and that they have either done so or chosen not to.</p>
     </div>
 
-    <div id="agreeBox" style="margin-top:34px"><div class="note"><b>What happens when you tap this.</b> Nothing legal. It tells Jona you have read it and you are willing to sign, and he sends you the real one to sign properly. This tab then goes away.</div><button type="button" class="btn full" id="agree">I have read it and I agree to sign</button><p class="stat" id="aStat"></p></div><div id="doneBox" hidden><div class="card go"><h3>You agreed to sign</h3><p id="doneWhen" class="meta"></p><p>Jona has been told. The real one comes by DocuSign.</p></div></div></div><script>var ENDPOINT="https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";var KEYNAME="ooto-leta";function who(){try{return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}}catch(e){return{}}}(function(){var K="ooto_agreed_v1";function done(when){ document.getElementById("agreeBox").hidden=true; var d=document.getElementById("doneBox"); d.hidden=false; try{document.getElementById("doneWhen").textContent=new Date(when).toLocaleString();}catch(e){} try{localStorage.setItem("ooto_hide_tab_agreement","1");}catch(e){}}var had=null; try{had=localStorage.getItem(K);}catch(e){}if(had) done(had);document.getElementById("agree").onclick=function(){ var b=this; b.disabled=true; var s=document.getElementById("aStat"); s.textContent="Telling Jona..."; s.className="stat good"; var when=new Date().toISOString(); try{localStorage.setItem(K,when);}catch(e){} fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},  body:JSON.stringify({key:KEYNAME,kind:"agree",who:(who().email||""),version:"1"})})  .then(function(r){return r.json()}).then(function(){ done(when); })  .catch(function(){ done(when); });};})();</script></body></html>
+    
+<h2 id="notesHead">Your notes on this</h2>
+<p class="sub">Anything you disagree with, want changed, or want to think about. Paste in whatever you have written elsewhere. It goes to Jona and it is kept.</p>
+
+<label class="lab" for="nWhich">Which part</label>
+<select id="nWhich">
+  <option value="The whole thing">The whole thing</option>
+  <option value="1.Who this is between">1.Who this is between</option><option value="2.What the business is">2.What the business is</option><option value="3.Ownership">3.Ownership</option><option value="4.The business entity">4.The business entity</option><option value="5.What each partner does">5.What each partner does</option><option value="6.How decisions get made">6.How decisions get made</option><option value="7.When the partners cannot agree">7.When the partners cannot agree</option><option value="8.Intellectual property">8.Intellectual property</option><option value="9.Money">9.Money</option><option value="10.Capacity and pace">10.Capacity and pace</option><option value="11.If one partner leaves - the section to show a lawyer">11.If one partner leaves - the section to show a lawyer</option><option value="12.Confidentiality">12.Confidentiality</option><option value="13.Accuracy of published material">13.Accuracy of published material</option><option value="14.What OOTO is not">14.What OOTO is not</option><option value="15.Changing this agreement">15.Changing this agreement</option><option value="16.Independent advice">16.Independent advice</option>
+</select>
+
+<label class="lab" for="nText">What you want to say</label>
+<textarea id="nText" placeholder="Paste or type. Rough is fine."></textarea>
+<button type="button" class="btn plain full" style="margin-top:12px" id="nSend">Send this to Jona</button>
+<p class="stat" id="nStat"></p>
+
+<div id="nList" style="margin-top:22px"></div>
+<div id="agreeBox" style="margin-top:34px"><div class="note"><b>What happens when you tap this.</b> Nothing legal. It tells Jona you have read it and you are willing to sign, and he sends you the real one to sign properly. This tab then goes away.</div><button type="button" class="btn full" id="agree">I have read it and I agree to sign</button><p class="stat" id="aStat"></p></div><div id="doneBox" hidden><div class="card go"><h3>You agreed to sign</h3><p id="doneWhen" class="meta"></p><p>Jona has been told. The real one comes by DocuSign.</p></div></div></div><script>var ENDPOINT="https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";var KEYNAME="ooto-leta";function who(){try{return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}}catch(e){return{}}}(function(){var K="ooto_agreed_v1";function done(when){ document.getElementById("agreeBox").hidden=true; var d=document.getElementById("doneBox"); d.hidden=false; try{document.getElementById("doneWhen").textContent=new Date(when).toLocaleString();}catch(e){} try{localStorage.setItem("ooto_hide_tab_agreement","1");}catch(e){}}var had=null; try{had=localStorage.getItem(K);}catch(e){}if(had) done(had);document.getElementById("agree").onclick=function(){ var b=this; b.disabled=true; var s=document.getElementById("aStat"); s.textContent="Telling Jona..."; s.className="stat good"; var when=new Date().toISOString(); try{localStorage.setItem(K,when);}catch(e){} fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},  body:JSON.stringify({key:KEYNAME,kind:"agree",who:(who().email||""),version:"1"})})  .then(function(r){return r.json()}).then(function(){ done(when); })  .catch(function(){ done(when); });};})();</script>
+<script>
+(function(){
+  var NK = "ooto_agreement_notes_v1";
+  function mine(){ try{ return JSON.parse(localStorage.getItem(NK)||"[]"); }catch(e){ return []; } }
+  function save(a){ try{ localStorage.setItem(NK, JSON.stringify(a.slice(0,80))); }catch(e){} }
+  function stat(m, good){
+    var s = document.getElementById("nStat"); s.textContent = m;
+    s.className = "stat" + (good ? " good" : "");
+  }
+  function draw(){
+    var box = document.getElementById("nList"), a = mine();
+    if(!a.length){ box.innerHTML = ""; return; }
+    box.innerHTML = "";
+    a.forEach(function(n){
+      var el = document.createElement("div"); el.className = "card gold";
+      var h = document.createElement("h3"); h.textContent = n.which;
+      var m = document.createElement("p"); m.className = "meta";
+      try{ m.textContent = new Date(n.when).toLocaleString() + (n.sent ? "  \u00b7  sent" : "  \u00b7  waiting to send"); }
+      catch(e){ m.textContent = n.sent ? "sent" : "waiting to send"; }
+      var t = document.createElement("p"); t.textContent = n.text;
+      el.appendChild(h); el.appendChild(m); el.appendChild(t);
+      box.appendChild(el);
+    });
+  }
+  document.getElementById("nSend").onclick = function(){
+    var text = document.getElementById("nText").value.trim();
+    if(!text){ stat("There is nothing written yet."); return; }
+    var which = document.getElementById("nWhich").value;
+    var n = {when:new Date().toISOString(), which:which, text:text, sent:false};
+    var a = mine(); a.unshift(n); save(a); draw();
+    document.getElementById("nText").value = "";
+    var b = this; b.disabled = true; stat("Saved. Sending to Jona...", true);
+    fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({key:KEYNAME, kind:"drop", bucket:"Admin", how:"text",
+        who:(who().email||""), title:"Note on the agreement: " + which, note:which, text:text})})
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        b.disabled = false;
+        if(r && r.ok){ var m = mine(); if(m[0]) m[0].sent = true; save(m); draw(); stat("Sent.", true); }
+        else { stat("Kept on this phone. It will go when you are online.", true); }
+      })
+      .catch(function(){ b.disabled = false; stat("Kept on this phone. It will go when you are online.", true); });
+  };
+  draw();
+})();
+</script>
+</body></html>
