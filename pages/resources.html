@@ -105,10 +105,25 @@ function human(n){
     var m; try{ m = JSON.parse(localStorage.getItem(k)||"{}"); }catch(e){ m = {}; }
     m[id] = v; try{ localStorage.setItem(k, JSON.stringify(m)); }catch(e){}
   }
+  var SHEET = [];   // what the Sheet has, so every device shows the same library
+
   function items(){
     var q = readS(QUEUE), byId = {};
     q.forEach(function(x){ byId[x.id] = x.text; });
-    return readS(LOG).map(function(d){
+
+    var seen = {}, merged = [];
+    readS(LOG).forEach(function(d){ seen[d.id] = 1; merged.push(d); });
+    SHEET.forEach(function(d){
+      if(seen[d.id]) return;                 // this phone already knows it
+      merged.push({id:d.id, when:d.when, how:d.how, title:d.title, note:d.note,
+                   folder:d.folder || "Unsorted",
+                   characters:(d.characters !== undefined ? d.characters : (d.text||"").length),
+                   pending:false, fromSheet:true});
+      byId[d.id] = (byId[d.id] !== undefined ? byId[d.id] : (d.text || ""));
+    });
+    merged.sort(function(a,b){ return String(b.when).localeCompare(String(a.when)); });
+
+    return merged.map(function(d){
       var e = edits();
       return {id:d.id, when:d.when, how:d.how, title:d.title, note:d.note,
               folder:d.folder || "Unsorted", characters:d.characters,
@@ -200,6 +215,40 @@ function human(n){
   };
 
   drawFilters(); drawList();
+
+  // pull the library from the Sheet, so it is the same on her phone and her laptop
+  (function pull(){
+    var note = document.getElementById("sheetNote");
+    if(!note){
+      note = document.createElement("p");
+      note.id = "sheetNote"; note.className = "stat";
+      if(filters && filters.parentNode) filters.parentNode.insertBefore(note, filters);
+    }
+    var w = who();
+    if(!w || !w.token){
+      note.textContent = "Showing what is on this device. Sign in to see everything.";
+      return;
+    }
+    note.textContent = "Checking for anything saved on your other devices\u2026";
+    fetch(ENDPOINT + "?action=drops&full=1&cred=" + encodeURIComponent(w.token))
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        if(r && r.ok && r.drops){
+          SHEET = r.drops;
+          note.textContent = SHEET.length
+            ? ("Up to date. " + SHEET.length + " saved" + (r.role === "super" ? ", everything" : "") + ".")
+            : "Up to date.";
+          note.className = "stat good";
+          drawFilters(); drawList();
+        } else if(r && r.signin){
+          note.textContent = "Your sign-in has expired. Open Questions and sign in again to see everything.";
+        } else {
+          note.textContent = "Showing what is on this device.";
+        }
+      })
+      .catch(function(){ note.textContent = "Showing what is on this device."; });
+  })();
+
 })();
 </script>
 </body></html>
