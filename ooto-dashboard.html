@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>thic dashboard preview</title>
+<title>Order of the Octopus</title>
 <meta name="claude:search" content="A working preview of a brand dashboard for a dessert company, running on sample data. Tabs for strategy, agenda, calendar, resources, inspiration, collaborators and a sales scoreboard, with a scrolling quote bar and a quick-drop button. Black lines on white with orange, lime and purple accents.">
 <style>body{margin:0;font-family:system-ui}body:has(#sdVFull:not([hidden])) #pvTag,body:has(.sd-sect) #pvTag,body:has(#lmPop:not([hidden])) #pvTag{display:none}#pvTag{position:fixed;left:10px;top:54px;z-index:2147483300;display:flex;gap:8px;align-items:center;background:#111;color:#fff;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;padding:6px 6px 6px 10px}#pvTag button{height:26px;border:1.5px solid #fff;background:none;color:#fff;font:inherit;cursor:pointer;padding:0 8px}</style>
 </head><body>
@@ -8,7 +8,7 @@
 window.THIC_AUTH={tok:"ooto",exp:9e15,user:{username:"leta",name:"Leta Lucy",person:"Leta",role:"admin",status:"active",hide:[]}};
 window.thicAuthCall=function(){return Promise.resolve({ok:true,users:[window.THIC_AUTH.user],invites:[]})};
 window.thicAuthPending=function(){return Promise.resolve([])};
-try{localStorage.setItem("thic-me","Leta")}catch(e){}
+try{localStorage.setItem("ooto-me","Leta")}catch(e){}
 </script>
 <!-- auth -->
 <!-- Dec 9: sign-in. Loaded first in the block so every request carries the session. -->
@@ -654,7 +654,7 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
      desc:"Where everything lives, and what to do when something looks wrong."}
   ];
   var VERSES_URL = ASSETS + "daily-verses.json";
-  var SYNC_URL_V = 'https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec';
+  var SYNC_URL_V = 'https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec';
   var GAME_URL = "";
   var PAGE_BASE = "https://raw.githubusercontent.com/Jona-grey/OOTO/main/";   /* where the section pages live */
   /* ============================================== */
@@ -698,13 +698,13 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
     document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&e.target!==b){m.hidden=true;b.setAttribute('aria-expanded','false')}})})();
   window.__thicSetTheme=setTheme;
   setTimeout(function(){setTheme(THEME||'Focus',false)},0);
-  fetch(SYNC_URL_V+'?key=thick-phase-one&action=quotes').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok||!d.themes)return;QDATA={themes:d.themes};try{localStorage.setItem('thic-quotes',JSON.stringify(QDATA))}catch(e){}setTheme(THEME||'Focus',false)}).catch(function(){});
+  fetch(SYNC_URL_V+'?key=ooto-leta&action=quotes').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok||!d.themes)return;QDATA={themes:d.themes};try{localStorage.setItem('thic-quotes',JSON.stringify(QDATA))}catch(e){}setTheme(THEME||'Focus',false)}).catch(function(){});
   /* her pick from the questionnaire is the default until she picks one here */
-  if(!THEME||THEME==='Focus')fetch(SYNC_URL_V+'?key=thick-phase-one&action=theme').then(function(r){return r.json()}).then(function(d){var t=d&&d.theme;if(!t)return;try{if(localStorage.getItem('thic-theme'))return}catch(e){}
+  if(!THEME||THEME==='Focus')fetch(SYNC_URL_V+'?key=ooto-leta&action=theme').then(function(r){return r.json()}).then(function(d){var t=d&&d.theme;if(!t)return;try{if(localStorage.getItem('thic-theme'))return}catch(e){}
     var hit=THEME_NAMES.filter(function(n){return n.toLowerCase()===String(t).toLowerCase()})[0];setTheme(hit||'All',false)}).catch(function(){});;
   /* ---------- verse pop-up + favorites (shared through the Google Sheet) ---------- */
-  var curVerse=null,vfull=$('sdVFull'),FAVS=[],ME_V='';try{ME_V=localStorage.getItem('thic-me')||''}catch(e){}
-  var SYNC_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',SYNC_KEY='thick-phase-one';
+  var curVerse=null,vfull=$('sdVFull'),FAVS=[],ME_V='';try{ME_V=localStorage.getItem('ooto-me')||''}catch(e){}
+  var SYNC_URL='https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec',SYNC_KEY='ooto-leta';
   try{FAVS=JSON.parse(localStorage.getItem('thic-verse-favs')||'[]')}catch(e){FAVS=[]}
   function favId(t){return 'q'+String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,80)}
   function liveFavs(){return FAVS.filter(function(f){return !f.x}).sort(function(a,b){return (b.at||0)-(a.at||0)})}
@@ -764,15 +764,15 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
   })();
   /* ---------- HUD: #1 tasks, next meeting, coming up, three clocks, local weather ---------- */
   (function(){
-    var HUD_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',HUD_KEY='thick-phase-one';
-    var PEOPLE_ORDER=['Beeta','Jona'];
-    var SCHED_TAGS=['Data','Voice','Visual ID','Packaging','Crucible','Phase Two'];
+    var HUD_URL='https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec',HUD_KEY='ooto-leta';
+    var PEOPLE_ORDER=['Leta','Jona'];
+    var SCHED_TAGS=['The book','The Eight','Workshops','Episodes','Brand','Products','Admin'];
     var HOME_TZ='America/Los_Angeles',CONTENT_START='2026-12-02';
-    var WEEKLY=[{day:2,s:'14:00',t:'Jona + Chef Beeta'},{day:4,s:'14:00',t:'Jona + Chef Beeta'}],PAUSE=['2026-12-24','2027-01-01'];
+    var WEEKLY=[],PAUSE=['2026-12-24','2026-12-25','2027-01-01'];
     var hud=$('sdHud'),tog=$('sdHudToggle');
     function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
     /* hide / show */
-    var EYEK='thic-eye-'+(function(){try{return (window.THIC_AUTH&&THIC_AUTH.user&&THIC_AUTH.user.username)||'me'}catch(e){return 'me'}})();var off=false;try{off=localStorage.getItem(EYEK)==='closed'}catch(e){}   /* thic: starts open unless you closed it last time, since there are no photos behind it and it shows what's waiting on her */
+    var EYEK='ooto-eye-'+(function(){try{return (window.THIC_AUTH&&THIC_AUTH.user&&THIC_AUTH.user.username)||'me'}catch(e){return 'me'}})();var off=false;try{off=localStorage.getItem(EYEK)==='closed'}catch(e){}   /* thic: starts open unless you closed it last time, since there are no photos behind it and it shows what's waiting on her */
     function setOff(v){off=v;hud.classList.toggle('off',v);tog.innerHTML=(v?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10s3.6 5.5 10 5.5S22 10 22 10"/><path d="M5 13.2l-1.8 2.3M9 15.1l-.9 2.6M15 15.1l.9 2.6M19 13.2l1.8 2.3"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3.2"/></svg>')+'<span class="sd-eyetip">'+(v?'Show':'Hide')+'</span>';tog.setAttribute('aria-label',v?'Show today at a glance':'Hide today at a glance');tog.removeAttribute('title');tog.removeAttribute('data-tip');tog.classList.remove('tipd');tog.setAttribute('aria-pressed',v);}
     setOff(off);tog.onclick=function(){setOff(!off);try{localStorage.setItem(EYEK,off?'closed':'open')}catch(e){}this.blur()};
     Array.prototype.forEach.call(hud.querySelectorAll('[data-go]'),function(b){function go(){if(window.suplayOpenSection)window.suplayOpenSection(b.getAttribute('data-go'))}b.addEventListener('click',function(e){e.stopPropagation();go()});if(b.tagName!=='BUTTON')b.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target===b){e.preventDefault();go()}})});
@@ -798,8 +798,8 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
       var ny=Math.max(0,daysTo(now,2027,1,2));     /* Phase One done, target Feb 2 */
       var q=Math.max(0,daysTo(now,2027,1,9));      /* Phase Two starts Feb 9 */
       [[xm,'cd1'],[ny,'cd2'],[q,'cd3']].forEach(function(x){var b=$(x[1]);b.textContent=String(x[0]);b.setAttribute('data-ghost',String(x[0]).replace(/\d/g,'8'));b.nextSibling.textContent=x[0]===1?'Day':'Days'})}
-    (function(){var tg=$('hudCdTog'),card=tg.closest('.sd-hb-clock');var on=read('thic-hud-cd')==='1';
-      function set(v){on=v;card.classList.toggle('cd',v);tg.setAttribute('aria-pressed',v?'true':'false');tg.setAttribute('aria-label',v?'Show clocks':'Show countdowns');store('thic-hud-cd',v?'1':'0')}
+    (function(){var tg=$('hudCdTog'),card=tg.closest('.sd-hb-clock');var on=read('ooto-hud-cd')==='1';
+      function set(v){on=v;card.classList.toggle('cd',v);tg.setAttribute('aria-pressed',v?'true':'false');tg.setAttribute('aria-label',v?'Show clocks':'Show countdowns');store('ooto-hud-cd',v?'1':'0')}
       set(on);tg.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();set(!on)});
       tg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();set(!on)}})})();
     function startTick(){tick();setTimeout(function(){tick();setInterval(tick,1000)},1000-new Date().getMilliseconds()+5)}
@@ -856,20 +856,20 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
     var topData={one:{},nx:{}},topSig='',chainT=null,anims=[];
     function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
     function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
-    function extraPeople(){try{return JSON.parse(read('thic-hud-people')||'[]')}catch(e){return []}}
-    function whoSel(){return read('thic-hud-who')||read('thic-me')||'Beeta'}
-    function shownPeople(){var set=['Beeta','Jona'].concat(extraPeople(),Object.keys(topData.one),Object.keys(topData.nx),[whoSel()]),out=[];
+    function extraPeople(){try{return JSON.parse(read('ooto-hud-people')||'[]')}catch(e){return []}}
+    function whoSel(){return read('ooto-hud-who')||read('ooto-me')||'Leta'}
+    function shownPeople(){var set=['Leta','Jona'].concat(extraPeople(),Object.keys(topData.one),Object.keys(topData.nx),[whoSel()]),out=[];
       set.forEach(function(n){if(n&&out.indexOf(n)<0)out.push(n)});
       return out.sort(function(a,b){var i=PEOPLE_ORDER.indexOf(a),j=PEOPLE_ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)})}
     function paintTop(){var box=$('hudTop'),who=whoSel();box.innerHTML='';
       var wrap=el('div','on'),tabs=el('div','sd-whos');
       shownPeople().forEach(function(n){var t=el('span','who'+(n===who?'':' off'),n);t.setAttribute('role','button');t.tabIndex=0;
-        t.onclick=function(e){e.stopPropagation();store('thic-hud-who',n);topSig='';paintTop()};
+        t.onclick=function(e){e.stopPropagation();store('ooto-hud-who',n);topSig='';paintTop()};
         t.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();t.onclick(e)}};tabs.appendChild(t)});
       var rest=PEOPLE_ORDER.filter(function(n){return shownPeople().indexOf(n)<0});
       if(rest.length){var add=el('span','who add','+');add.setAttribute('role','button');add.tabIndex=0;add.title='Show someone else';
         add.onclick=function(e){e.stopPropagation();var sel=document.createElement('select');sel.innerHTML='<option value="">Add\u2026</option>'+rest.map(function(n){return '<option>'+n+'</option>'}).join('');
-          sel.onclick=function(ev){ev.stopPropagation()};sel.onchange=function(){if(sel.value){var x=extraPeople();x.push(sel.value);store('thic-hud-people',JSON.stringify(x));store('thic-hud-who',sel.value)}topSig='';paintTop()};
+          sel.onclick=function(ev){ev.stopPropagation()};sel.onchange=function(){if(sel.value){var x=extraPeople();x.push(sel.value);store('ooto-hud-people',JSON.stringify(x));store('ooto-hud-who',sel.value)}topSig='';paintTop()};
           sel.onblur=function(){if(!sel.value){topSig='';paintTop()}};tabs.replaceChild(sel,add);sel.focus()};
         tabs.appendChild(add)}
       wrap.appendChild(tabs);
@@ -894,21 +894,21 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
       var box=$('hudNext'),dots=$('hudNextDots');
       if(!list.length){nextMs=0;count();return empty(box,dots,'Nothing on the calendar.')}
       carousel(box,dots,list,function(s,n){s.appendChild(el('span','big',n.t));s.appendChild(el('span','sm',(n.ms<=now?'Happening now':when(n.ms))))},{onShow:function(n){nextMs=n.ms;count()}})}
-    function ME_(){try{return (window.THIC_AUTH&&THIC_AUTH.user&&THIC_AUTH.user.person)||localStorage.getItem('thic-me')||'Beeta'}catch(e){return 'Beeta'}}
+    function ME_(){try{return (window.THIC_AUTH&&THIC_AUTH.user&&THIC_AUTH.user.person)||localStorage.getItem('ooto-me')||'Leta'}catch(e){return 'Leta'}}
     function approvedByHer(p){var me=ME_();return (p.approvals||[]).some(function(a){return (a.by||a.who||a)===me&&(a.round||0)===(p.round||0)})}
     function waitingOnHer(p){if(!p||p.x||p.status==='Done'||p.status==='Concept')return false;var me=ME_();if(p.lead===me&&(p.status==='In progress'||p.status==='Review'))return true;return p.status==='Review'&&(p.approvers||[]).indexOf(me)>=0&&!approvedByHer(p)}
     function drawSched(plays,cal){var today=ymd(new Date()),card=$('hudSched').closest('.sd-hb'),k=$('hudSchedK');
       var all=(plays||[]).filter(function(p){return p&&!p.x}),mods=['Data','Voice','Visual ID','Packaging'];
       var one=all.filter(function(p){return (p.tags||[]).some(function(t){return mods.indexOf(t)>=0})}),pct=one.length?Math.round(one.filter(function(p){return p.status==='Done'}).length/one.length*100):0;
       $('hudPct').textContent=pct+'%';$('hudFill').style.width=pct+'%';
-      var wait=all.filter(waitingOnHer).sort(function(a,b){return (a.date||'9').localeCompare(b.date||'9')});var dneed=!!(window.THIC_DATES&&THIC_DATES.state.need)&&ME_()==='Beeta';card.setAttribute('data-go',dneed?'calendar':'strategy');if(dneed)wait.unshift({title:THIC_DATES.state.changed?'Approve your new dates':'Approve your dates',date:today});
+      var wait=all.filter(waitingOnHer).sort(function(a,b){return (a.date||'9').localeCompare(b.date||'9')});var dneed=!!(window.THIC_DATES&&THIC_DATES.state.need)&&ME_()==='Leta';card.setAttribute('data-go',dneed?'calendar':'strategy');if(dneed)wait.unshift({title:THIC_DATES.state.changed?'Approve your new dates':'Approve your dates',date:today});
       var box=$('hudSched'),dots=$('hudDots');
       if(wait.length){card.classList.add('sd-wait');k.firstChild.nodeValue='Waiting on you';
         return carousel(box,dots,wait,function(s,p){s.appendChild(el('span','sm',(p.date&&p.date<today?'Was due ':'Due ')+(p.date?dayLabel(p.date):'soon')));s.appendChild(el('span','big',p.title))},{auto:true})}
       card.classList.remove('sd-wait');k.firstChild.nodeValue='In work';
       var list=all.filter(function(p){return p.status==='In progress'||p.status==='Review'}).sort(function(a,b){return (a.date||'9').localeCompare(b.date||'9')}).slice(0,4);
       if(!list.length)return empty(box,dots,'Nothing in work right now.');
-      carousel(box,dots,list,function(s,p){s.appendChild(el('span','sm',(p.lead==='Beeta'?'Chef Beeta':p.lead||'Open')+(p.date?' \u00b7 '+dayLabel(p.date):'')));s.appendChild(el('span','big',p.title))},{auto:true})}
+      carousel(box,dots,list,function(s,p){s.appendChild(el('span','sm',(p.lead==='Leta'?'Leta':p.lead||'Open')+(p.date?' \u00b7 '+dayLabel(p.date):'')));s.appendChild(el('span','big',p.title))},{auto:true})}
     function refresh(){Promise.all([board('plays').catch(function(){return null}),board('calendar').catch(function(){return null}),window.THIC_DATES?THIC_DATES.load().catch(function(){return null}):null]).then(function(r){drawTop(r[0]);drawNext(r[1]);drawSched(r[0],r[1]);setTimeout(fitAll,60)})}
     refresh();setInterval(refresh,60000);window.suplayHudRefresh=function(){refresh();setTimeout(refresh,3000)};document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
     /* weather: only when the browser is allowed to share location */
@@ -1067,7 +1067,7 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
       a.onmouseenter=a.onfocus=function(){deskShow(l,a)};a.onmouseleave=a.onblur=function(){if(Date.now()-deskTouch>800)deskClear()};
       a.onclick=function(e){if(l.panel){e.preventDefault();openPanel({file:l.panel,title:l.label});window.__sdBackTo=item;var bk=$('sdBack');bk.textContent='\u2190 '+item.label;bk.hidden=false}else if(!l.url){e.preventDefault();deskShow(l,a)}};
       if(l.ids)a.classList.add('off');deskGrid.appendChild(a)});
-    try{fetch('https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec?key=thick-phase-one&action=board&name=files&t='+Date.now()).then(function(r){return r.json()}).then(function(d){var u=d&&d.ok&&d.data?JSON.parse(d.data):{};[].forEach.call(deskGrid.children,function(a,i){var l=(item.links||[])[i];if(l&&l.ids&&l.ids.some(function(x){return u&&u[x]}))a.classList.remove('off')})}).catch(function(){})}catch(e){}
+    try{fetch('https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec?key=ooto-leta&action=board&name=files&t='+Date.now()).then(function(r){return r.json()}).then(function(d){var u=d&&d.ok&&d.data?JSON.parse(d.data):{};[].forEach.call(deskGrid.children,function(a,i){var l=(item.links||[])[i];if(l&&l.ids&&l.ids.some(function(x){return u&&u[x]}))a.classList.remove('off')})}).catch(function(){})}catch(e){}
   }
 
   /* ---------- tabs + card ---------- */
@@ -1291,14 +1291,14 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
 </div>
 <script>
 (function(){
-  var SYNC_URL='https://script.google.com/macros/s/AKfycbxxSk5ChY_2IOwKLvHsR5dAWggNEzihitlkmk6qtbLzAjQ3NU7S0I8xSpT4mXGAJygl9A/exec',SYNC_KEY='thick-phase-one';
-  var PEOPLE=['Beeta','Jona'],MAXB=45*1024*1024,MAXSEC=300;
+  var SYNC_URL='https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec',SYNC_KEY='ooto-leta';
+  var PEOPLE=['Leta','Jona'],MAXB=45*1024*1024,MAXSEC=300;
   function $(i){return document.getElementById(i)}
   var fab=$('czFab'),sheet=$('czSheet'),scrim=$('czScrim'),busy=false,lastBody=null;
   /* who is dropping: manual for now, remembered per device (same setting the other tabs use) */
-  function me(){try{return localStorage.getItem('thic-me')||'Beeta'}catch(e){return 'Beeta'}}
+  function me(){try{return localStorage.getItem('ooto-me')||'Leta'}catch(e){return 'Leta'}}
   function drawFrom(){var f=$('czFrom');f.innerHTML='From';PEOPLE.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p;b.setAttribute('aria-pressed',me()===p);
-    b.onclick=function(){try{localStorage.setItem('thic-me',p)}catch(e){}drawFrom();refresh()};f.appendChild(b)})}
+    b.onclick=function(){try{localStorage.setItem('ooto-me',p)}catch(e){}drawFrom();refresh()};f.appendChild(b)})}
   function say(t,bad){var m=$('czMsg');m.textContent=t||'';m.className='cz-msg'+(bad?' bad':'')}
   function step(s){[].forEach.call(sheet.querySelectorAll('.cz-step'),function(x){var k=x.getAttribute('data-s');x.classList.toggle('on',k===s||k==='msg')});
     $('czTitle').textContent={menu:'Drop + to-dos',voice:'Voice note',type:'Type it',link:'Drop a link',photo:'Photo or video',file:'Drop a file',done:'Sent'}[s]||'Drop anything';
@@ -1317,7 +1317,7 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
   /* ---------- sending ---------- */
   function post(body){body.key=SYNC_KEY;return fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
   function lock(on){busy=on;[].forEach.call(sheet.querySelectorAll('.cz-send,.cz-opt,.cz-mic'),function(b){b.disabled=on})}
-  function send(body,label){if(busy)return;body.action='drop';body.who=me();try{if(!localStorage.getItem('thic-me'))localStorage.setItem('thic-me',body.who)}catch(e){}lastBody=body;lock(true);say(label||'Sending and sorting… this can take up to a minute. You can keep working.');
+  function send(body,label){if(busy)return;body.action='drop';body.who=me();try{if(!localStorage.getItem('ooto-me'))localStorage.setItem('ooto-me',body.who)}catch(e){}lastBody=body;lock(true);say(label||'Sending and sorting… this can take up to a minute. You can keep working.');
     post(body).then(function(d){lock(false);if(!d||!d.ok){fail(d&&d.error||'That didn’t go through.');return}lastBody=null;done(d.entry)})
       .catch(function(){lock(false);fail('Couldn’t reach the Google Sheet. Nothing was lost on this screen.')})}
   function fail(t){say(t,true);var box=$('czDone');box.innerHTML='';var h=document.createElement('h3');h.textContent='Not sent yet';var p=document.createElement('p');p.textContent=t;
@@ -1362,14 +1362,14 @@ try{localStorage.setItem("thic-me","Leta")}catch(e){}
     if(!b){b=document.createElement('span');b.className='sd-tb';t.appendChild(b)}b.textContent=n;t.setAttribute('aria-description',n+' in progress')})}
   function refresh(){var w=me();Promise.all([board('plays').catch(function(){return []}),board('inbox').catch(function(){return []}),window.THIC_DATES?THIC_DATES.load().catch(function(){return null}):null,window.thicAuthPending?window.thicAuthPending().catch(function(){return []}):[]]).then(function(r){
       var plays=(r[0]||[]).filter(function(p){return p&&!p.x}),inbox=r[1]||[],t=today(),need=[],urgent=false;
-      if(w==='Beeta'&&window.THIC_DATES&&THIC_DATES.state&&THIC_DATES.state.need){need.push({id:'dates:'+(THIC_DATES.state.hash||''),t:THIC_DATES.state.changed?'Approve your new dates':'Approve your dates',m:'Calendar · before our next call',ok:true,go:function(){close();openSection('calendar')}});urgent=true}
+      if(w==='Leta'&&window.THIC_DATES&&THIC_DATES.state&&THIC_DATES.state.need){need.push({id:'dates:'+(THIC_DATES.state.hash||''),t:THIC_DATES.state.changed?'Approve your new dates':'Approve your dates',m:'Calendar · before our next call',ok:true,go:function(){close();openSection('calendar')}});urgent=true}
       plays.filter(function(p){return needsMe(p,w)}).sort(function(a,b){return (a.date||'9').localeCompare(b.date||'9')}).forEach(function(p){var due=p.date&&p.date<=t;if(due)urgent=true;
         need.push({id:'play:'+p.id+':'+(p.round||0),t:p.title,m:'Strategy · needs your OK'+(p.date?' · '+dayLbl(p.date):''),ok:true,go:function(){openStep(p.id)}})});
       (r[3]||[]).forEach(function(u){need.push({id:'join:'+u.username,t:u.name+' wants to join',m:'Sign-in \u00b7 approve or deny',ok:true,go:function(){if(window.thicAuthReview)thicAuthReview(u)}})});
       var dn=0,ids=[];inbox.forEach(function(e){if(e.x)return;if(e.error){dn++;ids.push(e.id)}(e.suggestions||[]).forEach(function(s){if(s.state==='pending'){dn++;ids.push(e.id+s.sid)}})});
       if(dn)need.push({id:'drops:'+ids.join(','),t:dn+(dn===1?' drop to review':' drops to review'),m:'Drop Zone · approve or skip each one',ok:true,go:function(){close();openReview()}});
       var prog=plays.filter(function(p){return p.status==='In progress'}).sort(function(a,b){return (a.date||'9').localeCompare(b.date||'9')}).map(function(p){
-        return {id:p.id,t:p.title,m:(p.lead==='Beeta'?'Chef Beeta':p.lead||'Open')+(p.date?' · '+dayLbl(p.date):''),go:function(){openStep(p.id)}}});
+        return {id:p.id,t:p.title,m:(p.lead==='Leta'?'Leta':p.lead||'Open')+(p.date?' · '+dayLbl(p.date):''),go:function(){openStep(p.id)}}});
       TODO={need:need,prog:prog,urgent:urgent};paint()})}
   window.thicTodoRefresh=refresh;
   refresh();setInterval(refresh,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
@@ -1742,7 +1742,7 @@ html.thic-tour-on #czFab,html.thic-tour-on .cz-fab{visibility:hidden!important}
   function $(i){return document.getElementById(i)}
   var mark=$('sdMark');if(!mark)return;
   var me=(window.THIC_AUTH||{}).user||{},canApprove=me.role==='admin'||me.role==='approver';
-  var isBeeta=/beeta/i.test((me.person||'')+' '+(me.name||''));
+  var isLeta=/leta/i.test((me.person||'')+' '+(me.name||''));
   /* small caret so the cup reads as a menu */
   var car=document.createElement('button');car.type='button';car.className='sd-markcaret';car.setAttribute('aria-label','Open the menu');
   car.innerHTML='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
@@ -1760,7 +1760,7 @@ html.thic-tour-on #czFab,html.thic-tour-on .cz-fab{visibility:hidden!important}
   function labelOf(t){return (t.textContent||'').replace(/\d+\s*$/,'').trim()}
   function draw(pending){pop.innerHTML='';me=(window.THIC_AUTH||{}).user||me;
     h('Tabs');tabs().forEach(function(t){var L=labelOf(t);item(L.charAt(0)+L.slice(1).toLowerCase(),function(){t.click()},iconOf(t))});
-    if(isBeeta&&!window.THIC_REAL){sep();item('Questionnaire',function(){location.href='https://www.pdfprojects.com/thic-questionnaire'},(window.THIC_ICONS||{}).Questionnaire)}
+    if(isLeta&&!window.THIC_REAL){sep();item('Questionnaire',function(){location.href='https://www.pdfprojects.com/thic-questionnaire'},(window.THIC_ICONS||{}).Questionnaire)}
     if(canApprove){sep();h('People');item('Invite someone',function(){if(window.thicAuthReview)thicAuthReview()},null);
       if(pending)item('Waiting for approval',function(){if(window.thicAuthReview)thicAuthReview()},null,String(pending))}
     sep();h('Settings');
@@ -1799,7 +1799,7 @@ html.thic-tour-on #czFab,html.thic-tour-on .cz-fab{visibility:hidden!important}
   function $(i){return document.getElementById(i)}
   var hud=$('sdHud'),tog=$('sdHudToggle');if(!hud||!tog)return;
   var who=(function(){try{return (window.THIC_AUTH&&THIC_AUTH.user&&THIC_AUTH.user.username)||'me'}catch(e){return 'me'}})();
-  var EK='thic-eye-'+who,TK='thic-hudtour-'+who;
+  var EK='ooto-eye-'+who,TK='ooto-hudtour-'+who;
   function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   /* very first visit: start with the HUD closed */
