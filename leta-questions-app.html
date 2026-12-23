@@ -1617,6 +1617,7 @@
   #capBtn svg{ width:26px; height:26px; stroke:#fff; stroke-width:2.4; stroke-linecap:round; fill:none; }
   #capBtn:active{ transform:scale(.93); }
   #capBtn.hide{ opacity:0; pointer-events:none; transform:scale(.8); }
+  body:has(#cover:not(.gone)) #capBtn{ opacity:0; pointer-events:none; }
   @media (min-width:900px){ #capBtn{ right:32px; bottom:32px; } }
 
   #capBack{
@@ -1868,6 +1869,31 @@
   }
   @media print{ #tour{ display:none !important; } }
 
+
+  /* ---------- signing in ---------- */
+  #signin{ margin:8px auto 0; max-width:340px; }
+  #gbtn{ display:flex; justify-content:center; min-height:44px; }
+  .signin-why{
+    font-size:14.5px; line-height:1.5; color:rgba(255,255,255,.5);
+    margin:18px 0 0; font-style:italic;
+  }
+  .signin-fall{ font-size:14.5px; color:rgba(255,255,255,.55); margin:16px 0 0; }
+  .signin-fall button{
+    background:none; border:0; border-bottom:1px solid rgba(255,255,255,.4);
+    color:rgba(255,255,255,.8); font-family:inherit; font-size:14.5px; cursor:pointer; padding:0;
+  }
+
+  .whoami{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:13px; color:#8E8A84;
+  }
+  .whoami b{ font-weight:600; color:#3C3832; }
+  #signout{
+    background:none; border:0; color:#8E8A84; font-family:inherit;
+    font-size:13px; text-decoration:underline; cursor:pointer; padding:0;
+  }
+  @media print{ #signin, #signout{ display:none; } }
+
 </style>
 </head>
 <body>
@@ -1893,8 +1919,15 @@
   <img class="cover-word" src="OOTO.svg" alt="">
     <h1>Build Questions<br>for Leta</h1>
   <p>Everything you have written is already here. These are the decisions that turn it into a book, a workshop, and a living.</p>
-  <button type="button" id="begin">Begin</button>
-  <p class="foot">It saves as you type, so you can stop whenever you like and come back to the same place.</p>
+  <div id="signin">
+    <div id="gbtn"></div>
+    <p class="signin-why">Signing in keeps your answers on your account, so they follow you to any phone or computer.</p>
+    <p class="signin-fall" id="signinFall" hidden>
+      Google sign-in did not load. <button type="button" id="skipSignin">Carry on without it</button>
+    </p>
+  </div>
+  <button type="button" id="begin" hidden>Begin</button>
+  <p class="foot" id="coverFoot" hidden>It saves as you type, so you can stop whenever you like and come back to the same place.</p>
 </div>
 
 <header>
@@ -2993,8 +3026,11 @@
     if(!force && body === lastSent) return;
     if(sending) return;
     sending = true;
+    var who = (window.OOTO_WHO && window.OOTO_WHO()) || {};
     var payload = JSON.stringify({
       key: SHARED_KEY,
+      who: who.email || "",
+      token: who.token || "",
       answers: fields,
       filled: countAnswered(),
       where: currentTab(),
@@ -3336,8 +3372,9 @@
     if(!body){ say("There is nothing in the box yet."); return; }
     btn.disabled = true;
     say("Saving...");
+    var who = (window.OOTO_WHO && window.OOTO_WHO()) || {};
     var payload = JSON.stringify({
-      key: KEYNAME, kind: "drop",
+      key: KEYNAME, kind: "drop", who: who.email || "", token: who.token || "",
       title: (title.value || "").trim() || "Untitled",
       note: (note.value || "").trim(),
       text: body
@@ -3609,6 +3646,8 @@
       headers:{"Content-Type":"text/plain;charset=utf-8"},
       body: JSON.stringify({
         key:KEYNAME, kind:"drop", bucket:"unsorted", how:item.how,
+        who:((window.OOTO_WHO && window.OOTO_WHO()) || {}).email || "",
+        token:((window.OOTO_WHO && window.OOTO_WHO()) || {}).token || "",
         title:item.title, note:item.note, text:item.text
       })
     }).then(function(r){ return r.json(); });
@@ -3942,6 +3981,124 @@
     again.addEventListener("click", start);
     dash.parentNode.insertBefore(again, dash.nextSibling);
   }
+})();
+</script>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function(){
+  "use strict";
+  var CID = "766714870186-uv5t5u8qoss6mqdfu5va377tk4mg932t.apps.googleusercontent.com";
+  var WHO = "ooto_leta_who_v1";
+
+  var signin = document.getElementById("signin"),
+      gbtn   = document.getElementById("gbtn"),
+      begin  = document.getElementById("begin"),
+      foot   = document.getElementById("coverFoot"),
+      fall   = document.getElementById("signinFall"),
+      skip   = document.getElementById("skipSignin");
+
+  function read(){
+    try{ return JSON.parse(window.localStorage.getItem(WHO) || "null"); }catch(e){ return null; }
+  }
+  function write(o){
+    try{ window.localStorage.setItem(WHO, JSON.stringify(o)); }catch(e){}
+  }
+  window.OOTO_WHO = read;
+
+  // the middle part of the token carries who she is. This identifies her,
+  // it does not secure anything: the Apps Script checks the token itself.
+  function unpack(jwt){
+    try{
+      var p = jwt.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      while(p.length % 4) p += "=";
+      var o = JSON.parse(decodeURIComponent(escape(window.atob(p))));
+      return { email:o.email, name:o.name || "", given:o.given_name || "", sub:o.sub, token:jwt };
+    }catch(e){ return null; }
+  }
+
+  function entered(){
+    if(signin) signin.hidden = true;
+    if(begin){ begin.hidden = false; }
+    if(foot) foot.hidden = false;
+    var who = read();
+    if(begin && who){
+      var raw;
+      try{ raw = window.localStorage.getItem("ooto_leta_questions_v1"); }catch(e){}
+      begin.textContent = (raw && raw.length > 40) ? "Carry on" : "Begin";
+    }
+    stamp();
+  }
+
+  function onCred(res){
+    var who = unpack(res && res.credential);
+    if(!who || !who.email) return;
+    who.when = new Date().toISOString();
+    write(who);
+    entered();
+    if(window.OOTO_PAINT) window.OOTO_PAINT();
+  }
+  window.OOTO_ONCRED = onCred;
+
+  // her name in the status bar, and a way out
+  function stamp(){
+    var who = read();
+    var bar = document.getElementById("status");
+    if(!bar) return;
+    var old = document.getElementById("whoami");
+    if(old) old.parentNode.removeChild(old);
+    if(!who) return;
+    var span = document.createElement("span");
+    span.id = "whoami"; span.className = "whoami";
+    span.innerHTML = "&nbsp;&middot;&nbsp;";
+    var b = document.createElement("b");
+    b.textContent = who.given || who.name || who.email;
+    span.appendChild(b);
+    var out = document.createElement("button");
+    out.type = "button"; out.id = "signout"; out.textContent = "sign out";
+    out.addEventListener("click", function(){
+      try{ window.localStorage.removeItem(WHO); }catch(e){}
+      if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+      window.location.reload();
+    });
+    span.appendChild(document.createTextNode(" "));
+    span.appendChild(out);
+    bar.appendChild(span);
+  }
+
+  if(skip){
+    skip.addEventListener("click", function(){ entered(); });
+  }
+
+  // already signed in on this phone: straight in
+  if(read()){ entered(); }
+
+  var tries = 0;
+  (function ready(){
+    tries++;
+    if(window.google && google.accounts && google.accounts.id){
+      try{
+        google.accounts.id.initialize({
+          client_id: CID,
+          callback: onCred,
+          auto_select: true,
+          cancel_on_tap_outside: false
+        });
+        if(!read() && gbtn){
+          google.accounts.id.renderButton(gbtn, {
+            theme:"filled_black", size:"large", shape:"pill",
+            text:"signin_with", width:300
+          });
+          google.accounts.id.prompt();
+        }
+      }catch(e){
+        if(fall) fall.hidden = false;
+      }
+      return;
+    }
+    if(tries > 24){ if(fall && !read()) fall.hidden = false; return; }
+    setTimeout(ready, 250);
+  })();
 })();
 </script>
 </body>
