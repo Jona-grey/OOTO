@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workshop</title>
+<style>
+:root{--red:#E81820;--red-dk:#C2101A;--ink:#1B1A17;--muted:#67635C;--line:#E8E4DC;--bg:#fff;--soft:#FAF8F4;--gold:#E0A100;--go:#2E9B55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:22px 20px 80px}
+.mono,.kick,.lab{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.kick{display:block;font-size:10px;color:var(--red);font-weight:700;margin:0 0 8px}
+h1{margin:0 0 8px;font-size:27px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+h2{margin:30px 0 10px;font-size:20px;font-weight:800}
+.sub{margin:0 0 22px;font-size:16px;color:var(--muted);line-height:1.55}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:16px 16px 16px 22px;margin:0 0 12px;position:relative}
+.card::before{content:"";position:absolute;left:-1.5px;top:-1.5px;bottom:-1.5px;width:6px;border-radius:8px 0 0 8px;background:var(--bb,#E4E0D8)}
+.card.red::before{background:var(--red)} .card.ink::before{background:var(--ink)}
+.card.gold::before{background:var(--gold)} .card.go::before{background:var(--go)}
+.lab{display:block;font-size:10px;color:var(--muted);margin:0 0 6px}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:800;line-height:1.25}
+.card p{margin:0 0 8px;font-size:15.5px;line-height:1.55}
+.card p:last-child{margin:0}
+.note{background:var(--soft);border:1.5px solid var(--line);border-left:6px solid var(--ink);border-radius:0 6px 6px 0;padding:13px 15px;margin:0 0 16px;font-size:15px;line-height:1.55}
+.note.red{border-left-color:var(--red);background:#FFF4F4}
+.chk{display:flex;align-items:flex-start;gap:12px;border:1.5px solid var(--line);border-radius:8px;padding:14px;margin:0 0 9px;cursor:pointer;background:#fff}
+.chk input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--ink)}
+.chk b{display:block;font-size:16px;font-weight:700}
+.chk span{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.chk:has(input:checked){background:var(--soft);border-color:var(--ink)}
+.chk:has(input:checked) b{text-decoration:line-through;color:var(--muted)}
+.btn{background:var(--red);color:#fff;border:1.5px solid var(--red);border-radius:6px;padding:13px 18px;min-height:52px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--red-dk);border-color:var(--red-dk)}
+.btn.plain{background:#fff;color:var(--ink);border-color:var(--ink)}
+.btn.plain:hover{background:var(--ink);color:#fff}
+.btn.full{width:100%}
+input[type=text],input[type=url],textarea{width:100%;border:1.5px solid var(--line);border-radius:6px;padding:13px;min-height:48px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.row>*{flex:1 1 150px}
+.stat{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-family:ui-monospace,Menlo,monospace;color:var(--gold);min-height:18px;margin:10px 0 0}
+.stat.good{color:var(--go)}
+.empty{color:var(--muted);font-size:15px}
+.pill{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12px;margin:0 6px 6px 0;background:#fff;cursor:pointer}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+</style></head><body><div class="wrap">
+
+<span class="kick">March</span>
+<h1>The first workshop</h1>
+<p class="sub">It has no name yet. That is the first thing on the list.</p>
+
+<div class="note red"><b>The rule from the build plan:</b> workshops are interactive and everyone leaves with an object in hand. That is not a nice-to-have. It is what makes it a workshop rather than a talk, and it has a cost, so it gets decided early.</div>
+
+<h2>Still to decide</h2>
+<div class="chk"><input type="checkbox" data-k="w1"><span><b>The name</b><span>If workshops map to the initiations, the first is Reflect.</span></span></div>
+<div class="chk"><input type="checkbox" data-k="w2"><span><b>The date</b><span>A Saturday in March. Pick it before the room, so the room works around it.</span></span></div>
+<div class="chk"><input type="checkbox" data-k="w3"><span><b>The room</b><span>Options below, with what each costs and holds.</span></span></div>
+<div class="chk"><input type="checkbox" data-k="w4"><span><b>The object</b><span>What every person carries out. It is the thing they remember and the thing they show people.</span></span></div>
+<div class="chk"><input type="checkbox" data-k="w5"><span><b>The price</b><span>$60 was where this landed. Confirm it against the room and the object.</span></span></div>
+<div class="chk"><input type="checkbox" data-k="w6"><span><b>How many seats</b><span>Small enough to be interactive. The room decides the ceiling.</span></span></div>
+<div class="chk"><input type="checkbox" data-k="w7"><span><b>How people pay</b><span>A link she can post. Nothing complicated.</span></span></div>
+<div class="chk"><input type="checkbox" data-k="w8"><span><b>The run of show</b><span>What happens in each part of the two hours.</span></span></div>
+
+<h2>Rooms</h2>
+<p class="sub">Add the ones she is looking at. Cost and capacity side by side, so the choice is obvious.</p>
+<div id="venues"></div>
+<div class="row"><input type="text" id="vName" placeholder="Where"><input type="text" id="vCost" placeholder="Cost"><input type="text" id="vCap" placeholder="Holds"></div>
+<button type="button" class="btn plain full" id="vAdd">Add a room</button>
+
+<h2>Who is coming</h2>
+<div class="card go"><span class="lab">Headcount</span><h3><span id="seats">0</span> of <span id="cap">?</span></h3><p>At $60 a seat, that is <b id="money">$0</b>.</p></div>
+<div class="row"><input type="text" id="nName" placeholder="Name"><button type="button" class="btn plain" id="nAdd">Add</button></div>
+<div id="people"></div>
+
+<script>
+(function(){
+  var K="ooto_workshop_v1", d={venues:[],people:[],checks:{}};
+  try{ d=Object.assign(d, JSON.parse(localStorage.getItem(K)||"{}")); }catch(e){}
+  function save(){ try{ localStorage.setItem(K, JSON.stringify(d)); }catch(e){} }
+  var chk=document.querySelectorAll("[data-k]");
+  Array.prototype.forEach.call(chk,function(b){
+    b.checked=!!d.checks[b.dataset.k];
+    b.addEventListener("change",function(){ d.checks[b.dataset.k]=b.checked; save(); });});
+  function draw(){
+    var v=document.getElementById("venues");
+    v.innerHTML = d.venues.length ? "" : '<p class="empty">No rooms yet.</p>';
+    d.venues.forEach(function(x,i){
+      var el=document.createElement("div"); el.className="card";
+      el.innerHTML='<span class="lab">Room</span><h3></h3><p></p>';
+      el.querySelector("h3").textContent=x.name;
+      el.querySelector("p").textContent=(x.cost||"cost unknown")+"  \u00b7  holds "+(x.cap||"?");
+      var b=document.createElement("button"); b.type="button"; b.className="pill"; b.textContent="remove";
+      b.onclick=function(){ d.venues.splice(i,1); save(); draw(); };
+      el.appendChild(b); v.appendChild(el);
+    });
+    var p=document.getElementById("people");
+    p.innerHTML = d.people.length ? "" : '<p class="empty">Nobody yet.</p>';
+    d.people.forEach(function(n,i){
+      var s=document.createElement("button"); s.type="button"; s.className="pill on"; s.textContent=n+"  \u00d7";
+      s.onclick=function(){ d.people.splice(i,1); save(); draw(); };
+      p.appendChild(s);
+    });
+    document.getElementById("seats").textContent=d.people.length;
+    document.getElementById("money").textContent="$"+(d.people.length*60);
+    var caps=d.venues.map(function(x){return parseInt(x.cap,10)}).filter(function(n){return n>0});
+    document.getElementById("cap").textContent=caps.length?Math.max.apply(null,caps):"?";
+  }
+  document.getElementById("vAdd").onclick=function(){
+    var n=document.getElementById("vName").value.trim(); if(!n) return;
+    d.venues.push({name:n,cost:document.getElementById("vCost").value.trim(),cap:document.getElementById("vCap").value.trim()});
+    document.getElementById("vName").value=document.getElementById("vCost").value=document.getElementById("vCap").value="";
+    save(); draw();
+  };
+  document.getElementById("nAdd").onclick=function(){
+    var n=document.getElementById("nName").value.trim(); if(!n) return;
+    d.people.push(n); document.getElementById("nName").value=""; save(); draw();
+  };
+  draw();
+})();
+</script>
+
+</div></body></html>
