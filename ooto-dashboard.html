@@ -683,12 +683,12 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
   $('sdNextDay').onclick=function(){offset++;showVerse();this.blur()};
   $('sdToday').onclick=function(){offset=0;showVerse();this.blur()};
   var THEME_NAMES=['Focus','Courage','Patience','Discipline','Joy','Faith','Trust','Vulnerability','Acceptance','Perception'],THEME='',QDATA=null;
-  try{THEME=localStorage.getItem('thic-theme')||''}catch(e){}
-  try{QDATA=JSON.parse(localStorage.getItem('thic-quotes')||'null')}catch(e){}
+  try{THEME=localStorage.getItem('ooto-theme')||''}catch(e){}
+  try{QDATA=JSON.parse(localStorage.getItem('ooto-quotes')||'null')}catch(e){}
   /* quotes come from the 'thic Dashboard Quotes' sheet through the Google script (approved rows only); the last copy is kept on the device */
   function themeList(t){var T=(QDATA&&QDATA.themes)||{},one=function(n){return (T[n]||[]).map(function(q){return {ref:q.by||'',text:q.text,th:n}})};
     if(T[t])return one(t);var NS=String(t||'').split(',').filter(function(x){return THEME_NAMES.indexOf(x)>=0});if(!NS.length)NS=THEME_NAMES;var all=[],i=0,more=true;while(more){more=false;NS.forEach(function(n){var v=one(n)[i];if(v){all.push(v);more=true}});i++}return all}
-  function setTheme(t,save){THEME=t||'All';if(save){try{localStorage.setItem('thic-theme',THEME)}catch(e){}}
+  function setTheme(t,save){THEME=t||'All';if(save){try{localStorage.setItem('ooto-theme',THEME)}catch(e){}}
     var L=themeList(THEME);window.__thicList=L;if(!L.length)L=[{ref:'',text:'Loading today\u2019s quote\u2026'}];
     vdata={start:'2026-12-07',translation:'',verses:L};offset=0;
     var b=$('sdTheme');if(b){b.innerHTML='';b.appendChild(document.createTextNode(THEME+' \u25BE'))}showVerse()}
@@ -698,18 +698,18 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
     document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&e.target!==b){m.hidden=true;b.setAttribute('aria-expanded','false')}})})();
   window.__thicSetTheme=setTheme;
   setTimeout(function(){setTheme(THEME||'Focus',false)},0);
-  fetch(SYNC_URL_V+'?key=ooto-leta&action=quotes').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok||!d.themes)return;QDATA={themes:d.themes};try{localStorage.setItem('thic-quotes',JSON.stringify(QDATA))}catch(e){}setTheme(THEME||'Focus',false)}).catch(function(){});
+  fetch(SYNC_URL_V+'?key=ooto-leta&action=quotes').then(function(r){return r.json()}).then(function(d){if(!d||!d.ok||!d.themes)return;QDATA={themes:d.themes};try{localStorage.setItem('ooto-quotes',JSON.stringify(QDATA))}catch(e){}setTheme(THEME||'Focus',false)}).catch(function(){});
   /* her pick from the questionnaire is the default until she picks one here */
-  if(!THEME||THEME==='Focus')fetch(SYNC_URL_V+'?key=ooto-leta&action=theme').then(function(r){return r.json()}).then(function(d){var t=d&&d.theme;if(!t)return;try{if(localStorage.getItem('thic-theme'))return}catch(e){}
+  if(!THEME||THEME==='Focus')fetch(SYNC_URL_V+'?key=ooto-leta&action=theme').then(function(r){return r.json()}).then(function(d){var t=d&&d.theme;if(!t)return;try{if(localStorage.getItem('ooto-theme'))return}catch(e){}
     var hit=THEME_NAMES.filter(function(n){return n.toLowerCase()===String(t).toLowerCase()})[0];setTheme(hit||'All',false)}).catch(function(){});;
   /* ---------- verse pop-up + favorites (shared through the Google Sheet) ---------- */
   var curVerse=null,vfull=$('sdVFull'),FAVS=[],ME_V='';try{ME_V=localStorage.getItem('ooto-me')||''}catch(e){}
   var SYNC_URL='https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec',SYNC_KEY='ooto-leta';
-  try{FAVS=JSON.parse(localStorage.getItem('thic-verse-favs')||'[]')}catch(e){FAVS=[]}
+  try{FAVS=JSON.parse(localStorage.getItem('ooto-verse-favs')||'[]')}catch(e){FAVS=[]}
   function favId(t){return 'q'+String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,80)}
   function liveFavs(){return FAVS.filter(function(f){return !f.x}).sort(function(a,b){return (b.at||0)-(a.at||0)})}
   function isFav(){return curVerse&&FAVS.some(function(f){return f.id===favId(curVerse.text)&&!f.x})}
-  function storeFavs(){try{localStorage.setItem('thic-verse-favs',JSON.stringify(FAVS))}catch(e){}}
+  function storeFavs(){try{localStorage.setItem('ooto-verse-favs',JSON.stringify(FAVS))}catch(e){}}
   function pushFav(f){storeFavs();fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SYNC_KEY,action:'merge',name:'verses',items:[f]})})
     .then(function(r){return r.json()}).then(function(d){if(d&&d.ok&&d.data){var v=JSON.parse(d.data);FAVS=Array.isArray(v)?v:[];storeFavs();drawHearts();if(!vfull.hidden)drawPopup()}}).catch(function(){})}
   function pullFavs(){fetch(SYNC_URL+'?key='+SYNC_KEY+'&action=board&name=verses').then(function(r){return r.json()}).then(function(d){if(d&&d.ok&&d.data){var v=JSON.parse(d.data);FAVS=Array.isArray(v)?v:[];storeFavs();drawHearts();if(!vfull.hidden)drawPopup()}}).catch(function(){})}
@@ -916,10 +916,10 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
     var wx=$('hudWx');
     function wave(){var d='M0 10';for(var x=0;x<=200;x+=2)d+=' L'+x+' '+(10+7*Math.sin(x/100*Math.PI*4)).toFixed(2);return d}
     /* ask for location once, then remember the spot on this device so the phone doesn't ask every visit */
-    function savedWx(){try{var c=JSON.parse(localStorage.getItem('thic-wx-loc')||'null');return c&&c.la!=null?c:null}catch(e){return null}}
+    function savedWx(){try{var c=JSON.parse(localStorage.getItem('ooto-wx-loc')||'null');return c&&c.la!=null?c:null}catch(e){return null}}
     function getWx(){navigator.geolocation.getCurrentPosition(function(pos){
       var la=pos.coords.latitude.toFixed(2),lo=pos.coords.longitude.toFixed(2);
-      try{localStorage.setItem('thic-wx-loc',JSON.stringify({la:la,lo:lo}))}catch(e){}wxAt(la,lo)},
+      try{localStorage.setItem('ooto-wx-loc',JSON.stringify({la:la,lo:lo}))}catch(e){}wxAt(la,lo)},
       function(){if(!savedWx())wx.hidden=true},{maximumAge:30*60000,timeout:15000})}
     function wxAt(la,lo){
       fetch('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=1')
@@ -1002,10 +1002,10 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
   }
   /* ---------- hidden game: small controller in the screen corner ---------- */
   var gameOpen=false,gameFull=$('sdGameFull'),gFrame=$('sdGameFrame');
-  var soundOn=true;try{soundOn=localStorage.getItem('thic-game-sound')!=='off'}catch(e){}
+  var soundOn=true;try{soundOn=localStorage.getItem('ooto-game-sound')!=='off'}catch(e){}
   var sBtn=$('sdGameSound');
   function setSoundBtn(on){soundOn=on;sBtn.setAttribute('aria-pressed',on);sBtn.setAttribute('aria-label',on?'Turn game sound off':'Turn game sound on');sBtn.title=on?'Sound on':'Sound off'}
-  sBtn.onclick=function(){setSoundBtn(!soundOn);try{localStorage.setItem('thic-game-sound',soundOn?'on':'off')}catch(e){}
+  sBtn.onclick=function(){setSoundBtn(!soundOn);try{localStorage.setItem('ooto-game-sound',soundOn?'on':'off')}catch(e){}
     try{gFrame.contentWindow.postMessage('backhalls:sound:'+(soundOn?'on':'off'),'*')}catch(e){}try{gFrame.focus()}catch(e){}};
   gFrame.addEventListener('load',function(){if(!gameOpen)return;try{gFrame.contentWindow.postMessage('backhalls:sound:'+(soundOn?'on':'off'),'*')}catch(e){}});
   window.addEventListener('message',function(e){var d=String(e.data||'');if(d.indexOf('backhalls:sound-state:')===0&&e.source===gFrame.contentWindow){setSoundBtn(d.slice(22)==='on')}});
@@ -1346,7 +1346,7 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
   function inFrame(test,act){var n=0;(function look(){var fr=[].slice.call(document.querySelectorAll('.sd iframe'));for(var i=0;i<fr.length;i++){try{var w=fr[i].contentWindow;if(test(w)){act(w);return}}catch(e){}}if(++n<40)setTimeout(look,250)})()}
   function openStep(id){close();openSection('strategy');inFrame(function(w){return w&&typeof w.thicOpenStep==='function'&&w.thicOpenStep(id)},function(){})}
   var TODO={need:[],prog:[],urgent:false};
-  function seenKey(){return 'thic-cz-seen-'+me()}
+  function seenKey(){return 'ooto-cz-seen-'+me()}
   function markSeen(){try{localStorage.setItem(seenKey(),JSON.stringify(TODO.need.map(function(x){return x.id})))}catch(e){}fab.classList.remove('once')}
   function item(x){var b=document.createElement('button');b.type='button';b.className='cz-it'+(x.ok?' ok':'');var sp=document.createElement('span'),t=document.createElement('b'),m=document.createElement('small');t.textContent=x.t;m.textContent=x.m||'';sp.appendChild(t);if(x.m)sp.appendChild(m);var e=document.createElement('em');e.textContent='›';e.setAttribute('aria-hidden','true');b.appendChild(sp);b.appendChild(e);b.onclick=x.go;return b}
   function paint(){var w=me(),N=$('czNeed'),P=$('czProg');N.innerHTML='';P.innerHTML='';
@@ -1594,8 +1594,8 @@ var $=function(id){return document.getElementById(id)};
 if(!$('sdVFull')||!$('sdTheme'))return;
 var COL={Focus:'#FF4D1A',Courage:'#FF4D1A',Discipline:'#FF4D1A',Patience:'#D9F03C',Joy:'#D9F03C',Acceptance:'#D9F03C',Faith:'#8E2BD0',Trust:'#8E2BD0',Vulnerability:'#8E2BD0',Perception:'#8E2BD0'};
 var NAMES=['All','Focus','Courage','Discipline','Patience','Joy','Acceptance','Faith','Trust','Vulnerability','Perception'];
-var S={size:1,speed:1};try{Object.assign(S,JSON.parse(localStorage.getItem('thic-qbar')||'{}'))}catch(e){}
-function save(){try{localStorage.setItem('thic-qbar',JSON.stringify(S))}catch(e){}}
+var S={size:1,speed:1};try{Object.assign(S,JSON.parse(localStorage.getItem('ooto-qbar')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('ooto-qbar',JSON.stringify(S))}catch(e){}}
 function cur(){return ($('sdTheme').textContent||'All').replace(/[▾\s]+$/,'').trim()||'All'}
 function sel(){var t=cur();return t==='All'?['All']:t.split(',').filter(function(n){return COL[n]})}
 function quoteTheme(){var tx=($('sdVText').textContent||'').trim(),hit='';(window.__thicList||[]).some(function(q){if((q.text||'').trim()===tx){hit=q.th||'';return true}});return hit}
@@ -1735,7 +1735,7 @@ html.q-dark .sd-verse .sd-markcaret,html.q-dark .sd-verse .sd-markcaret *{color:
 .lm-pop .me b{color:#fff}
 .lm-pop .sm{font-size:13px;color:#ccc}
 #czSheet .cz-acct{display:none!important}
-html.thic-tour-on #czFab,html.thic-tour-on .cz-fab{visibility:hidden!important}
+html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
 </style>
 <script>
 (function(){
@@ -1760,7 +1760,7 @@ html.thic-tour-on #czFab,html.thic-tour-on .cz-fab{visibility:hidden!important}
   function labelOf(t){return (t.textContent||'').replace(/\d+\s*$/,'').trim()}
   function draw(pending){pop.innerHTML='';me=(window.THIC_AUTH||{}).user||me;
     h('Tabs');tabs().forEach(function(t){var L=labelOf(t);item(L.charAt(0)+L.slice(1).toLowerCase(),function(){t.click()},iconOf(t))});
-    if(isLeta&&!window.THIC_REAL){sep();item('Questionnaire',function(){location.href='https://www.pdfprojects.com/thic-questionnaire'},(window.THIC_ICONS||{}).Questionnaire)}
+    if(isLeta&&!window.THIC_REAL){sep();item('Questionnaire',function(){location.href='https://www.pdfprojects.com/ooto-questionnaire'},(window.THIC_ICONS||{}).Questionnaire)}
     if(canApprove){sep();h('People');item('Invite someone',function(){if(window.thicAuthReview)thicAuthReview()},null);
       if(pending)item('Waiting for approval',function(){if(window.thicAuthReview)thicAuthReview()},null,String(pending))}
     sep();h('Settings');
@@ -1768,13 +1768,13 @@ html.thic-tour-on #czFab,html.thic-tour-on .cz-fab{visibility:hidden!important}
     if(window.THIC_GOOGLE_ID&&!me.google)item('Link Google',function(){if(window.thicGoogleLink)thicGoogleLink()},null);
     item('Show the calendar intro',function(){try{window.suplayOpenSection&&window.suplayOpenSection('calendar')}catch(e){}var n=0,ok=false;function ack(e){if(e&&e.data&&e.data.thic==='caltour-ok'){ok=true;removeEventListener('message',ack)}}addEventListener('message',ack);(function go(){n++;var f=document.getElementById('sdFrame');var tt=document.getElementById('sdPanelTitle');if(f&&f.contentWindow&&tt&&/calendar/i.test(tt.textContent||'')&&n>3)f.contentWindow.postMessage({thic:'caltour'},'*');if(!ok&&n<30)setTimeout(go,400);else removeEventListener('message',ack)})()},null);
     item('Show the HUD intro again',function(){var hud=$('sdHud');if(hud&&hud.classList.contains('off'))$('sdHudToggle').click();setTimeout(function(){if(window.__thicHudTour)__thicHudTour()},300)},null);
-    item('Sign out',function(){(window.thicAuthCall?thicAuthCall({op:'signout'}):Promise.resolve()).catch(function(){}).then(function(){try{localStorage.removeItem('thic-auth')}catch(e){}location.reload()})},null)}
+    item('Sign out',function(){(window.thicAuthCall?thicAuthCall({op:'signout'}):Promise.resolve()).catch(function(){}).then(function(){try{localStorage.removeItem('ooto-auth')}catch(e){}location.reload()})},null)}
   function place(){var r=mark.getBoundingClientRect();pop.style.left=Math.max(10,r.left-4)+'px';pop.style.top=(r.bottom+12)+'px'}
   function open(){draw(0);place();pop.hidden=false;mark.setAttribute('aria-expanded','true');
     if(canApprove&&window.thicAuthPending)thicAuthPending().then(function(l){if(!pop.hidden&&l.length){draw(l.length);place()}}).catch(function(){})}
   function close(){pop.hidden=true;mark.setAttribute('aria-expanded','false')}
   function tog(e){e.stopPropagation();e.preventDefault();pop.hidden?open():close()}
-  addEventListener('message',function(e){if(e&&e.data&&e.data.thic==='tour')document.documentElement.classList.toggle('thic-tour-on',!!e.data.on)});
+  addEventListener('message',function(e){if(e&&e.data&&e.data.thic==='tour')document.documentElement.classList.toggle('ooto-tour-on',!!e.data.on)});
   mark.onclick=tog;car.onclick=tog;mark.setAttribute('aria-haspopup','menu');mark.setAttribute('aria-expanded','false');
   document.addEventListener('click',function(e){if(!pop.hidden&&!pop.contains(e.target))close()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
