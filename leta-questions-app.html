@@ -1645,7 +1645,7 @@
   }
 
   function where(){
-    return "saved";
+    return mode === "cloud" ? "saved" : "saving...";
   }
 
   function updateStatus(justSaved){
@@ -1671,6 +1671,7 @@
       var fields = collect();
       var stamp = Date.now();
       saveLocal({ fields: fields, updatedAt: stamp });
+      schedulePush();
       if(dbReady && dbDoc){
         try{
           var p = dbDoc.set({ fields: fields, updatedAt: stamp });
@@ -1696,6 +1697,52 @@
   updateStatus(false);
 
 
+
+
+  /* ---------------- the sheet ---------------- */
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
+  var SHARED_KEY = "ooto-leta";
+  var pushTimer = null, lastSent = "", sending = false;
+
+  function currentTab(){
+    var sec = document.querySelector("section[data-tab]:not([hidden])");
+    return sec ? sec.getAttribute("data-tab") : "";
+  }
+
+  function push(force){
+    var fields = collect();
+    var body = JSON.stringify(fields);
+    if(!force && body === lastSent) return;
+    if(sending) return;
+    sending = true;
+    var payload = JSON.stringify({
+      key: SHARED_KEY,
+      answers: fields,
+      filled: countAnswered(),
+      where: currentTab(),
+      done: !!force
+    });
+    try{
+      fetch(ENDPOINT, {
+        method: "POST",
+        headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: payload
+      }).then(function(r){ return r.text(); }).then(function(){
+        lastSent = body; sending = false; mode = "cloud"; updateStatus(true);
+      }).catch(function(){ sending = false; });
+    }catch(e){ sending = false; }
+  }
+
+  function schedulePush(){
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(function(){ push(false); }, 2500);
+  }
+
+  window.addEventListener("pagehide", function(){ push(false); });
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden") push(false);
+  });
+  window.OOTO_PUSH = push;
 
   /* ---------------- copy and print ---------------- */
 
