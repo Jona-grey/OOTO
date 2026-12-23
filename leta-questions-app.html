@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Order of the Octopus">
-<meta name="theme-color" content="#0A1A2A">
+<meta name="theme-color" content="#1A0D10">
 <link rel="apple-touch-icon" href="ooto-icon-180_1.png">
 <link rel="icon" type="image/png" sizes="192x192" href="ooto-icon-192_1.png">
 <link rel="manifest" href="ooto.webmanifest">
@@ -1126,6 +1126,219 @@
     .step{ padding:28px 20px 30px; }
     .step.checkgroup{ padding:12px 20px; }
     .sec-head{ padding:32px 2px 22px; }
+  }
+
+
+  /* ===================================================================
+     Reading surface: black on white, as Leta asked.
+     The cover stays dark. Everything past it is a quiet page.
+     One question per screen means no cards are needed: space does it.
+     =================================================================== */
+
+  :root{
+    --paper:#FFFFFF;
+    --paper-warm:#FBFAF8;
+    --ink:#16161A;
+    --ink-soft:#5A5962;
+    --ink-faint:#8A8992;
+    --rule:#E4E1DB;
+    --rule-soft:#EFEDE8;
+    --red:#C2101A;        /* passes contrast on white */
+    --bar:#1A0D10;        /* the navigation */
+  }
+
+  /* ---- the page ---- */
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-size:21px;
+    line-height:1.72;
+  }
+  body::before, body::after{ display:none; }   /* no engraving behind the text */
+
+  .wrap{ max-width:640px; padding:0 26px 140px; }
+
+  /* ---- navigation: dark bar, the one piece of chrome ---- */
+  header{
+    background:var(--bar);
+    border-bottom:none;
+    padding:18px 20px 14px;
+  }
+  .topbar{
+    background:var(--bar);
+    backdrop-filter:none;
+    box-shadow:0 2px 14px rgba(0,0,0,.14);
+  }
+  .status{
+    background:transparent;
+    border-bottom:1px solid rgba(255,255,255,.1);
+    color:#A79B99;
+  }
+  .status .saved{ color:#E8747A; animation:none; }
+  .tabs{ background:transparent; border-bottom:none; padding:12px 16px 14px; }
+  .tabs button{ color:#9B8F8D; border-bottom:1px solid transparent; }
+  .tabs button:hover{ color:#EDE8E6; }
+  .tabs button[aria-selected="true"]{ color:#FFFFFF; border-bottom-color:#E8333B; }
+  .tabs button svg{ opacity:.45; }
+  .tabs button[aria-selected="true"] svg{ opacity:.95; }
+
+  /* ---- no cards. space instead. ---- */
+  .step{
+    background:transparent;
+    border:none;
+    border-radius:0;
+    box-shadow:none;
+    padding:0;
+    margin-top:40px;
+  }
+  .step.checkgroup{ padding:0; }
+
+  .sec-head{
+    padding:44px 0 22px;
+    border-bottom:1px solid var(--rule);
+    border-top:none;
+    margin-bottom:0;
+  }
+  .sec-num{ color:var(--red); font-size:12px; margin-bottom:16px; }
+  .sec-head h2{ color:var(--ink); font-size:32px; }
+  .sec-head h2 svg{ color:var(--red); opacity:.85; width:26px; height:26px; }
+  .sec-head .sub{ color:var(--ink-soft); font-style:italic; }
+
+  /* the little symbol before every single card was clutter */
+  .stepglyph{ display:none; }
+
+  .q h3, .note h2, .doc h3.title, .clause h4, .callout h3, .decide h3{ color:var(--ink); }
+  .q h3{ font-size:28px; margin-bottom:20px; }
+  .q .qnum{ color:var(--ink-faint); font-size:12px; margin-bottom:14px; }
+
+  .why{
+    background:var(--paper-warm);
+    border-left:2px solid var(--red);
+    color:var(--ink-soft);
+    padding:18px 20px;
+    border-radius:0;
+    font-size:19px;
+  }
+  .why strong{ color:var(--ink); }
+  .note{
+    background:var(--paper-warm);
+    border:none; border-left:2px solid var(--red);
+    padding:22px 24px;
+  }
+
+  label.field-label{ color:var(--ink-soft); font-size:14px; }
+
+  /* ---- fields ---- */
+  textarea, input[type=text]{
+    background:var(--paper-warm);
+    border:1px solid var(--rule);
+    border-radius:2px;
+    color:var(--ink);
+    padding:16px;
+    box-shadow:none;
+  }
+  textarea:focus, input[type=text]:focus{
+    border-color:var(--red);
+    background:#FFFFFF;
+    box-shadow:0 0 0 3px rgba(194,16,26,.1);
+  }
+  textarea::placeholder, input::placeholder{ color:#A5A39C; }
+
+  /* ---- choices ---- */
+  .choice{
+    background:transparent;
+    border:1px solid var(--rule);
+    border-radius:2px;
+    padding:16px 18px;
+    margin-bottom:10px;
+  }
+  .choice span{ color:var(--ink); }
+  .choice:hover{ border-color:#C9B0B2; transform:none; }
+  .choice.on{ border-color:var(--red); background:rgba(194,16,26,.05); }
+  .choice.on span{ color:var(--red); }
+  .choice input, .check input{ accent-color:#C2101A; }
+
+  .check{
+    background:transparent;
+    border:1px solid var(--rule);
+    border-radius:2px;
+    padding:18px 20px;
+    margin-bottom:10px;
+  }
+  .check .ctext{ color:var(--ink); }
+  .check .cwhy{ color:var(--ink-soft); }
+  .check.on .ctext{ color:var(--ink-faint); }
+  .check:hover{ border-color:#C9B0B2; }
+
+  /* ---- buttons ---- */
+  .stepnav{ border-top:1px solid var(--rule); padding-top:28px; margin-top:48px; }
+  .stepnav button, button.big{
+    background:#FFFFFF;
+    color:var(--ink);
+    border:1px solid #CFCCC5;
+    border-radius:2px;
+  }
+  .stepnav button:hover, button.big:hover{
+    border-color:var(--red); color:var(--red); background:#FFFFFF;
+  }
+  .stepnav button.ghost{ background:#FFFFFF; color:var(--ink-soft); }
+  .stepnav .pos{ color:var(--ink-faint); }
+
+  /* ---- lists, steps, agreement ---- */
+  .listbox{ background:var(--paper-warm); border:none; border-top:1px solid var(--rule); }
+  .listbox h4{ color:var(--red); }
+  .steps li{ border-left:1px solid var(--rule); background:transparent; }
+  .steps li::before{ color:var(--red); background:var(--paper); }
+  .steps li b{ color:var(--ink); }
+  .steps li span{ color:var(--ink-soft); }
+  .clause h4{ color:var(--ink); }
+  .clause h4 .n{ color:var(--red); }
+  .blank{ background:#FFF2F2; color:var(--red); border-bottom:1px solid var(--red); }
+  .flagnote{
+    background:var(--paper-warm); border-left:2px solid var(--red);
+    color:#7A5B5C; font-style:italic;
+  }
+  .flagnote b{ color:var(--red); }
+  .decide{ background:var(--paper-warm); border:none; border-left:2px solid var(--red); }
+  .callout{ background:var(--paper-warm); border:none; border-left:2px solid var(--red); padding:22px 24px; }
+  .sigblock{ border-top:1px solid var(--rule); }
+  .sigline{ border-bottom:1px solid var(--ink); }
+  .sigrow .who{ color:var(--ink); }
+  .sigrow .date{ color:var(--ink-soft); }
+
+  /* ---- drop zone ---- */
+  .droptarget{ background:var(--paper-warm); border:1px dashed #CFCCC5; color:var(--ink-soft); }
+  .droptarget p{ color:var(--ink); }
+  .droptarget:hover{ border-color:#C9B0B2; }
+  .droptarget.over{ border-color:var(--red); background:#FFF2F2; }
+  .droplist .item{ background:transparent; border:1px solid var(--rule); }
+  .droplist .item b{ color:var(--ink); }
+  .droplist .item span, .dropempty, .dropstatus{ color:var(--ink-soft); }
+  .dropstatus.good{ color:var(--red); }
+
+  .footer-note{ color:var(--ink-faint); }
+
+  /* ---- the cover keeps its drama ---- */
+  #cover{ background:#000; color:#E9E6E0; }
+  #cover p{ color:#B9B4AE; }
+  #cover button{ background:transparent; color:#F2EFEA; border:1px solid #4A4A50; }
+  #cover button:hover{ border-color:#E8333B; color:#E8333B; }
+  #cover .foot{ color:#6F6A65; }
+
+  /* ---- motion, kept but quieter ---- */
+  .step:not([hidden]){ animation:ooto-step-in .34s cubic-bezier(.22,.72,.26,1) both; }
+  section[data-tab]:not([hidden]) .sec-head{ animation:ooto-head-in .32s cubic-bezier(.22,.72,.26,1) both; }
+
+  @media (max-width:600px){
+    body{ font-size:20px; }
+    .wrap{ padding:0 22px 120px; }
+    .sec-head h2{ font-size:28px; }
+    .q h3{ font-size:25px; }
+  }
+
+  @media print{
+    body{ background:#fff; color:#000; }
+    .topbar, header, .stepnav{ display:none; }
   }
 
 </style>
