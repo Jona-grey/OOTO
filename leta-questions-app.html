@@ -1530,6 +1530,41 @@
     .dcard{ min-height:0; }
   }
 
+
+  /* ---------- her line of the day ---------- */
+  #quotebar{
+    background:#120809;
+    border-top:1px solid rgba(255,255,255,.08);
+    overflow:hidden;
+    padding:11px 0;
+  }
+  .qb-track{ display:flex; width:100%; }
+  .qb-text{
+    font-family:Georgia,"Iowan Old Style",serif;
+    font-style:italic;
+    font-size:16px;
+    line-height:1.4;
+    color:#D8CBC9;
+    white-space:nowrap;
+    padding-left:100%;
+    will-change:transform;
+  }
+  .qb-text.still{
+    white-space:normal;
+    padding-left:0;
+    text-align:center;
+    width:100%;
+    animation:none;
+  }
+  @keyframes qb-drift{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(-100%); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .qb-text{ animation:none !important; padding-left:0; white-space:normal; text-align:center; width:100%; }
+  }
+  @media print{ #quotebar{ display:none; } }
+
 </style>
 </head>
 <body>
@@ -1567,6 +1602,7 @@
 <div class="topbar">
   <div class="status" id="status">Nothing answered yet &nbsp;&middot;&nbsp; <span class="saved">saves as you type</span></div>
   <nav class="tabs" id="tabs"></nav>
+  <div id="quotebar"><div class="qb-track"><span class="qb-text" id="qbText"></span></div></div>
 </div>
 
 <div class="wrap">
@@ -1574,7 +1610,7 @@
 
 
   <!-- ============ HOME ============ -->
-  <section data-tab="Home" id="paneHome">
+  <section data-tab="Home" data-group="Home" id="paneHome">
     <div class="sec-head">
       <span class="sec-num">ORDER OF THE OCTOPUS</span>
       <h2>Welcome back, Leta</h2>
@@ -1619,7 +1655,7 @@
   </section>
 
   <!-- ============ START HERE ============ -->
-  <section data-tab="Start here" id="pane0">
+  <section data-tab="Start here" data-group="The Plan" id="pane0">
     <div class="note" style="margin-top:0;">
     <h2>Before you start</h2>
     <p>You do not have to finish this in one sitting. It saves itself on this device as you type, so you can close it and come back.</p>
@@ -1711,7 +1747,7 @@
   </section>
 
   <!-- ============ SECTION 1 ============ -->
-  <section data-tab="The big three" id="pane1">
+  <section data-tab="The big three" data-group="Questions" id="pane1">
     <div class="sec-head">
       <span class="sec-num">SECTION 1</span>
       <h2>The three that block everything else</h2>
@@ -1794,7 +1830,7 @@
   </section>
 
   <!-- ============ SECTION 2 ============ -->
-  <section data-tab="Money" id="pane2">
+  <section data-tab="Money" data-group="Questions" id="pane2">
     <div class="sec-head">
       <span class="sec-num">SECTION 2</span>
       <h2>Getting paid sooner</h2>
@@ -1863,7 +1899,7 @@
   </section>
 
   <!-- ============ SECTION 3 ============ -->
-  <section data-tab="The book" id="pane3">
+  <section data-tab="The book" data-group="Questions" id="pane3">
     <div class="sec-head">
       <span class="sec-num">SECTION 3</span>
       <h2>The book</h2>
@@ -1980,7 +2016,7 @@
   </section>
 
   <!-- ============ SECTION 4 ============ -->
-  <section data-tab="Voice" id="pane4">
+  <section data-tab="Voice" data-group="Questions" id="pane4">
     <div class="sec-head">
       <span class="sec-num">SECTION 4</span>
       <h2>Voice and format</h2>
@@ -2068,7 +2104,7 @@
   </section>
 
   <!-- ============ SECTION 5 ============ -->
-  <section data-tab="To clear" id="pane5">
+  <section data-tab="To clear" data-group="The Plan" id="pane5">
     <div class="sec-head">
       <span class="sec-num">SECTION 5</span>
       <h2>Things to clear before anything is printed</h2>
@@ -2126,7 +2162,7 @@
   </section>
 
   <!-- ============ LATER ============ -->
-  <section data-tab="Later" id="pane6">
+  <section data-tab="Later" data-group="The Plan" id="pane6">
     <div class="sec-head">
       <span class="sec-num">LATER</span>
       <h2>Once something is working</h2>
@@ -2188,7 +2224,7 @@
   </section>
 
   <!-- ============ DROP ZONE ============ -->
-  <section data-tab="Drop Zone" id="paneDrop">
+  <section data-tab="Drop Zone" data-group="Drop Zone" id="paneDrop">
     <div class="sec-head">
       <span class="sec-num">DROP ZONE</span>
       <h2>Anything you have written</h2>
@@ -2234,7 +2270,7 @@
   </section>
 
   <!-- ============ SECTION 6 ============ -->
-  <section data-tab="What's next" id="pane7">
+  <section data-tab="What's next" data-group="The Plan" id="pane7">
     <div class="sec-head">
       <span class="sec-num">SECTION 6</span>
       <h2>What happens after you answer</h2>
@@ -2254,7 +2290,7 @@
   </section>
 
   <!-- ============ SECTION 7 ============ -->
-  <section data-tab="Agreement" id="pane8">
+  <section data-tab="Agreement" data-group="Agreement" id="pane8">
     <div class="sec-head">
       <span class="sec-num">SECTION 7</span>
       <h2>The partnership agreement</h2>
@@ -2750,153 +2786,131 @@
 <script>
 (function(){
   "use strict";
-  var KEY = "ooto_leta_place_v1";
+  var KEY = "ooto_leta_place_v2";
+  var ORDER = ["Home","Questions","The Plan","Drop Zone","Agreement"];
   var ICONS = ["ic-triplemoon","ic-triquetra","ic-wheel","ic-pentacle",
                "ic-triskelion","ic-solarcross","ic-hecate","ic-goddess","ic-pentagram"];
   function glyph(id){
-    var s = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    var s=document.createElementNS("http://www.w3.org/2000/svg","svg");
     s.setAttribute("aria-hidden","true");
-    var u = document.createElementNS("http://www.w3.org/2000/svg","use");
-    u.setAttribute("href", "#" + id);
-    s.appendChild(u);
-    return s;
+    var u=document.createElementNS("http://www.w3.org/2000/svg","use");
+    u.setAttribute("href","#"+id); s.appendChild(u); return s;
   }
-  var panes = Array.prototype.slice.call(document.querySelectorAll("section[data-tab]"));
+  function card(){ var d=document.createElement("div"); d.className="q"; return d; }
+
+  var sections = Array.prototype.slice.call(document.querySelectorAll("section[data-group]"));
   var bar = document.getElementById("tabs");
-  if(!panes.length || !bar) return;
+  if(!sections.length || !bar) return;
 
-  function card(){ var d = document.createElement("div"); d.className = "q"; return d; }
-
-  /* --- the agreement arrives as one long document: break it into cards --- */
-  panes.forEach(function(sec){
+  /* the agreement arrives as one long document: break it into cards */
+  sections.forEach(function(sec){
     var doc = sec.querySelector(".doc");
     if(!doc) return;
-    var made = [];
-    var title = doc.querySelector("h3.title"), sub = doc.querySelector(".sub");
-    if(title){
-      var head = card();
-      head.appendChild(title);
-      if(sub) head.appendChild(sub);
-      made.push(head);
-    }
-    Array.prototype.forEach.call(doc.querySelectorAll(".clause"), function(cl){
-      var w = card(); w.appendChild(cl); made.push(w);
-    });
-    var sig = doc.querySelector(".sigblock");
-    if(sig){ var w2 = card(); w2.appendChild(sig); made.push(w2); }
+    var made=[], title=doc.querySelector("h3.title"), sub=doc.querySelector(".sub");
+    if(title){ var h=card(); h.appendChild(title); if(sub) h.appendChild(sub); made.push(h); }
+    Array.prototype.forEach.call(doc.querySelectorAll(".clause"), function(cl){ var w=card(); w.appendChild(cl); made.push(w); });
+    var sig=doc.querySelector(".sigblock");
+    if(sig){ var w2=card(); w2.appendChild(sig); made.push(w2); }
     made.forEach(function(el){ doc.parentNode.insertBefore(el, doc); });
     doc.parentNode.removeChild(doc);
   });
 
-  /* --- group each pane's content into steps --- */
-  var steps = panes.map(function(sec){
-    var kids = Array.prototype.slice.call(sec.children);
-    var list = [], run = null;
+  /* each section's content becomes a list of steps */
+  sections.forEach(function(sec){
+    var kids = Array.prototype.slice.call(sec.children), run = null;
     kids.forEach(function(el){
-      if(el.classList.contains("sec-head") || el.classList.contains("pager")) return;
+      if(el.classList.contains("sec-head") || el.classList.contains("pager") || el.classList.contains("stepnav")) return;
       if(el.classList.contains("check")){
-        if(!run){
-          run = document.createElement("div");
-          run.className = "step checkgroup";
-          sec.insertBefore(run, el);
-          list.push(run);
-        }
-        run.appendChild(el);
-        return;
+        if(!run){ run=document.createElement("div"); run.className="step checkgroup"; sec.insertBefore(run, el); }
+        run.appendChild(el); return;
       }
       run = null;
       el.classList.add("step");
-      list.push(el);
     });
-    return list;
+    Array.prototype.forEach.call(sec.querySelectorAll(".pager, .stepnav"), function(dead){
+      dead.parentNode.removeChild(dead);
+    });
   });
 
-  /* --- one nav block per pane --- */
-  var navs = panes.map(function(sec, p){
-    var nav = document.createElement("div");
-    nav.className = "stepnav";
-    var back = document.createElement("button");
-    back.type = "button"; back.className = "ghost"; back.textContent = "Back";
-    var pos = document.createElement("span");
-    pos.className = "pos";
-    var next = document.createElement("button");
-    next.type = "button"; next.textContent = "Next";
-    back.addEventListener("click", function(){ move(-1); });
-    next.addEventListener("click", function(){ move(1); });
-    nav.appendChild(back); nav.appendChild(pos); nav.appendChild(next);
-    sec.appendChild(nav);
-    var old = sec.querySelector(".pager");
-    if(old) old.parentNode.removeChild(old);
-    return {nav:nav, back:back, next:next, pos:pos};
+  /* flatten each group into one ordered run of screens */
+  var groups = ORDER.map(function(name){
+    var secs = sections.filter(function(s){ return s.getAttribute("data-group") === name; });
+    var screens = [];
+    secs.forEach(function(sec){
+      Array.prototype.forEach.call(sec.querySelectorAll(":scope > .step"), function(st){
+        screens.push({sec:sec, step:st});
+      });
+    });
+    return {name:name, secs:secs, screens:screens};
+  }).filter(function(g){ return g.screens.length; });
+
+  /* one navigation block, reused */
+  var nav = document.createElement("div");
+  nav.className = "stepnav";
+  var back = document.createElement("button"); back.type="button"; back.className="ghost"; back.textContent="Back";
+  var pos  = document.createElement("span");   pos.className="pos";
+  var next = document.createElement("button"); next.type="button"; next.textContent="Next";
+  nav.appendChild(back); nav.appendChild(pos); nav.appendChild(next);
+  document.querySelector(".wrap").appendChild(nav);
+  back.addEventListener("click", function(){ move(-1); });
+  next.addEventListener("click", function(){ move(1); });
+
+  var buttons = groups.map(function(g, i){
+    var b=document.createElement("button"); b.type="button"; b.textContent=g.name;
+    b.setAttribute("aria-selected","false");
+    b.insertBefore(glyph(ICONS[i % ICONS.length]), b.firstChild);
+    b.addEventListener("click", function(){ go(i,0); });
+    bar.appendChild(b); return b;
   });
 
-  var buttons = panes.map(function(sec, i){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.textContent = sec.getAttribute("data-tab");
-    b.setAttribute("aria-selected", "false");
-    b.addEventListener("click", function(){ go(i, 0); });
-    bar.appendChild(b);
-    return b;
-  });
-
-  var at = {p:0, s:0};
+  var at = {g:0, s:0};
 
   function move(d){
-    var p = at.p, s = at.s + d;
-    if(s < 0){
-      if(p === 0) return;
-      p -= 1; s = steps[p].length - 1;
-    } else if(s >= steps[p].length){
-      if(p === panes.length - 1) return;
-      p += 1; s = 0;
-    }
-    go(p, s);
+    var g=at.g, s=at.s+d;
+    if(s<0){ if(g===0) return; g-=1; s=groups[g].screens.length-1; }
+    else if(s>=groups[g].screens.length){ if(g===groups.length-1) return; g+=1; s=0; }
+    go(g,s);
   }
 
-  function go(p, s){
-    at = {p:p, s:s};
-    panes.forEach(function(sec, n){
-      if(n === p) sec.removeAttribute("hidden"); else sec.setAttribute("hidden", "");
+  function go(g,s){
+    at={g:g,s:s};
+    var screen = groups[g].screens[s];
+    sections.forEach(function(sec){
+      if(sec === screen.sec) sec.removeAttribute("hidden"); else sec.setAttribute("hidden","");
     });
-    steps[p].forEach(function(el, n){
-      if(n === s) el.removeAttribute("hidden"); else el.setAttribute("hidden", "");
+    groups.forEach(function(gr){
+      gr.screens.forEach(function(sc){
+        if(sc.step === screen.step) sc.step.removeAttribute("hidden"); else sc.step.setAttribute("hidden","");
+      });
     });
-    buttons.forEach(function(b, n){ b.setAttribute("aria-selected", n === p ? "true" : "false"); });
+    buttons.forEach(function(b,n){ b.setAttribute("aria-selected", n===g ? "true":"false"); });
 
-    var nv = navs[p];
-    nv.pos.textContent = (s + 1) + " of " + steps[p].length;
-    nv.back.disabled = (p === 0 && s === 0);
-    nv.next.disabled = (p === panes.length - 1 && s === steps[p].length - 1);
-    nv.next.textContent = (s === steps[p].length - 1)
-      ? (p === panes.length - 1 ? "Done" : panes[p+1].getAttribute("data-tab"))
+    pos.textContent = (s+1) + " of " + groups[g].screens.length;
+    back.disabled = (g===0 && s===0);
+    next.disabled = (g===groups.length-1 && s===groups[g].screens.length-1);
+    next.textContent = (s===groups[g].screens.length-1)
+      ? (g===groups.length-1 ? "Done" : groups[g+1].name)
       : "Next";
-    nv.back.textContent = (s === 0 && p > 0) ? panes[p-1].getAttribute("data-tab") : "Back";
+    back.textContent = (s===0 && g>0) ? groups[g-1].name : "Back";
+    nav.style.display = groups[g].screens.length > 1 || g>0 ? "" : "";
 
-    try{ window.localStorage.setItem(KEY, p + ":" + s); }catch(e){}
-    try{ buttons[p].scrollIntoView({block:"nearest", inline:"center"}); }catch(e){}
-    window.scrollTo(0, 0);
+    try{ window.localStorage.setItem(KEY, g+":"+s); }catch(e){}
+    try{ buttons[g].scrollIntoView({block:"nearest", inline:"center"}); }catch(e){}
+    window.scrollTo(0,0);
   }
 
-  var p0 = 0, s0 = 0;
+  var g0=0,s0=0;
   try{
-    var saved = (window.localStorage.getItem(KEY) || "").split(":");
-    var a = parseInt(saved[0],10), b2 = parseInt(saved[1],10);
-    if(a >= 0 && a < panes.length){ p0 = a; if(b2 >= 0 && b2 < steps[a].length) s0 = b2; }
+    var sv=(window.localStorage.getItem(KEY)||"").split(":");
+    var a=parseInt(sv[0],10), b2=parseInt(sv[1],10);
+    if(a>=0 && a<groups.length){ g0=a; if(b2>=0 && b2<groups[a].screens.length) s0=b2; }
   }catch(e){}
-  go(p0, s0);
+  go(g0,s0);
 
-  /* small glyph on each step card */
-  panes.forEach(function(sec, p){
-    steps[p].forEach(function(el, n){
-      if(el.classList.contains("checkgroup")) return;
-      if(el.querySelector(":scope > .stepglyph")) return;
-      var g = document.createElement("div");
-      g.className = "stepglyph";
-      g.appendChild(glyph(ICONS[(p + n) % 9]));
-      el.insertBefore(g, el.firstChild);
-    });
-  });
+  window.OOTO_GO = function(name){
+    var i = groups.map(function(g){return g.name;}).indexOf(name);
+    if(i >= 0) go(i, 0);
+  };
 })();
 </script>
 
@@ -3084,13 +3098,12 @@
   function drops(){
     try{ return (JSON.parse(window.localStorage.getItem("ooto_leta_drops_v1") || "[]")).length; }catch(e){ return 0; }
   }
+  var GROUPS = ["Home","Questions","The Plan","Drop Zone","Agreement"];
   function place(){
     try{
-      var p = (window.localStorage.getItem("ooto_leta_place_v1") || "0:0").split(":")[0];
-      var panes = document.querySelectorAll("section[data-tab]");
-      var s = panes[parseInt(p,10)];
-      return s ? s.getAttribute("data-tab") : "Start here";
-    }catch(e){ return "Start here"; }
+      var p = parseInt((window.localStorage.getItem("ooto_leta_place_v2") || "0:0").split(":")[0], 10);
+      return GROUPS[p] && p > 0 ? GROUPS[p] : "Questions";
+    }catch(e){ return "Questions"; }
   }
   function paint(){
     var q = document.getElementById("dQ"); if(!q) return;
@@ -3100,22 +3113,51 @@
       n === 0 ? "Nothing answered yet" : (n < 10 ? "A good start" : "Well under way");
     document.getElementById("dDrops").textContent = String(drops());
     var w = place();
-    document.getElementById("dWhere").textContent = w === "Home" ? "Start here" : w;
+    document.getElementById("dWhere").textContent = w;
   }
 
   document.addEventListener("click", function(e){
     var card = e.target.closest ? e.target.closest(".dcard") : null;
     if(!card) return;
     var go = card.getAttribute("data-go");
-    if(go === "drop") goTab("Drop Zone");
-    else if(go === "agreement") goTab("Agreement");
-    else if(go === "resume") goTab(place());
-    else goTab("Start here");
+    var jump = window.OOTO_GO || goTab;
+    if(go === "drop") jump("Drop Zone");
+    else if(go === "agreement") jump("Agreement");
+    else if(go === "resume") jump("Questions");
+    else jump("Questions");
   });
 
   document.addEventListener("input", function(){ setTimeout(paint, 700); });
   setTimeout(paint, 300);
   window.OOTO_PAINT = paint;
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var LINES = ["Insight is not the same as change.", "Eventually, self-awareness has to become self-responsibility.", "You are not your behavior. You are the one who watches it.", "Potential is seductive because it lets you imagine greatness without risking failure.", "Blame becomes a psychological waiting room.", "A good person isn't someone who believes they're good.", "Real values don't shout. They walk.", "Children don't know how to push buttons. They find the ones already installed.", "Your child is not giving you a hard time. They are having a hard time.", "You are the lesson, not the lecture.", "Self-love isn't a hashtag. It's a holy, daily return to self-respect.", "Love is not a promise you make once. It's a practice you choose over and over.", "Readiness is a byproduct of movement.", "They want to feel better, not become better.", "Comfort isn't safety. It's sedation.", "Every return is a rep.", "Small waves, small practice.", "Calm is built before the crisis.", "The past can be a reference, not a residence.", "You are not even your resilience.", "I didn't need AA. I needed agency.", "Accountability is not obedience. It's liberation.", "Some would rather be pitied than powerful.", "You can either be understood or free.", "We can hold space. But we're not emotional janitors.", "Boundaries with a heartbeat.", "Compassion without collapse.", "People are walking around with entirely different dictionaries in their heads.", "Capacity is not the same as potential.", "This isn't self-help. It's self-honesty.", "You don't need to arrive enlightened. You only need to arrive willing.", "Growth, when it's real, feels like a demolition site.", "The explanation for your behavior can be completely valid. The behavior still has to change.", "Relapse isn't shameful. It's human.", "Healing isn't a start-over. It's a direction.", "You can love someone and still harm them.", "Privacy protects something personal. Secrecy often protects a contradiction.", "Your life will be built by what you repeatedly choose to face."];
+  var el = document.getElementById("qbText");
+  if(!el) return;
+
+  // one line per day, same line all day, moves on at midnight
+  var now = new Date();
+  var days = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+  var pick = LINES[(days + now.getFullYear()) % LINES.length];
+  el.textContent = pick;
+
+  // only scroll it if it does not fit
+  requestAnimationFrame(function(){
+    var bar = document.getElementById("quotebar");
+    if(!bar) return;
+    var fits = el.scrollWidth - bar.clientWidth <= bar.clientWidth;
+    if(fits && el.scrollWidth < bar.clientWidth){
+      el.classList.add("still");
+      return;
+    }
+    var secs = Math.max(18, Math.round((el.scrollWidth + bar.clientWidth) / 26));
+    el.style.animation = "qb-drift " + secs + "s linear infinite";
+  });
 })();
 </script>
 </body>
