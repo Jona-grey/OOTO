@@ -723,6 +723,237 @@
   .droplist .item span{font-size:16px;color:var(--muted);}
   .dropempty{color:var(--muted);margin:0;}
 
+
+  /* ===================================================================
+     Editorial pass: cinematic ground, serif voice, outlined controls,
+     and a great deal more air. Red is an accent, never a slab.
+     =================================================================== */
+
+  /* the engraving as atmosphere, not decoration */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:url("OCTOPUS.png") center 32% / 150% no-repeat;
+    filter:grayscale(1) contrast(.85);
+    opacity:.055;
+    pointer-events:none;
+    z-index:0;
+  }
+  body::after{
+    content:"";
+    position:fixed; inset:0;
+    background:radial-gradient(ellipse at 50% 20%, rgba(0,0,0,0) 0%, rgba(0,0,0,.65) 62%, #000 100%);
+    pointer-events:none;
+    z-index:0;
+  }
+  header, .topbar, .wrap, #cover{ position:relative; z-index:1; }
+
+  /* ---- voice ---- */
+  body{
+    font-family:Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-size:20px;
+    line-height:1.78;
+    letter-spacing:.004em;
+    color:#DEDAD3;
+  }
+  .q h3, .sec-head h2, .note h2, .doc h3.title, .clause h4, .callout h3, .decide h3{
+    font-weight:400;
+    letter-spacing:-.012em;
+    color:#F2EFEA;
+  }
+  .sec-head h2{ font-size:33px; line-height:1.18; }
+  .q h3{ font-size:27px; line-height:1.26; }
+
+  /* small labels: letterspaced caps, the one sans in the design */
+  .sec-num, .qnum, .tabs button, .stepnav button, button.big,
+  .stepnav .pos, .listbox h4, header .eyebrow{
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    text-transform:uppercase;
+    letter-spacing:.17em;
+    font-weight:600;
+  }
+  .q .qnum{ font-size:13px; color:#8C7F7C; margin-bottom:16px; }
+  .sec-num{
+    font-size:12px; color:var(--gold);
+    border:none; padding:0; margin-bottom:20px;
+  }
+  label.field-label{
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px; letter-spacing:.1em; text-transform:uppercase;
+    font-weight:600; color:#A9A29B;
+  }
+
+  /* ---- air ---- */
+  .wrap{ max-width:660px; padding-left:26px; padding-right:26px; }
+  section{ margin-top:0; }
+  .sec-head{ border-top:none; padding-top:46px; margin-bottom:0; }
+  .sec-head .sub{ font-size:19px; color:#8C8780; margin-top:12px; font-style:italic; }
+  .step{ margin-top:44px; }
+
+  /* ---- cards become pages, not boxes ---- */
+  .q, .note, .doc, .callout, .check, .listbox, .steps li, .decide{
+    background:transparent;
+    border:none;
+    border-radius:0;
+    padding:0;
+  }
+  .q{ padding:0; }
+  .note{ border-left:1px solid var(--gold); padding-left:24px; }
+  .check{
+    border-top:1px solid #1C1C20;
+    padding:22px 0;
+    display:flex; gap:18px;
+  }
+  .check:last-of-type{ border-bottom:1px solid #1C1C20; }
+  .listbox{ border-top:1px solid #1C1C20; padding-top:18px; }
+  .steps li{
+    border:none; border-left:1px solid #2A2A2E;
+    padding:4px 0 24px 26px; margin-bottom:0;
+  }
+  .steps li::before{ left:-9px; top:0; font-size:15px; background:#000; padding:2px 0; }
+
+  .why{
+    background:transparent;
+    border-left:1px solid #2A2A2E;
+    padding:4px 0 4px 22px;
+    font-style:italic;
+    font-size:18px;
+    color:#938D86;
+    margin-bottom:30px;
+  }
+  .why strong{ font-style:normal; color:#C9C3BC; }
+
+  /* ---- fields ---- */
+  textarea, input[type=text]{
+    background:rgba(255,255,255,.028);
+    border:none;
+    border-bottom:1px solid #35353B;
+    border-radius:0;
+    padding:16px 2px;
+    font-family:Georgia,serif;
+    font-size:19px;
+    color:#F2EFEA;
+  }
+  textarea:focus, input[type=text]:focus{
+    border-bottom-color:var(--gold);
+    box-shadow:none;
+    background:rgba(255,255,255,.05);
+  }
+  textarea::placeholder, input::placeholder{ color:#5A5550; font-style:italic; }
+
+  .choice{
+    background:transparent;
+    border:none; border-top:1px solid #1C1C20;
+    border-radius:0;
+    padding:20px 2px;
+  }
+  .choice:last-of-type{ border-bottom:1px solid #1C1C20; }
+  .choice.on{ background:transparent; }
+  .choice.on span{ color:var(--gold); }
+
+  /* ---- controls: outlined, never filled ---- */
+  .tabs{ border-bottom:1px solid #1C1C20; padding:14px 18px; gap:4px; }
+  .tabs button{
+    border:none; border-radius:0;
+    background:transparent;
+    color:#6F6A65;
+    font-size:12px;
+    padding:10px 14px;
+    border-bottom:1px solid transparent;
+  }
+  .tabs button svg{ width:15px; height:15px; opacity:.5; }
+  .tabs button[aria-selected="true"]{
+    color:var(--gold);
+    border-bottom-color:var(--gold);
+    background:transparent;
+  }
+  .tabs button[aria-selected="true"] svg{ opacity:1; }
+
+  .stepnav{ border-top:1px solid #1C1C20; padding-top:30px; margin-top:52px; gap:18px; }
+  .stepnav button, button.big{
+    background:transparent;
+    color:#E4E0DA;
+    border:1px solid #3A3A40;
+    border-radius:0;
+    font-size:13px;
+    padding:19px 14px;
+  }
+  .stepnav button:hover, button.big:hover{
+    border-color:var(--gold); color:var(--gold); background:transparent;
+  }
+  .stepnav .pos{ font-size:11px; color:#6F6A65; }
+  .stepnav button:disabled{ opacity:.22; }
+
+  /* ---- the cover ---- */
+  #cover{ background:#000; }
+  #cover::before{
+    content:"";
+    position:absolute; inset:0;
+    background:url("OCTOPUS.png") center / 150% no-repeat;
+    filter:grayscale(1);
+    opacity:.07;
+    pointer-events:none;
+  }
+  #cover .mark, #cover p, #cover button{ position:relative; z-index:1; }
+  #cover p{
+    font-family:Georgia,serif;
+    font-size:21px; line-height:1.72;
+    color:#B9B4AE;
+    max-width:430px;
+  }
+  #cover button{
+    background:transparent;
+    color:#F2EFEA;
+    border:1px solid #4A4A50;
+    border-radius:0;
+    font-size:13px;
+    letter-spacing:.3em;
+    padding:20px 54px;
+    box-shadow:none;
+  }
+  #cover button:hover{ border-color:var(--gold); color:var(--gold); }
+  #cover .foot{ font-size:16px; font-style:italic; color:#6F6A65; margin-top:40px; }
+
+  /* ---- top bar ---- */
+  header{ border-bottom:1px solid #1C1C20; padding:20px 20px 16px; }
+  .status{
+    background:transparent;
+    border-bottom:1px solid #1C1C20;
+    font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+    color:#6F6A65; padding:13px 14px;
+  }
+  .topbar{ background:rgba(0,0,0,.92); backdrop-filter:blur(8px); }
+
+  /* ---- agreement ---- */
+  .clause{ margin-bottom:0; }
+  .clause h4{ border-bottom:none; font-size:25px; padding-bottom:0; margin-bottom:16px; }
+  .flagnote{ background:transparent; border-left:1px solid var(--gold); padding:6px 0 6px 20px;
+             font-style:italic; color:#A8928F; font-size:17px; }
+  .blank{ background:transparent; color:var(--gold); border-bottom:1px solid var(--gold);
+          padding:0 4px; font-weight:400; }
+  .sigblock{ border-top:1px solid #2A2A2E; }
+  .sigline{ border-bottom:1px solid #4A4A50; }
+  .decide{ border:none; border-left:1px solid var(--gold); padding-left:24px; }
+
+  /* ---- drop zone ---- */
+  .droptarget{ background:transparent; border:1px dashed #33333A; padding:36px 20px; }
+  .droplist .item{ background:transparent; border:none; border-top:1px solid #1C1C20; padding:18px 0; }
+  .dropactions .big{ padding:19px 34px; }
+
+  .stepglyph{ color:#35353B; margin-bottom:22px; }
+  .stepglyph svg{ width:19px; height:19px; }
+
+  .footer-note{ font-style:italic; font-size:16px; color:#5F5A55; }
+
+  @media (max-width:600px){
+    body{ font-size:19px; }
+    .wrap{ padding-left:22px; padding-right:22px; }
+    .sec-head h2{ font-size:29px; }
+    .q h3{ font-size:25px; }
+    #cover button{ letter-spacing:.24em; padding:19px 40px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1715,7 +1946,7 @@
   }
 
   function where(){
-    return mode === "cloud" ? "saved" : "saves as you type";
+    return mode === "cloud" ? "saved" : "autosave on";
   }
 
   function updateStatus(justSaved){
