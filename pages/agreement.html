@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Agreement</title><style>
+:root{--red:#E81820;--red-dk:#C2101A;--ink:#1B1A17;--muted:#67635C;--line:#E8E4DC;--bg:#fff;--soft:#FAF8F4;--gold:#E0A100;--go:#2E9B55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:22px 20px 90px}
+.kick{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700;margin:0 0 8px}
+.lab{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px}
+h1{margin:0 0 8px;font-size:27px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+h2{margin:30px 0 10px;font-size:20px;font-weight:800}
+.sub{margin:0 0 22px;font-size:16px;color:var(--muted);line-height:1.55}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:16px 16px 16px 22px;margin:0 0 12px;position:relative}
+.card::before{content:"";position:absolute;left:-1.5px;top:-1.5px;bottom:-1.5px;width:6px;border-radius:8px 0 0 8px;background:var(--bb,#E4E0D8)}
+.card.red::before{background:var(--red)}.card.ink::before{background:var(--ink)}
+.card.gold::before{background:var(--gold)}.card.go::before{background:var(--go)}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:800;line-height:1.25}
+.card p{margin:0 0 8px;font-size:15.5px;line-height:1.55}.card p:last-child{margin:0}
+.meta{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+.note{background:var(--soft);border:1.5px solid var(--line);border-left:6px solid var(--ink);border-radius:0 6px 6px 0;padding:13px 15px;margin:0 0 16px;font-size:15px;line-height:1.55}
+.note.red{border-left-color:var(--red);background:#FFF4F4}
+input[type=text],input[type=url],textarea{width:100%;border:1.5px solid var(--line);border-radius:6px;padding:13px;min-height:48px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
+.btn{background:var(--red);color:#fff;border:1.5px solid var(--red);border-radius:6px;padding:13px 18px;min-height:52px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--red-dk);border-color:var(--red-dk)}
+.btn.plain{background:#fff;color:var(--ink);border-color:var(--ink)}
+.btn.plain:hover{background:var(--ink);color:#fff}
+.btn.full{width:100%}
+.btn.sm{min-height:40px;padding:8px 13px;font-size:13px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 0}
+.stat{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);min-height:18px;margin:12px 0 0}
+.stat.good{color:var(--go)}
+.pill{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;margin:0 7px 7px 0;background:#fff;cursor:pointer;font:inherit;font-size:13px}
+.pill:hover{border-color:var(--ink)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:15px;margin:0 0 10px;cursor:pointer;min-height:70px;font:inherit}
+.choice:hover{border-color:var(--ink)}
+.ico{flex:0 0 auto;width:40px;height:40px;border:1.5px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:17px;background:var(--soft)}
+.choice b{display:block;font-size:16px;font-weight:700}
+.choice i{display:block;font-style:normal;font-size:13.5px;color:var(--muted);margin-top:2px}
+.back{background:none;border:0;color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:2px 0 14px;cursor:pointer}
+.back::before{content:"\\2190\\00a0"}
+.empty{color:var(--muted);font-size:15px}
+[hidden]{display:none !important}
+#mic{display:block;margin:4px auto 18px;width:78px;height:78px;border-radius:50%;border:2px solid var(--red);background:#fff;cursor:pointer}
+#mic span{display:block;width:30px;height:30px;border-radius:50%;background:var(--red);margin:0 auto;transition:all .18s}
+#mic.live{animation:pulse 1.4s ease-in-out infinite}
+#mic.live span{width:24px;height:24px;border-radius:4px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,24,32,.3)}50%{box-shadow:0 0 0 13px rgba(232,24,32,0)}}
+
+.doc{font-size:16px;line-height:1.62}
+.doc .title{font-size:24px;font-weight:800;margin:0 0 6px}
+.clause{margin:0 0 20px}
+.clause h4{margin:0 0 7px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700}
+.blank{display:inline-block;min-width:76px;border-bottom:2px solid var(--red);color:var(--red);font-weight:700}
+.sigblock,.sigrow,.sigline,.who,.date{display:none}
+</style></head><body><div class="wrap"><span class="kick">Between the two of you</span><h1>The partnership agreement</h1><p class="sub">Read it all the way through. Nothing here is signed yet, and nothing here is final. If a line is wrong, say so and it gets changed.</p><div class="note red"><b>Three amounts are still blank</b>, in the section about one partner leaving. Those are the ones to take to a lawyer. They are marked in red so you cannot miss them.</div><div class="doc">
+    <h3 class="title">Order of the Octopus Partnership Agreement</h3>
+    <p class="sub">First draft for review &middot; 23 December 2026</p>
+
+    <div class="clause">
+      <h4><span class="n">1.</span>Who this is between</h4>
+      <p>This agreement is between <strong>Leta Lucy</strong> and <strong>Jonathan Grey</strong>, who are married to each other and who are together building the business described below. Each is referred to here as a partner.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">2.</span>What the business is</h4>
+      <p>Order of the Octopus, referred to as OOTO, is an educational and publishing business built on a framework of eight ongoing initiations. It includes, and is not limited to:</p>
+      <ul>
+        <li>The OOTO framework, teachings, and written materials.</li>
+        <li>The Daily Blind Spot, a recurring educational feature published under OOTO.</li>
+        <li>Workshops, courses, facilitated programs, and community membership.</li>
+        <li>Books, workbooks, recordings, and other published works.</li>
+        <li>Products sold under the OOTO name.</li>
+      </ul>
+      <p>Both partners agree that OOTO is one business with several activities inside it, not several separate businesses.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">3.</span>Ownership</h4>
+      <p>OOTO is owned <strong>fifty percent by Leta Lucy and fifty percent by Jonathan Grey</strong>.</p>
+      <p>Neither partner may sell, pledge, or give away any part of their share without the written agreement of the other.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">4.</span>The business entity</h4>
+      <p>The partners have agreed not to form a company at this stage, on cost grounds. This agreement governs their arrangement directly until they decide otherwise, and is written so that it can carry over into a company's operating agreement later without changing the terms.</p>
+      <div class="flagnote"><b>What is being accepted by waiting.</b> Without a company, each partner is personally responsible for the whole of any debt or claim, including one caused by the other. California charges an eight hundred dollar annual tax on an LLC whether or not it earns anything, so deferring is a reasonable call. The cheap stand-in, when workshops actually begin, is event liability insurance rather than a company.</div>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">5.</span>What each partner does</h4>
+      <p><span class="sublabel">Leta Lucy is responsible for:</span></p>
+      <ul>
+        <li>All original teaching content, writing, and the voice of the brand.</li>
+        <li>The OOTO framework and its development.</li>
+        <li>Facilitating workshops, gatherings, and community sessions.</li>
+        <li>Appearing as the face and author of OOTO.</li>
+      </ul>
+      <p><span class="sublabel">Jonathan Grey is responsible for:</span></p>
+      <ul>
+        <li>Brand, design, and creative direction.</li>
+        <li>Fact-checking all published material.</li>
+        <li>Business strategy, operations, and commercial development.</li>
+        <li>Publishing workflow, social media, and podcast production.</li>
+        <li>Video production, editing, and content systems.</li>
+      </ul>
+      <p>Either partner may do work outside their listed area. Doing so does not change ownership or create a claim for extra payment.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">6.</span>How decisions get made</h4>
+      <p>Editorial direction and subject matter are decided <strong>by both partners together</strong>. Neither partner has the final word on what OOTO publishes or teaches.</p>
+      <p>Day to day decisions inside each partner's own area of responsibility under Section 5 may be made by that partner alone.</p>
+      <p>The following require both partners to agree in writing:</p>
+      <ul>
+        <li>Publishing a book or any work under the OOTO name.</li>
+        <li>Setting or changing prices.</li>
+        <li>Taking on debt, or any spending above the limit in Section 9.</li>
+        <li>Bringing in a third partner, investor, or licensee.</li>
+        <li>Selling the business or any part of it.</li>
+        <li>Licensing the OOTO framework to another facilitator or organization.</li>
+      </ul>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">7.</span>When the partners cannot agree</h4>
+      <p>If the partners reach a genuine deadlock on a decision that requires both of them, either partner may refer the matter to <strong>Tokyo Lucy</strong>, their daughter, who has agreed to act as their mediator.</p>
+      <p>The mediator's role is to help the partners reach their own agreement. The mediator does not decide the matter for them, does not take over the business, and carries no liability for the outcome.</p>
+      <p>Matters referred to the mediator are limited to creative and editorial disagreements. Questions of ownership, money owed, or exit under Section 11 are not referred to her.</p>
+      <p>If mediation does not resolve the deadlock within thirty days, the decision does not proceed, and the business continues as it was.</p>
+      <div class="flagnote"><b>Two things worth thinking about.</b> First, a family mediator settles a creative disagreement well, but a court will not treat it as a way to settle an ownership dispute. That is why this section is now limited to editorial matters. Second, and this is the human one rather than the legal one: Tokyo would be mediating between her parents on a business whose subject matter includes her mother's recovery, her family's history, and what gets published about it. She has agreed, and that is her call to make. It is still worth the two of you deciding on purpose whether that is a position you want her in, and agreeing now what she can decline to hear.</div>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">8.</span>Intellectual property</h4>
+      <p><span class="sublabel">Jointly owned.</span> All intellectual property created for OOTO during this partnership is owned jointly and equally by both partners. That includes the OOTO name and marks, the eight initiations and the framework, workshop scripts and curricula, books and published works, recordings, and all brand and design assets.</p>
+      <p><span class="sublabel">Leta's authorship.</span> Leta Lucy is and remains the author of the written and taught material she creates. Joint ownership of the business asset does not transfer her authorship, her credit, or her name. Her name, likeness, voice, personal history, and life story remain hers alone and are licensed to OOTO only for as long as this partnership continues.</p>
+      <p><span class="sublabel">Work made before this agreement.</span> Everything Leta Lucy wrote or created before the date of this agreement remains hers. She grants OOTO the right to use it. On exit under Section 11, that right ends and the work stays with her.</p>
+      <p><span class="sublabel">Outside work.</span> Neither partner gives up the right to work on anything outside OOTO. Work created outside OOTO and not using OOTO material belongs to the partner who created it.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">9.</span>Money</h4>
+      <p><span class="sublabel">Costs come back first.</span> All money either partner puts into OOTO, and all documented business expenses, are repaid out of revenue before any profit is distributed. Each partner keeps a written record of what they have put in. Repayment is made in the order the money went in, oldest first.</p>
+      <p><span class="sublabel">Then profit is split.</span> After costs are repaid, profit is distributed <strong>fifty percent to each partner</strong>.</p>
+      <p><span class="sublabel">Spending.</span> Jonathan Grey manages the budget and approves spending on behalf of OOTO. There is no fixed approval limit, because at this stage there is no budget to divide.</p>
+      <p>Both partners must still agree in writing before OOTO takes on any debt, enters any ongoing financial obligation, or commits to spending beyond the money it has.</p>
+      <p><span class="sublabel">Books.</span> OOTO keeps its own bank account and its own records, separate from personal accounts. Both partners have access to both.</p>
+      <p><span class="sublabel">Unpaid work.</span> Neither partner is owed a wage or a fee for work done for OOTO. Both are paid through profit distribution, unless they later agree in writing to a salary.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">10.</span>Capacity and pace</h4>
+      <p>The partners acknowledge that Leta Lucy's available working capacity varies, and that OOTO is built to work in bursts with rest between them rather than at a constant daily pace.</p>
+      <p>Nothing in this agreement obligates either partner to a publishing schedule, an appearance schedule, or a production volume. Missing a date is not a breach of this agreement.</p>
+      <div class="flagnote"><b>Why this is in here.</b> You both said capacity is the real risk. Writing it into the agreement means neither of you can later treat a slow month as a failure to perform.</div>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">11.</span>If one partner leaves &mdash; <span style="color:var(--flag);">the section to show a lawyer</span></h4>
+      <p>A partner may leave the partnership by giving the other sixty days written notice.</p>
+      <p>Unless the partners agree otherwise in writing at the time, the following applies on exit:</p>
+      <ul>
+        <li><strong>To Leta:</strong> the OOTO name and marks, the framework, and all written and taught material, including everything she authored before and during the partnership. Her name, likeness, voice, and life story, with any licence to OOTO ended.</li>
+        <li><strong>To Jona:</strong> repayment of any of his contributed costs not yet recovered under Section 9, plus <span class="blank">[agreed share or amount]</span> in consideration of his contributed value, payable out of OOTO revenue over <span class="blank">[period]</span>.</li>
+        <li><strong>Jointly created design and brand assets</strong> transfer to the continuing business, with Jona retaining the right to show the work in his own portfolio.</li>
+      </ul>
+      <p><span class="sublabel">If the marriage ends.</span> The partners intend that this section governs the business whether or not the marriage continues, and that the business does not become the subject of the separation. Both partners acknowledge they have been advised to obtain independent legal advice before relying on this.</p>
+      <p><span class="sublabel">If a partner dies.</span> The deceased partner's share passes to their estate, except that the surviving partner has the right to buy that share at a valuation determined by <span class="blank">[method]</span>, payable over <span class="blank">[period]</span>.</p>
+      <div class="flagnote"><b>Read this twice.</b> The structure above was drafted from what Jona said: that the project does not move without him, and that he wants Leta taken care of. It gives her the business and the work, and gives him his money back plus a share. That is a defensible, fair starting point. It is not the only one, and it is the single most consequential paragraph in this document. Both of you should get your own advice on it, separately, before signing.</div>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">12.</span>Confidentiality</h4>
+      <p>Both partners will keep confidential anything shared with them in confidence by a community member, workshop participant, or client, and will not publish or repeat a participant's personal disclosures without that person's written permission.</p>
+      <p>Where Leta Lucy writes about her own life, that is hers to publish. Where a story involves another living person in an identifiable way, the partners will discuss it before publication.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">13.</span>Accuracy of published material</h4>
+      <p>Jonathan Grey is responsible for fact-checking material before publication. Where OOTO publishes a scientific, psychological, or medical claim, the partners will distinguish established research from interpretation and opinion, and will not present one as the other.</p>
+      <p>Third party quotations will be cleared for permission or removed before publication.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">14.</span>What OOTO is not</h4>
+      <p>The partners agree that OOTO is an educational business. It does not provide medical care, psychotherapy, diagnosis, addiction treatment, or crisis intervention, and published material will say so where a reader could reasonably be confused.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">15.</span>Changing this agreement</h4>
+      <p>This agreement can only be changed in writing, signed by both partners. It replaces any earlier understanding between them about OOTO. It is governed by the law of the State of California.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">16.</span>Independent advice</h4>
+      <p>Both partners confirm that they have been advised to obtain independent legal advice before signing, and that they have either done so or chosen not to.</p>
+    </div>
+
+    <div id="agreeBox" style="margin-top:34px"><div class="note"><b>What happens when you tap this.</b> Nothing legal. It tells Jona you have read it and you are willing to sign, and he sends you the real one to sign properly. This tab then goes away.</div><button type="button" class="btn full" id="agree">I have read it and I agree to sign</button><p class="stat" id="aStat"></p></div><div id="doneBox" hidden><div class="card go"><h3>You agreed to sign</h3><p id="doneWhen" class="meta"></p><p>Jona has been told. The real one comes by DocuSign.</p></div></div></div><script>var ENDPOINT="https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";var KEYNAME="ooto-leta";function who(){try{return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}}catch(e){return{}}}(function(){var K="ooto_agreed_v1";function done(when){ document.getElementById("agreeBox").hidden=true; var d=document.getElementById("doneBox"); d.hidden=false; try{document.getElementById("doneWhen").textContent=new Date(when).toLocaleString();}catch(e){} try{localStorage.setItem("ooto_hide_tab_agreement","1");}catch(e){}}var had=null; try{had=localStorage.getItem(K);}catch(e){}if(had) done(had);document.getElementById("agree").onclick=function(){ var b=this; b.disabled=true; var s=document.getElementById("aStat"); s.textContent="Telling Jona..."; s.className="stat good"; var when=new Date().toISOString(); try{localStorage.setItem(K,when);}catch(e){} fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},  body:JSON.stringify({key:KEYNAME,kind:"agree",who:(who().email||""),version:"1"})})  .then(function(r){return r.json()}).then(function(){ done(when); })  .catch(function(){ done(when); });};})();</script></body></html>

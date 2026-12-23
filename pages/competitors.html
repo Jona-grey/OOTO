@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Competitors</title><style>
+:root{--red:#E81820;--red-dk:#C2101A;--ink:#1B1A17;--muted:#67635C;--line:#E8E4DC;--bg:#fff;--soft:#FAF8F4;--gold:#E0A100;--go:#2E9B55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:22px 20px 90px}
+.kick{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700;margin:0 0 8px}
+.lab{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px}
+h1{margin:0 0 8px;font-size:27px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+h2{margin:30px 0 10px;font-size:20px;font-weight:800}
+.sub{margin:0 0 22px;font-size:16px;color:var(--muted);line-height:1.55}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:16px 16px 16px 22px;margin:0 0 12px;position:relative}
+.card::before{content:"";position:absolute;left:-1.5px;top:-1.5px;bottom:-1.5px;width:6px;border-radius:8px 0 0 8px;background:var(--bb,#E4E0D8)}
+.card.red::before{background:var(--red)}.card.ink::before{background:var(--ink)}
+.card.gold::before{background:var(--gold)}.card.go::before{background:var(--go)}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:800;line-height:1.25}
+.card p{margin:0 0 8px;font-size:15.5px;line-height:1.55}.card p:last-child{margin:0}
+.meta{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+.note{background:var(--soft);border:1.5px solid var(--line);border-left:6px solid var(--ink);border-radius:0 6px 6px 0;padding:13px 15px;margin:0 0 16px;font-size:15px;line-height:1.55}
+.note.red{border-left-color:var(--red);background:#FFF4F4}
+input[type=text],input[type=url],textarea{width:100%;border:1.5px solid var(--line);border-radius:6px;padding:13px;min-height:48px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
+.btn{background:var(--red);color:#fff;border:1.5px solid var(--red);border-radius:6px;padding:13px 18px;min-height:52px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--red-dk);border-color:var(--red-dk)}
+.btn.plain{background:#fff;color:var(--ink);border-color:var(--ink)}
+.btn.plain:hover{background:var(--ink);color:#fff}
+.btn.full{width:100%}
+.btn.sm{min-height:40px;padding:8px 13px;font-size:13px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 0}
+.stat{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);min-height:18px;margin:12px 0 0}
+.stat.good{color:var(--go)}
+.pill{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;margin:0 7px 7px 0;background:#fff;cursor:pointer;font:inherit;font-size:13px}
+.pill:hover{border-color:var(--ink)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:15px;margin:0 0 10px;cursor:pointer;min-height:70px;font:inherit}
+.choice:hover{border-color:var(--ink)}
+.ico{flex:0 0 auto;width:40px;height:40px;border:1.5px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:17px;background:var(--soft)}
+.choice b{display:block;font-size:16px;font-weight:700}
+.choice i{display:block;font-style:normal;font-size:13.5px;color:var(--muted);margin-top:2px}
+.back{background:none;border:0;color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:2px 0 14px;cursor:pointer}
+.back::before{content:"\\2190\\00a0"}
+.empty{color:var(--muted);font-size:15px}
+[hidden]{display:none !important}
+#mic{display:block;margin:4px auto 18px;width:78px;height:78px;border-radius:50%;border:2px solid var(--red);background:#fff;cursor:pointer}
+#mic span{display:block;width:30px;height:30px;border-radius:50%;background:var(--red);margin:0 auto;transition:all .18s}
+#mic.live{animation:pulse 1.4s ease-in-out infinite}
+#mic.live span{width:24px;height:24px;border-radius:4px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,24,32,.3)}50%{box-shadow:0 0 0 13px rgba(232,24,32,0)}}
+</style></head><body><div class="wrap">
+<span class="kick">Who else is out there</span>
+<h1>Competitors</h1>
+<p class="sub">Drop in anyone's website. The card appears straight away with whatever their page says about itself, and the real read gets filled in afterwards.</p>
+
+<div class="row" style="margin-bottom:10px">
+  <input type="url" id="sUrl" placeholder="https://" inputmode="url" style="flex:3 1 240px">
+</div>
+<button type="button" class="btn full" id="sAdd">Add them</button>
+<p class="stat" id="sStat"></p>
+
+<div id="sites" style="margin-top:26px"></div>
+
+<div class="note" style="margin-top:22px"><b>What gets filled in later.</b> What they actually sell, what they charge, who they are talking to, and where the gap is. A page can only tell you what it says about itself.</div>
+</div>
+<script>
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
+var KEYNAME  = "ooto-leta";
+function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
+function post(b){ return fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify(b)}).then(function(r){return r.json()}); }
+</script>
+
+<script>
+(function(){
+  var K = "ooto_sites_v1";
+  function mine(){ try{ return JSON.parse(localStorage.getItem(K)||"[]"); }catch(e){ return []; } }
+  function save(a){ try{ localStorage.setItem(K, JSON.stringify(a)); }catch(e){} }
+  function stat(m, good){
+    var s = document.getElementById("sStat");
+    s.textContent = m; s.className = "stat" + (good ? " good" : "");
+  }
+  function host(u){ try{ return u.replace(/^https?:\/\//,"").split("/")[0]; }catch(e){ return u; } }
+  function draw(){
+    var box = document.getElementById("sites"), a = mine();
+    if(!a.length){ box.innerHTML = '<p class="empty">Nobody yet.</p>'; return; }
+    box.innerHTML = "";
+    a.forEach(function(d, i){
+      var el = document.createElement("div"); el.className = "card ink";
+      var h = document.createElement("h3"); h.textContent = d.title || host(d.url);
+      var m = document.createElement("p"); m.className = "meta"; m.textContent = host(d.url);
+      el.appendChild(h); el.appendChild(m);
+      if(d.desc){ var p = document.createElement("p"); p.textContent = d.desc; el.appendChild(p); }
+      if(d.sells){ var s = document.createElement("p"); s.innerHTML = "<b>Sells:</b> " + d.sells; el.appendChild(s); }
+      var open = document.createElement("a"); open.className = "pill"; open.href = d.url;
+      open.target = "_blank"; open.rel = "noopener"; open.textContent = "visit";
+      el.appendChild(open);
+      var rm = document.createElement("button"); rm.type="button"; rm.className="pill"; rm.textContent="remove";
+      rm.onclick=function(){ var b=mine(); b.splice(i,1); save(b); draw(); };
+      el.appendChild(rm);
+      box.appendChild(el);
+    });
+  }
+  document.getElementById("sAdd").onclick = function(){
+    var u = document.getElementById("sUrl").value.trim();
+    if(!u){ stat("Put a web address in first."); return; }
+    if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+    var a = mine(); a.unshift({url:u, title:"", desc:"", sells:""}); save(a);
+    document.getElementById("sUrl").value = ""; draw();
+    stat("Saved. Reading their page...", true);
+    post({key:KEYNAME, kind:"site", url:u, who:(who().email||"")})
+      .then(function(r){
+        if(r && r.ok){
+          var b = mine();
+          for(var i=0;i<b.length;i++) if(b[i].url === r.url || b[i].url === u){
+            b[i].title = r.title || ""; b[i].desc = r.desc || ""; break; }
+          save(b); draw();
+          stat(r.title ? "Read their page." : "Saved. Their page gave nothing away, so it gets filled in by hand.", true);
+        } else { stat("Saved here. Their page could not be read.", true); }
+      })
+      .catch(function(){ stat("Saved here. Their page could not be read.", true); });
+  };
+  draw();
+})();
+</script>
+</body></html>
