@@ -954,6 +954,180 @@
     #cover button{ letter-spacing:.24em; padding:19px 40px; }
   }
 
+
+  /* ===================================================================
+     Depth and motion. Three tonal planes instead of one flat black,
+     and everything that appears, appears from somewhere.
+     =================================================================== */
+
+  :root{
+    --ground:#0B0B0D;     /* the page */
+    --surface:#131319;    /* anything raised off it */
+    --bar:#190A0D;        /* the navigation: oxblood, not black */
+    --edge:#24242C;
+    --edge-soft:#1A1A20;
+  }
+
+  body{ background:var(--ground); }
+  body::after{
+    background:radial-gradient(ellipse at 50% 12%, rgba(0,0,0,0) 0%, rgba(0,0,0,.5) 55%, rgba(0,0,0,.88) 100%);
+  }
+
+  /* ---- the navigation reads as a bar, not as more page ---- */
+  .topbar{
+    background:linear-gradient(180deg,#1F0C10 0%, var(--bar) 100%);
+    backdrop-filter:blur(10px);
+    box-shadow:0 1px 0 rgba(232,24,32,.28), 0 14px 34px rgba(0,0,0,.72);
+  }
+  .status{
+    background:transparent;
+    border-bottom:1px solid rgba(232,24,32,.16);
+    color:#9A8C8A;
+  }
+  .status .saved{ color:#E8747A; }
+  .tabs{ background:transparent; border-bottom:none; }
+  .tabs button{ color:#8C7E7C; transition:color .22s ease, border-color .22s ease; }
+  .tabs button svg{ transition:opacity .22s ease, transform .22s ease; }
+  .tabs button:hover{ color:#D8CFCD; }
+  .tabs button:hover svg{ transform:translateY(-1px); }
+  .tabs button[aria-selected="true"]{ color:#FF4149; border-bottom-color:#FF4149; }
+
+  header{
+    background:linear-gradient(180deg,#121216 0%, var(--ground) 100%);
+    border-bottom:1px solid var(--edge-soft);
+  }
+
+  /* ---- content sits on a raised plane ---- */
+  .wrap{ padding-top:4px; }
+  .step{
+    background:var(--surface);
+    border:1px solid var(--edge-soft);
+    border-radius:3px;
+    padding:34px 28px 36px;
+    box-shadow:0 18px 44px rgba(0,0,0,.5);
+  }
+  .step.checkgroup{ padding:14px 28px; }
+  .sec-head{
+    padding:40px 4px 26px;
+    border-bottom:1px solid var(--edge-soft);
+    margin-bottom:4px;
+  }
+
+  .why{
+    background:rgba(255,255,255,.028);
+    border-left:2px solid rgba(232,24,32,.55);
+    padding:16px 18px;
+    border-radius:2px;
+  }
+  .note{ background:rgba(255,255,255,.028); padding:22px 24px; border-radius:2px; }
+
+  textarea, input[type=text]{
+    background:rgba(0,0,0,.42);
+    border:1px solid var(--edge);
+    border-bottom:1px solid var(--edge);
+    border-radius:2px;
+    padding:15px 16px;
+    transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  textarea:focus, input[type=text]:focus{
+    border-color:#FF4149;
+    background:rgba(0,0,0,.6);
+    box-shadow:0 0 0 3px rgba(232,24,32,.14);
+  }
+
+  .choice{
+    border:1px solid var(--edge-soft);
+    border-radius:2px;
+    padding:16px 18px;
+    margin-bottom:10px;
+    background:rgba(255,255,255,.016);
+    transition:border-color .2s ease, background .2s ease, transform .18s ease;
+  }
+  .choice:last-of-type{ border-bottom:1px solid var(--edge-soft); }
+  .choice:hover{ border-color:#4A2328; transform:translateX(2px); }
+  .choice.on{ border-color:#FF4149; background:rgba(232,24,32,.07); }
+
+  .check{
+    border:1px solid var(--edge-soft);
+    border-radius:2px;
+    padding:18px 20px;
+    margin-bottom:10px;
+    background:rgba(255,255,255,.016);
+    transition:border-color .2s ease;
+  }
+  .check:last-of-type{ border-bottom:1px solid var(--edge-soft); }
+  .check:hover{ border-color:#4A2328; }
+
+  .stepnav{ border-top:1px solid var(--edge-soft); }
+  .stepnav button, button.big{
+    border:1px solid var(--edge);
+    background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0));
+    transition:border-color .2s ease, color .2s ease, background .25s ease, transform .12s ease;
+  }
+  .stepnav button:hover, button.big:hover{
+    border-color:#FF4149; color:#FF5A61;
+    background:linear-gradient(180deg, rgba(232,24,32,.16), rgba(232,24,32,.05));
+  }
+  .stepnav button:active, button.big:active{ transform:translateY(1px); }
+
+  .droptarget{ background:rgba(255,255,255,.02); transition:border-color .2s ease, background .2s ease; }
+  .droptarget:hover{ border-color:#4A2328; }
+  .droptarget.over{ border-color:#FF4149; background:rgba(232,24,32,.08); }
+  .droplist .item{ background:rgba(255,255,255,.02); border:1px solid var(--edge-soft); border-radius:2px; padding:16px 18px; }
+
+  /* ===================== motion ===================== */
+
+  @keyframes ooto-step-in{
+    from{ opacity:0; transform:translateY(14px); }
+    to{   opacity:1; transform:translateY(0); }
+  }
+  @keyframes ooto-head-in{
+    from{ opacity:0; transform:translateY(8px); }
+    to{   opacity:1; transform:translateY(0); }
+  }
+  @keyframes ooto-fade{ from{opacity:0} to{opacity:1} }
+  @keyframes ooto-rise{
+    from{ opacity:0; transform:translateY(22px) scale(.985); }
+    to{   opacity:1; transform:translateY(0) scale(1); }
+  }
+  @keyframes ooto-pulse{
+    0%{ opacity:.45 } 50%{ opacity:1 } 100%{ opacity:.45 }
+  }
+
+  /* a step animates every time it is revealed, because display none -> block restarts it */
+  .step:not([hidden]){
+    animation:ooto-step-in .44s cubic-bezier(.22,.72,.26,1) both;
+  }
+  section[data-tab]:not([hidden]) .sec-head{
+    animation:ooto-head-in .4s cubic-bezier(.22,.72,.26,1) both;
+  }
+  section[data-tab]:not([hidden]) .stepnav{
+    animation:ooto-fade .5s ease .1s both;
+  }
+
+  #cover .mark{ animation:ooto-rise .85s cubic-bezier(.19,.86,.28,1) both; }
+  #cover p{ animation:ooto-fade .8s ease .3s both; }
+  #cover button{ animation:ooto-rise .7s cubic-bezier(.19,.86,.28,1) .48s both; }
+  #cover .foot{ animation:ooto-fade .8s ease .72s both; }
+  #cover{ transition:opacity .4s ease; }
+  #cover.gone{ opacity:0; }
+
+  .status .saved{ animation:ooto-pulse 2.4s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+
+  @media (max-width:600px){
+    .step{ padding:28px 20px 30px; }
+    .step.checkgroup{ padding:12px 20px; }
+    .sec-head{ padding:32px 2px 22px; }
+  }
+
 </style>
 </head>
 <body>
@@ -2290,8 +2464,10 @@
     if(raw && raw.length > 40) begin.textContent = "Carry on";
   }catch(e){}
   begin.addEventListener("click", function(){
-    cover.classList.add("gone");
+    cover.style.pointerEvents = "none";
+    cover.style.opacity = "0";
     window.scrollTo(0,0);
+    setTimeout(function(){ cover.classList.add("gone"); }, 380);
   });
 })();
 </script>
