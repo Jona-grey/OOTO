@@ -1799,6 +1799,75 @@
     .sec-head.art::before{ display:none; }
   }
 
+
+  /* ---------- the first time she opens it ---------- */
+  #tour{ position:fixed; inset:0; z-index:2000; }
+  #tourSpot{
+    position:fixed; border-radius:12px;
+    box-shadow:0 0 0 9999px rgba(8,5,6,.74);
+    transition:top .5s cubic-bezier(.3,.8,.3,1), left .5s cubic-bezier(.3,.8,.3,1),
+               width .5s cubic-bezier(.3,.8,.3,1), height .5s cubic-bezier(.3,.8,.3,1);
+    pointer-events:none;
+  }
+  #tourSpot::after{
+    content:""; position:absolute; inset:-5px; border-radius:inherit;
+    border:2.5px solid #E81820;
+    animation:tour-ring 1.9s ease-in-out infinite;
+  }
+  @keyframes tour-ring{
+    0%,100%{ opacity:.95; transform:scale(1); }
+    50%{ opacity:.45; transform:scale(1.035); }
+  }
+
+  #tourHand{
+    position:fixed; width:34px; height:34px; border-radius:50%;
+    background:rgba(255,255,255,.92);
+    box-shadow:0 0 0 7px rgba(232,24,32,.34), 0 4px 14px rgba(0,0,0,.4);
+    pointer-events:none; opacity:0;
+    transition:top .55s cubic-bezier(.3,.8,.3,1), left .55s cubic-bezier(.3,.8,.3,1), opacity .3s ease;
+  }
+  #tourHand.tap{ animation:tour-tap 1.25s ease-in-out infinite; }
+  @keyframes tour-tap{
+    0%,100%{ transform:scale(1); }
+    45%{ transform:scale(.62); }
+    60%{ transform:scale(1.04); }
+  }
+
+  #tourCard{
+    position:fixed; left:16px; right:16px;
+    background:#fff; border-radius:16px; padding:22px 22px 18px;
+    box-shadow:0 14px 44px rgba(0,0,0,.4);
+    transition:top .5s cubic-bezier(.3,.8,.3,1);
+    max-width:460px; margin:0 auto;
+  }
+  .tour-step{
+    font-family:ui-monospace,Menlo,monospace; font-size:11.5px; letter-spacing:.16em;
+    text-transform:uppercase; color:#A09A91; margin:0 0 8px;
+  }
+  #tourCard h3{ margin:0 0 8px; font-size:23px; line-height:1.2; letter-spacing:-.01em; }
+  #tourCard p#tourP{ margin:0 0 18px; font-size:17px; line-height:1.55; color:#3C3832; }
+  .tour-row{ display:flex; gap:12px; align-items:center; }
+  #tourNext{
+    flex:1 1 auto; min-height:52px; font-family:inherit; font-size:17px; font-weight:600;
+    background:#C2101A; color:#fff; border:0; border-radius:10px; cursor:pointer;
+  }
+  #tourSkip{
+    flex:0 0 auto; min-height:52px; padding:0 16px; font-family:inherit; font-size:16px;
+    background:none; border:0; color:#6B665F; cursor:pointer;
+  }
+
+  #tourAgain{
+    display:block; width:100%; margin:26px 0 0; padding:14px;
+    font-family:inherit; font-size:15px; color:#6B665F;
+    background:none; border:1.5px solid #E2DED7; border-radius:10px; cursor:pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #tourSpot, #tourCard, #tourHand{ transition:none; }
+    #tourSpot::after, #tourHand.tap{ animation:none; }
+  }
+  @media print{ #tour{ display:none !important; } }
+
 </style>
 </head>
 <body>
@@ -3709,6 +3778,170 @@
   });
   setTimeout(mark, 400);
   window.OOTO_MARK = mark;
+})();
+</script>
+
+<div id="tour" hidden aria-live="polite">
+  <div id="tourSpot"></div>
+  <div id="tourHand" aria-hidden="true"></div>
+  <div id="tourCard" role="dialog" aria-label="How this works">
+    <p class="tour-step"><span id="tourN">1</span> of <span id="tourT">4</span></p>
+    <h3 id="tourH"></h3>
+    <p id="tourP"></p>
+    <div class="tour-row">
+      <button type="button" id="tourSkip">Skip</button>
+      <button type="button" id="tourNext">Next</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+  var SEEN = "ooto_leta_tour_v1";
+  var tour = document.getElementById("tour");
+  if(!tour) return;
+  var spot = document.getElementById("tourSpot"),
+      hand = document.getElementById("tourHand"),
+      card = document.getElementById("tourCard"),
+      hEl  = document.getElementById("tourH"),
+      pEl  = document.getElementById("tourP"),
+      nEl  = document.getElementById("tourN"),
+      tEl  = document.getElementById("tourT"),
+      next = document.getElementById("tourNext"),
+      skip = document.getElementById("tourSkip");
+
+  // each step: where to point, what to say, and what to set up first
+  var STEPS = [
+    { find: function(){ return document.getElementById("tabs"); },
+      h: "Five places, that is all",
+      p: "Everything lives in one of these. Questions is where the work is. You can tap straight to any of them, any time.",
+      before: function(){ go("Home"); } },
+
+    { find: function(){ return document.querySelector(".stepnav button:not(.ghost)"); },
+      h: "One thing at a time",
+      p: "Questions come one to a screen so you are never looking at a wall of them. Tap Next and it carries you through. You do not have to pick anything.",
+      before: function(){ go("Questions"); } },
+
+    { find: function(){ return document.getElementById("capBtn"); },
+      h: "The red button follows you",
+      p: "Tap it from any screen to drop something in. Type it, paste it, say it out loud, or save a link. It does not need a title and nothing has to be tidy.",
+      before: function(){} },
+
+    { find: function(){ return document.getElementById("status"); },
+      h: "It saves by itself",
+      p: "Every answer saves as you type. You can close this in the middle of a sentence and come back next week to the same place.",
+      before: function(){} }
+  ];
+
+  var i = 0;
+
+  function go(name){
+    var b = Array.prototype.filter.call(
+      document.querySelectorAll("#tabs button"),
+      function(x){ return x.textContent.trim().toLowerCase() === name.toLowerCase(); })[0];
+    if(b) b.click();
+  }
+
+  function place(el){
+    var r = el.getBoundingClientRect();
+    if(!r.width && !r.height) return false;
+    var pad = 8;
+    var top = Math.max(4, r.top - pad), left = Math.max(4, r.left - pad);
+    var w = Math.min(r.width + pad*2, window.innerWidth - 8);
+    var h = r.height + pad*2;
+    spot.style.top = top + "px"; spot.style.left = left + "px";
+    spot.style.width = w + "px"; spot.style.height = h + "px";
+    // a round target gets a round spotlight
+    var round = Math.abs(r.width - r.height) < 6 &&
+                parseFloat(getComputedStyle(el).borderRadius) > r.width/3;
+    spot.style.borderRadius = round ? "50%" : "12px";
+
+    hand.style.left = (r.left + r.width/2 - 17) + "px";
+    hand.style.top  = (r.top + r.height/2 - 17) + "px";
+    hand.style.opacity = "1";
+    hand.classList.add("tap");
+
+    // the card goes wherever there is room, and never off the screen
+    var ch = card.offsetHeight || 240;
+    var below = window.innerHeight - (top + h);
+    var want = (below > ch + 24) ? (top + h + 16) : (top - ch - 16);
+    card.style.top = Math.max(10, Math.min(want, window.innerHeight - ch - 10)) + "px";
+    return true;
+  }
+
+  function show(){
+    var step = STEPS[i];
+    try{ step.before(); }catch(e){}
+    nEl.textContent = String(i + 1);
+    tEl.textContent = String(STEPS.length);
+    hEl.textContent = step.h;
+    pEl.textContent = step.p;
+    next.textContent = (i === STEPS.length - 1) ? "Start" : "Next";
+    setTimeout(function(){
+      var el = step.find();
+      if(!el){ step_done(); return; }
+      // instant, so the measurement below is of where it actually ends up
+      try{ el.scrollIntoView({block:"center", behavior:"auto"}); }
+      catch(e){ try{ el.scrollIntoView(); }catch(e2){} }
+      var tries = 0;
+      (function settle(){
+        tries++;
+        var ok = place(el);
+        if((!ok || tries < 3) && tries < 8) setTimeout(settle, 140);
+      })();
+    }, 480);
+  }
+
+  function step_done(){
+    i++;
+    if(i >= STEPS.length){ finish(); return; }
+    show();
+  }
+
+  function finish(){
+    tour.hidden = true;
+    hand.classList.remove("tap");
+    try{ window.localStorage.setItem(SEEN, "1"); }catch(e){}
+    go("Home");
+  }
+
+  next.addEventListener("click", step_done);
+  skip.addEventListener("click", finish);
+  window.addEventListener("resize", function(){
+    if(tour.hidden) return;
+    var el = STEPS[i] && STEPS[i].find();
+    if(el) place(el);
+  });
+
+  function start(){
+    i = 0;
+    tour.hidden = false;
+    show();
+  }
+  window.OOTO_TOUR = start;
+
+  // first time only, and only once she is past the cover
+  function maybe(){
+    var seen;
+    try{ seen = window.localStorage.getItem(SEEN); }catch(e){ seen = "1"; }
+    if(seen) return;
+    var cover = document.getElementById("cover");
+    if(cover && !cover.classList.contains("gone")){ setTimeout(maybe, 700); return; }
+    setTimeout(start, 900);
+  }
+  setTimeout(maybe, 1200);
+
+  // and a way back to it
+  var dash = document.querySelector(".dash");
+  if(dash){
+    var again = document.createElement("button");
+    again.type = "button"; again.id = "tourAgain";
+    again.textContent = "Show me how this works again";
+    again.addEventListener("click", start);
+    dash.parentNode.insertBefore(again, dash.nextSibling);
+  }
 })();
 </script>
 </body>
