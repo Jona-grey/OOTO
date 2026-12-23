@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Order of the Octopus">
+<meta name="theme-color" content="#0A1A2A">
+<link rel="apple-touch-icon" href="ooto-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ooto-icon-192.png">
+<link rel="manifest" href="ooto.webmanifest">
+<title>Order of the Octopus - Build Questions</title>
+<style>
+  :root{
+    --ink:#14232E;
+    --navy:#0A1A2A;
+    --teal:#0D2831;
+    --gold:#B98A22;
+    --gold-bright:#D9A93C;
+    --cream:#F5F0E6;
+    --card:#FFFFFF;
+    --line:#C9BFA8;
+    --muted:#4A5B68;
+    --flag:#8A2F1E;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:21px;
+    line-height:1.7;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px 120px;}
+
+  /* ---------- header ---------- */
+  header{
+    background:var(--navy);
+    color:var(--cream);
+    padding:44px 20px 38px;
+    text-align:center;
+  }
+  header .eyebrow{
+    font-size:17px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--gold-bright);
+    font-weight:700;
+    margin:0 0 14px;
+  }
+  header h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:42px;
+    line-height:1.2;
+    margin:0 0 16px;
+    font-weight:700;
+  }
+  header p{
+    margin:0 auto;
+    max-width:620px;
+    font-size:21px;
+    color:#DCE5EC;
+  }
+
+  /* ---------- sticky status ---------- */
+  .status{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--teal);
+    color:var(--cream);
+    padding:11px 14px;
+    font-size:17px;
+    font-weight:700;
+    text-align:center;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .status .saved{color:var(--gold-bright);}
+
+  /* ---------- intro note ---------- */
+  .note{
+    background:var(--card);
+    border:2px solid var(--line);
+    border-left:10px solid var(--gold-bright);
+    padding:26px 28px;
+    margin:36px 0 10px;
+    border-radius:4px;
+  }
+  .note h2{
+    font-family:Georgia,serif;
+    font-size:28px;
+    margin:0 0 14px;
+  }
+  .note p{margin:0 0 14px;}
+  .note p:last-child{margin-bottom:0;}
+
+  /* ---------- sections ---------- */
+  section{margin-top:54px;}
+  .sec-head{
+    border-top:4px solid var(--navy);
+    padding-top:20px;
+    margin-bottom:10px;
+  }
+  .sec-num{
+    display:inline-block;
+    background:var(--navy);
+    color:var(--gold-bright);
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:.12em;
+    padding:6px 14px;
+    border-radius:3px;
+    margin-bottom:14px;
+  }
+  .sec-head h2{
+    font-family:Georgia,serif;
+    font-size:34px;
+    line-height:1.25;
+    margin:0 0 8px;
+  }
+  .sec-head .sub{
+    font-size:20px;
+    color:var(--muted);
+    margin:0;
+  }
+
+  /* ---------- question cards ---------- */
+  .q{
+    background:var(--card);
+    border:2px solid var(--line);
+    border-radius:6px;
+    padding:28px;
+    margin:26px 0;
+  }
+  .q .qnum{
+    font-size:18px;
+    font-weight:700;
+    color:var(--gold);
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+  .q h3{
+    font-family:Georgia,serif;
+    font-size:28px;
+    line-height:1.3;
+    margin:0 0 14px;
+  }
+  .why{
+    background:#F7F4EC;
+    border-left:6px solid var(--line);
+    padding:16px 18px;
+    margin:0 0 20px;
+    font-size:19px;
+    color:var(--muted);
+  }
+  .why strong{color:var(--ink);}
+  .why ul{margin:10px 0 0;padding-left:24px;}
+  .why li{margin-bottom:6px;}
+
+  label.field-label{
+    display:block;
+    font-size:19px;
+    font-weight:700;
+    margin:18px 0 8px;
+  }
+  textarea, input[type=text]{
+    width:100%;
+    font-family:inherit;
+    font-size:20px;
+    line-height:1.6;
+    color:var(--ink);
+    background:#FFFDF8;
+    border:2px solid var(--line);
+    border-radius:5px;
+    padding:16px;
+  }
+  textarea{min-height:140px;resize:vertical;}
+  textarea:focus, input[type=text]:focus{
+    outline:none;
+    border-color:var(--gold);
+    box-shadow:0 0 0 4px rgba(217,169,60,.35);
+  }
+  .short-row{display:flex;flex-wrap:wrap;gap:18px;}
+  .short-row > div{flex:1 1 220px;}
+
+  /* ---------- choice buttons ---------- */
+  .choices{margin:0 0 6px;}
+  .choice{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    border:2px solid var(--line);
+    border-radius:5px;
+    padding:16px 18px;
+    margin-bottom:12px;
+    cursor:pointer;
+    background:#FFFDF8;
+  }
+  .choice:hover{border-color:var(--gold);}
+  .choice input{
+    width:26px;height:26px;
+    margin:3px 0 0;
+    flex:0 0 auto;
+    accent-color:#0A1A2A;
+  }
+  .choice span{font-size:20px;}
+  .choice.on{
+    border-color:var(--navy);
+    background:#EFF3F6;
+  }
+
+  /* ---------- the two lists ---------- */
+  .lists{display:flex;flex-wrap:wrap;gap:18px;margin:0 0 20px;}
+  .listbox{
+    flex:1 1 300px;
+    border:2px solid var(--line);
+    border-radius:5px;
+    padding:18px 20px;
+    background:#FFFDF8;
+  }
+  .listbox h4{
+    font-size:18px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 10px;
+  }
+  .listbox ol{margin:0;padding-left:26px;}
+  .listbox li{margin-bottom:5px;}
+
+  /* ---------- checklist ---------- */
+  .check{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    background:var(--card);
+    border:2px solid var(--line);
+    border-radius:5px;
+    padding:18px 20px;
+    margin-bottom:12px;
+    cursor:pointer;
+  }
+  .check input{width:26px;height:26px;margin:3px 0 0;flex:0 0 auto;accent-color:#0A1A2A;}
+  .check .ctext{font-size:20px;}
+  .check .cwhy{display:block;font-size:18px;color:var(--muted);margin-top:4px;}
+  .check.on .ctext{text-decoration:line-through;color:var(--muted);}
+
+  /* ---------- next steps ---------- */
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0;}
+  .steps li{
+    counter-increment:s;
+    background:var(--card);
+    border:2px solid var(--line);
+    border-left:10px solid var(--navy);
+    border-radius:4px;
+    padding:20px 22px 20px 70px;
+    margin-bottom:14px;
+    position:relative;
+  }
+  .steps li::before{
+    content:counter(s);
+    position:absolute;
+    left:20px;top:18px;
+    font-family:Georgia,serif;
+    font-size:30px;
+    font-weight:700;
+    color:var(--gold-bright);
+  }
+  .steps li b{display:block;font-size:22px;margin-bottom:4px;}
+  .steps li span{font-size:19px;color:var(--muted);}
+
+  /* ---------- buttons ---------- */
+  .actions{
+    margin-top:50px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  button.big{
+    flex:1 1 240px;
+    font-family:inherit;
+    font-size:21px;
+    font-weight:700;
+    color:var(--cream);
+    background:var(--navy);
+    border:none;
+    border-radius:5px;
+    padding:22px 24px;
+    cursor:pointer;
+  }
+  button.big:hover{background:var(--teal);}
+  button.big.alt{
+    background:#FFFDF8;
+    color:var(--navy);
+    border:3px solid var(--navy);
+  }
+  button.big.alt:hover{background:#EFF3F6;}
+
+  .footer-note{
+    margin-top:34px;
+    font-size:19px;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  @media (max-width:600px){
+    body{font-size:20px;}
+    header h1{font-size:34px;}
+    .sec-head h2{font-size:28px;}
+    .q{padding:22px 18px;}
+    .q h3{font-size:25px;}
+    .wrap{padding:0 14px 100px;}
+  }
+  @media print{
+    .status,.actions{display:none;}
+    body{background:#fff;}
+  }
+
+  /* ---------- agreement section ---------- */
+  .callout{
+    background:var(--card);
+    border:2px solid var(--line);
+    border-left:10px solid var(--flag);
+    padding:26px 28px;
+    margin:30px 0;
+    border-radius:4px;
+  }
+  .callout h3{font-family:Georgia,serif;font-size:26px;margin:0 0 14px;}
+  .callout p{margin:0 0 14px;}
+  .callout p:last-child{margin-bottom:0;}
+  .callout ul{margin:0 0 14px;padding-left:24px;}
+  .callout li{margin-bottom:10px;}
+
+  .decide{
+    background:#FFF8E6;
+    border:2px solid var(--gold-bright);
+    border-radius:4px;
+    padding:26px 28px;
+    margin:30px 0;
+  }
+  .decide h3{font-family:Georgia,serif;font-size:26px;margin:0 0 14px;}
+  .decide ol{margin:0;padding-left:26px;}
+  .decide li{margin-bottom:12px;}
+
+  .doc{
+    background:var(--card);
+    border:2px solid var(--line);
+    border-radius:6px;
+    padding:36px 32px;
+    margin-top:30px;
+  }
+  .doc h3.title{font-family:Georgia,serif;font-size:29px;text-align:center;margin:0 0 6px;}
+  .doc .sub{text-align:center;color:var(--muted);font-size:18px;margin:0 0 32px;}
+
+  .clause{margin-bottom:32px;}
+  .clause h4{
+    font-family:Georgia,serif;
+    font-size:24px;
+    line-height:1.3;
+    margin:0 0 12px;
+    padding-bottom:8px;
+    border-bottom:2px solid var(--line);
+  }
+  .clause h4 .n{color:var(--gold);margin-right:10px;}
+  .clause p{margin:0 0 14px;}
+  .clause p:last-child{margin-bottom:0;}
+  .clause ul{margin:0 0 14px;padding-left:24px;}
+  .clause li{margin-bottom:10px;}
+  .clause .sublabel{font-weight:700;}
+
+  .blank{
+    background:#FFF0C9;
+    border-bottom:2px solid var(--gold);
+    padding:1px 8px;
+    font-weight:700;
+    white-space:nowrap;
+  }
+
+  .flagnote{
+    background:#FBEFEC;
+    border-left:6px solid var(--flag);
+    padding:14px 18px;
+    margin:14px 0 0;
+    font-size:18px;
+    color:#5C3029;
+  }
+  .flagnote b{color:var(--flag);}
+
+  .sigblock{margin-top:42px;padding-top:26px;border-top:4px solid var(--navy);}
+  .sigrow{margin:32px 0;}
+  .sigline{border-bottom:2px solid var(--ink);height:44px;margin-bottom:8px;}
+  .sigrow .who{font-weight:700;font-size:20px;}
+  .sigrow .date{font-size:18px;color:var(--muted);}
+
+  @media (max-width:600px){
+    .doc{padding:24px 18px;}
+    .clause h4{font-size:22px;}
+  }
+
+
+  /* ---------- tabs ---------- */
+  .topbar{position:sticky;top:0;z-index:30;}
+  .status{position:static;}
+  .tabs{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    background:var(--navy);
+    padding:12px 14px;
+    border-bottom:4px solid var(--gold-bright);
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none;}
+  .tabs button{
+    flex:0 0 auto;
+    font-family:inherit;
+    font-size:18px;
+    font-weight:700;
+    white-space:nowrap;
+    color:var(--cream);
+    background:transparent;
+    border:2px solid rgba(245,240,230,.35);
+    border-radius:999px;
+    padding:12px 20px;
+    cursor:pointer;
+  }
+  .tabs button:hover{border-color:var(--gold-bright);}
+  .tabs button[aria-selected="true"]{
+    background:var(--gold-bright);
+    border-color:var(--gold-bright);
+    color:var(--navy);
+  }
+  section[hidden]{display:none;}
+  section{scroll-margin-top:140px;}
+
+  .pager{
+    display:flex;
+    gap:14px;
+    margin:40px 0 10px;
+    padding-top:26px;
+    border-top:3px solid var(--line);
+  }
+  .pager button{
+    flex:1 1 0;
+    font-family:inherit;
+    font-size:20px;
+    font-weight:700;
+    border-radius:5px;
+    padding:20px 16px;
+    cursor:pointer;
+    background:var(--navy);
+    color:var(--cream);
+    border:none;
+  }
+  .pager button.ghost{
+    background:#FFFDF8;
+    color:var(--navy);
+    border:3px solid var(--navy);
+  }
+  .pager button:disabled{opacity:.35;cursor:default;}
+
+  @media (max-width:600px){
+    .tabs{padding:10px;}
+    .tabs button{font-size:17px;padding:11px 16px;}
+    .pager button{font-size:18px;padding:18px 12px;}
+  }
+  @media print{
+    .topbar,.pager{display:none;}
+    section[hidden]{display:block !important;}
+  }
+
+
+  /* ---------- cover ---------- */
+  #cover{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:linear-gradient(160deg,#0A1A2A 0%,#0D2831 100%);
+    color:var(--cream);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:40px 28px;
+  }
+  #cover.gone{display:none;}
+  #cover .mark{width:120px;height:120px;margin-bottom:30px;}
+  #cover .eyebrow{
+    font-size:15px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold-bright);font-weight:700;margin:0 0 16px;
+  }
+  #cover h1{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:40px;line-height:1.15;margin:0 0 20px;font-weight:700;
+  }
+  #cover p{
+    font-size:20px;line-height:1.6;color:#DCE5EC;
+    max-width:460px;margin:0 0 36px;
+  }
+  #cover button{
+    font-family:inherit;font-size:22px;font-weight:700;
+    background:var(--gold-bright);color:#0A1A2A;
+    border:none;border-radius:999px;
+    padding:22px 56px;cursor:pointer;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  #cover .foot{
+    margin-top:30px;font-size:17px;color:#93A9BC;max-width:420px;
+  }
+  @media (max-width:600px){
+    #cover h1{font-size:33px;}
+    #cover p{font-size:19px;}
+    #cover .mark{width:100px;height:100px;margin-bottom:24px;}
+  }
+  @media print{ #cover{display:none;} }
+
+</style>
+</head>
+<body>
+
+<div id="cover">
+  <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="30" fill="none" stroke="#D9A93C" stroke-opacity=".3" stroke-width="1.4"/><circle cx="50.00" cy="20.00" r="7.6" fill="#F5F0E6"/><circle cx="71.21" cy="28.79" r="5.4" fill="#D9A93C"/><circle cx="80.00" cy="50.00" r="5.4" fill="#D9A93C"/><circle cx="71.21" cy="71.21" r="5.4" fill="#D9A93C"/><circle cx="50.00" cy="80.00" r="5.4" fill="#D9A93C"/><circle cx="28.79" cy="71.21" r="5.4" fill="#D9A93C"/><circle cx="20.00" cy="50.00" r="5.4" fill="#D9A93C"/><circle cx="28.79" cy="28.79" r="5.4" fill="#D9A93C"/><circle cx="50" cy="50" r="7.4" fill="#D9A93C"/><circle cx="50" cy="50" r="3.3" fill="#0A1A2A"/></svg>
+  <p class="eyebrow">Order of the Octopus</p>
+  <h1>Build Questions<br>for Leta</h1>
+  <p>Everything you have written is already here. These are the decisions that turn it into a book, a workshop, and a living.</p>
+  <button type="button" id="begin">Begin</button>
+  <p class="foot">It saves as you type, so you can stop whenever you like and come back to the same place.</p>
+</div>
+
+<header>
+  <p class="eyebrow">Order of the Octopus</p>
+  <h1>Build Questions for Leta</h1>
+  <p>Everything you have written is already here. These are the decisions that turn it into a book, a workshop, and a living.</p>
+</header>
+
+<div class="topbar">
+  <div class="status" id="status">Nothing answered yet &nbsp;&middot;&nbsp; <span class="saved">saves as you type</span></div>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+
+<div class="wrap">
+
+
+
+  <!-- ============ START HERE ============ -->
+  <section data-tab="Start here" id="pane0">
+    <div class="note" style="margin-top:0;">
+    <h2>Before you start</h2>
+    <p>You do not have to finish this in one sitting. It saves itself on this device as you type, so you can close it and come back.</p>
+    <p>Answer in whatever length feels right. One line is a real answer. "I don't know yet" is a real answer too, and it is more useful than a guess.</p>
+    <p>When you are done, or done for now, use the buttons at the end to copy your answers and send them to Jona.</p>
+  </div>
+
+    <div class="sec-head">
+      <span class="sec-num">START HERE</span>
+      <h2>The plan between now and March</h2>
+      <p class="sub">Four things, in order, all built from writing that already exists. Nothing new has to be written. It builds to your first workshop in March.</p>
+    </div>
+
+    <div class="note" style="margin-top:28px;border-left-color:#0A1A2A;">
+      <p style="margin:0;">The point of the next two months is not to make money. It is to be visible enough, and practised enough, that the March workshop fills. The workshop is where the money is, and everything before it is the runway.</p>
+    </div>
+
+    <p style="font-family:Georgia,serif;font-size:26px;font-weight:700;margin:40px 0 16px;padding-bottom:8px;border-bottom:3px solid var(--gold-bright);">Now to the end of January &mdash; get visible</p>
+
+    <label class="check" data-check="d1">
+      <input type="checkbox" id="d1">
+      <span class="ctext">Blindspot shorts, two a week
+        <span class="cwhy">Phone on a tripod, about a minute, one question from your list of forty, your sign-off at the end. Shoot eight in one sitting on a good day and you have a month covered. No editor needed to start.</span>
+      </span>
+    </label>
+
+    <label class="check" data-check="d2">
+      <input type="checkbox" id="d2">
+      <span class="ctext">Record The Still Point and put it on YouTube
+        <span class="cwhy">It is already written and already marked ready to record. Your voice, no camera, no face, and your own music underneath it if you have a track. People find guided meditations by searching rather than by following, so this one works even before anybody knows who you are. Record two or three more while the microphone is out.</span>
+      </span>
+    </label>
+
+    <label class="check" data-check="d3">
+      <input type="checkbox" id="d3">
+      <span class="ctext">One essay a week, free, on Substack
+        <span class="cwhy">You have around a dozen finished pieces already. That is three months of posting banked before you write a new word. They do not need editing to go out.</span>
+      </span>
+    </label>
+
+    <label class="check" data-check="d4">
+      <input type="checkbox" id="d4">
+      <span class="ctext">Go live once a week, even if nobody joins
+        <span class="cwhy">This one is practice, not audience. Talking to a camera only gets easier by doing it, and an empty room is the cheapest place to get the first dozen out of the way.</span>
+      </span>
+    </label>
+
+    <p style="font-family:Georgia,serif;font-size:26px;font-weight:700;margin:44px 0 16px;padding-bottom:8px;border-bottom:3px solid var(--gold-bright);">February &mdash; fill the room</p>
+
+    <label class="check" data-check="d5">
+      <input type="checkbox" id="d5">
+      <span class="ctext">Find the venue
+        <span class="cwhy">A yoga studio renting by the hour on a quiet evening is the easiest version. You are a certified teacher, so an owner may trade the space for a cut of the seats. This is the only genuinely unsolved piece of the whole plan, which is why it gets a month of its own.</span>
+      </span>
+    </label>
+
+    <label class="check" data-check="d6">
+      <input type="checkbox" id="d6">
+      <span class="ctext">Announce the workshop and open the seats
+        <span class="cwhy">Sixty dollars a seat, six to ten people, in person. Invite the people you already know first: friends, old coworkers, anyone from your yoga years. A full room of people who already like you beats a half-empty room of strangers.</span>
+      </span>
+    </label>
+
+    <label class="check" data-check="d7">
+      <input type="checkbox" id="d7">
+      <span class="ctext">Give the 360 Perspective Exercise away for an email address
+        <span class="cwhy">It is a finished, usable thing on its own. Giving it away is how an email list starts from zero, and the list is the only audience nobody else controls. It is also how you tell people about the workshop without paying for anything.</span>
+      </span>
+    </label>
+
+    <p style="font-family:Georgia,serif;font-size:26px;font-weight:700;margin:44px 0 16px;padding-bottom:8px;border-bottom:3px solid var(--gold-bright);">March &mdash; run REFLECT</p>
+
+    <label class="check" data-check="d8">
+      <input type="checkbox" id="d8">
+      <span class="ctext">Run the first REFLECT workshop
+        <span class="cwhy">The script is finished and timed minute by minute, with your own words written out and the materials listed. You are not building this. You are running it. And it tells you more about whether this business works than another six months of posting would.</span>
+      </span>
+    </label>
+
+    <div class="q" style="margin-top:34px;">
+      <p class="qnum">One question before the rest</p>
+      <h3>Which one are you starting this week?</h3>
+      <div class="why">
+        Pick what you will really do, not what sounds responsible. One thing that happens beats four that do not.
+      </div>
+      <label class="field-label" for="d0">What you are starting, and anything you need in order to start it:</label>
+      <textarea id="d0" placeholder=""></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 1 ============ -->
+  <section data-tab="The big three" id="pane1">
+    <div class="sec-head">
+      <span class="sec-num">SECTION 1</span>
+      <h2>The three that block everything else</h2>
+      <p class="sub">Nothing can be printed, priced, or published until these are settled.</p>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 1</p>
+      <h3>Which eight?</h3>
+      <div class="why">
+        <strong>Why this one is first:</strong> there are two different sets of eight in your writing, and they do not match. Every cover, card, workshop, and chapter heading depends on which one is real.
+      </div>
+      <div class="lists">
+        <div class="listbox">
+          <h4>List A &mdash; the initiations</h4>
+          <ol>
+            <li>Reflect</li><li>Receive</li><li>Revere</li><li>Realign</li>
+            <li>Rewire</li><li>Remember</li><li>Remain</li><li>Rise</li>
+          </ol>
+        </div>
+        <div class="listbox">
+          <h4>List B &mdash; the areas of practice</h4>
+          <ol>
+            <li>Awareness</li><li>Acceptance</li><li>Inner Voice &amp; Sensations</li><li>Presence in Daily Actions</li>
+            <li>Accountability</li><li>Practice</li><li>Orientation</li><li>Contribution &amp; Integration</li>
+          </ol>
+        </div>
+      </div>
+      <div class="choices" data-group="q1choice">
+        <label class="choice"><input type="radio" name="q1choice" value="A"><span>List A is the real one. The initiations.</span></label>
+        <label class="choice"><input type="radio" name="q1choice" value="B"><span>List B is the real one. The areas of practice.</span></label>
+        <label class="choice"><input type="radio" name="q1choice" value="BOTH"><span>Both are real and they do different jobs. I will explain below.</span></label>
+        <label class="choice"><input type="radio" name="q1choice" value="NEW"><span>Neither is final. I want to rewrite the eight.</span></label>
+      </div>
+      <label class="field-label" for="q1">If they do different jobs, or you are rewriting them, say how:</label>
+      <textarea id="q1" placeholder="For example: the eight initiations are the framework people move through, and the eight areas of practice are how each one gets taught."></textarea>
+      <label class="field-label" for="q1b">One more thing: the Code of the Octopus vows do not line up with the eight names in order. Are the vows meant to match one to one?</label>
+      <textarea id="q1b" placeholder="Yes, and here is the right order... / No, they stand on their own..."></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 2</p>
+      <h3>One book, or two?</h3>
+      <div class="why">
+        <strong>What exists right now:</strong>
+        <ul>
+          <li><em>On the Trigger</em> &mdash; described as a practical guide to emotional reactivity, with drafted chapters.</li>
+          <li><em>Order of the Octopus</em> &mdash; has finished jacket copy of its own.</li>
+          <li>Two different chapters are both numbered 32. One on comfort and growth, one on love as a practice.</li>
+          <li>One bio says "her first book," singular.</li>
+        </ul>
+      </div>
+      <div class="choices" data-group="q2choice">
+        <label class="choice"><input type="radio" name="q2choice" value="ONE"><span>It is one book.</span></label>
+        <label class="choice"><input type="radio" name="q2choice" value="TWO"><span>It is two separate books.</span></label>
+        <label class="choice"><input type="radio" name="q2choice" value="UNSURE"><span>I am not sure yet.</span></label>
+      </div>
+      <label class="field-label" for="q2">Which one are you finishing first, and what is its actual title?</label>
+      <textarea id="q2" placeholder="Name the one that ships first."></textarea>
+      <label class="field-label" for="q2b">If there are two, which chapters belong to which?</label>
+      <textarea id="q2b" placeholder="The comfort chapter belongs to... The love chapter belongs to..."></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 3</p>
+      <h3>How much of your own story goes public?</h3>
+      <div class="why">
+        <strong>Why it cannot wait:</strong> your writing names your children being taken, a sponsor who made passes at you, your sister walking away, and A.A. directly. All of it is yours and all of it is powerful. But once it is published it cannot be unpublished, and deciding it piece by piece later is the hard way.
+      </div>
+      <div class="choices" data-group="q3choice">
+        <label class="choice"><input type="radio" name="q3choice" value="ALL"><span>All of it. I want it out there as written.</span></label>
+        <label class="choice"><input type="radio" name="q3choice" value="SOME"><span>Some of it. I will mark what stays in and what comes out.</span></label>
+        <label class="choice"><input type="radio" name="q3choice" value="SOURCE"><span>None of it directly. It stays as the source behind work written for the public.</span></label>
+      </div>
+      <label class="field-label" for="q3">What is in, and what stays private?</label>
+      <textarea id="q3" placeholder="Be as specific as you want. Naming one thing you will not publish is useful on its own."></textarea>
+      <label class="field-label" for="q3b">Is there anyone you would want to tell before it is published?</label>
+      <textarea id="q3b" placeholder="Family, friends named in the writing, anyone who would be surprised to read it."></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 2 ============ -->
+  <section data-tab="Money" id="pane2">
+    <div class="sec-head">
+      <span class="sec-num">SECTION 2</span>
+      <h2>Getting paid sooner</h2>
+      <p class="sub">The original plan had the first sale around month seven. What you have already written could sell much sooner.</p>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 4</p>
+      <h3>The first thing to sell is decided. Does it sound right to you?</h3>
+      <div class="why">
+        <strong>What Jona and I settled on:</strong> the REFLECT workshop, in person, sixty dollars a seat, six to ten people, in March. The script is already complete and timed minute by minute, with the materials list and the closing ritual, so there is nothing to build. In person rather than on Zoom because the ritual parts land better in a room.
+        <br><br>
+        If any of that is wrong, say so here. It is a plan, not a decision made over your head.
+      </div>
+      <div class="short-row">
+        <div>
+          <label class="field-label" for="q4price">Is sixty right?</label>
+          <input type="text" id="q4price" placeholder="Yes, or what it should be">
+        </div>
+        <div>
+          <label class="field-label" for="q4when">Which week in March?</label>
+          <input type="text" id="q4when" placeholder="Pick one">
+        </div>
+        <div>
+          <label class="field-label" for="q4seats">How many seats?</label>
+          <input type="text" id="q4seats" placeholder="Six to ten">
+        </div>
+      </div>
+      <label class="field-label" for="q4what">Any venue leads at all? A studio, a friend's space, anywhere with a quiet room.</label>
+      <input type="text" id="q4what" placeholder="Even a maybe is useful">
+      <label class="field-label" for="q4">What do you need in the room that you do not already have?</label>
+      <textarea id="q4" placeholder="Candles, a bowl, mirrors, journals, chairs, anything."></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 5</p>
+      <h3>Who is already listening?</h3>
+      <div class="why">
+        <strong>Honest numbers, even if they are zero.</strong> Free content with nobody to send it to is a diary. If the number is small, the first job is different from if it is large, and either answer is fine. Guessing high is the only answer that hurts you.
+      </div>
+      <div class="short-row">
+        <div>
+          <label class="field-label" for="q5list">Email list</label>
+          <input type="text" id="q5list" placeholder="How many, or none yet">
+        </div>
+        <div>
+          <label class="field-label" for="q5social">Following</label>
+          <input type="text" id="q5social" placeholder="Where, and roughly how many">
+        </div>
+      </div>
+      <label class="field-label" for="q5">Has anyone ever paid you for this kind of work? Who, and for what?</label>
+      <textarea id="q5" placeholder="Private sessions, a workshop, a reading, teaching yoga. Anything someone paid for."></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 6</p>
+      <h3>How many Daily Blind Spot entries can you write and bank before day one?</h3>
+      <div class="why">
+        <strong>The reason for asking:</strong> everything else in the plan is built around working in bursts and resting between them, because of your energy. Daily publishing is the opposite shape. Writing a stack of them ahead of time is what makes daily survivable. If the honest number is under thirty, daily is not the right opening cadence and weekly is.
+      </div>
+      <label class="field-label" for="q6">Your honest number, and how long it would take you:</label>
+      <textarea id="q6" placeholder="For example: I could write fifteen in two weeks if I had the topics in front of me."></textarea>
+      <label class="field-label" for="q6b">Would you rather write these yourself, or talk them and have them written up from your words?</label>
+      <textarea id="q6b" placeholder="Either is fine. Knowing which changes how we set it up."></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 3 ============ -->
+  <section data-tab="The book" id="pane3">
+    <div class="sec-head">
+      <span class="sec-num">SECTION 3</span>
+      <h2>The book</h2>
+      <p class="sub">There are drafted chapters, jacket copy, and an imprint named. These questions turn that into a table of contents.</p>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 7</p>
+      <h3>In one sentence, what does the book promise the reader?</h3>
+      <div class="why">
+        Not what it is about. What changes for the person who finishes it. Your own line is close already: the explanation for your behavior can be completely valid, and the behavior still has to change.
+      </div>
+      <label class="field-label" for="q7">One sentence:</label>
+      <textarea id="q7" placeholder="If you read this book and do what it says, you will..."></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 8</p>
+      <h3>Who is the reader? One person, not a category.</h3>
+      <div class="why">
+        Your audience statement says people who have lived through difficult things and want more than slogans. That is a good start but it is still a category. Picture one person. Their age, their situation, what they tried before that failed them.
+      </div>
+      <label class="field-label" for="q8">Describe them:</label>
+      <textarea id="q8" placeholder="She is forty-four, she has been sober two years, and she is tired of being told she is powerless..."></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 9</p>
+      <h3>How is the book organized?</h3>
+      <div class="choices" data-group="q9choice">
+        <label class="choice"><input type="radio" name="q9choice" value="EIGHT"><span>By the eight. One section per initiation.</span></label>
+        <label class="choice"><input type="radio" name="q9choice" value="TRIGGER"><span>By how triggers work. What they are, how they form, what to do.</span></label>
+        <label class="choice"><input type="radio" name="q9choice" value="STAND"><span>Standalone chapters that can be read in any order.</span></label>
+        <label class="choice"><input type="radio" name="q9choice" value="OTHER"><span>Something else.</span></label>
+      </div>
+      <label class="field-label" for="q9">If something else, or if you want to explain:</label>
+      <textarea id="q9" placeholder=""></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 10</p>
+      <h3>What is actually drafted right now?</h3>
+      <div class="why">
+        Three chapters have surfaced so far: the one on comfort and growth, the one on the triggered parent, and the one on love as a practice. There may be many more. A list of what exists, even rough, is the fastest way to a table of contents.
+      </div>
+      <label class="field-label" for="q10">List what you have, with chapter numbers if they have them:</label>
+      <textarea id="q10" placeholder="Titles, numbers, and roughly how finished each one is." style="min-height:200px;"></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 11</p>
+      <h3>Does every chapter follow the same shape?</h3>
+      <div class="why">
+        The love chapter runs: a quote, the etymology of the word, the argument, the contradictions, the teaching, a ritual, then a close. That is a strong repeatable shape. The comfort chapter runs differently and ends in a list of practices.
+      </div>
+      <div class="choices" data-group="q11choice">
+        <label class="choice"><input type="radio" name="q11choice" value="SAME"><span>Yes, every chapter should follow the same shape.</span></label>
+        <label class="choice"><input type="radio" name="q11choice" value="FREE"><span>No, each chapter should be shaped by its subject.</span></label>
+      </div>
+      <label class="field-label" for="q11">If the same shape, which chapter is the template?</label>
+      <textarea id="q11" placeholder=""></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 12</p>
+      <h3>Do the exercises and rituals go inside the book, or in a companion workbook?</h3>
+      <div class="why">
+        You have the 360 Perspective Exercise, Laying the Past to Rest, the Parenting Trigger Loop, the grit practices, the calm practices, and the Still Point meditation. Inside the book they make it practical. Separate, they are a second thing to sell.
+      </div>
+      <div class="choices" data-group="q12choice">
+        <label class="choice"><input type="radio" name="q12choice" value="IN"><span>Inside the book.</span></label>
+        <label class="choice"><input type="radio" name="q12choice" value="OUT"><span>A separate workbook.</span></label>
+        <label class="choice"><input type="radio" name="q12choice" value="BOTH"><span>Short versions in the book, the full versions in a workbook.</span></label>
+      </div>
+      <label class="field-label" for="q12">Anything you want to add:</label>
+      <textarea id="q12" placeholder=""></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 13</p>
+      <h3>Is your own story inside the book, or does the book teach while your story lives elsewhere?</h3>
+      <div class="why">
+        Your method is that your experience is your material. But the chapters drafted so far mostly teach, and the most personal writing sits in separate pieces. Both work. They are different books.
+      </div>
+      <label class="field-label" for="q13">Which is it, and how much of you is in it?</label>
+      <textarea id="q13" placeholder=""></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 14</p>
+      <h3>How are you publishing it?</h3>
+      <div class="why">
+        One bio mentions the I Heart Tokyo imprint. Worth knowing whether that is a real plan, a placeholder, or something of Jona's.
+      </div>
+      <div class="choices" data-group="q14choice">
+        <label class="choice"><input type="radio" name="q14choice" value="SELF"><span>Self-publish.</span></label>
+        <label class="choice"><input type="radio" name="q14choice" value="IMPRINT"><span>Through the I Heart Tokyo imprint.</span></label>
+        <label class="choice"><input type="radio" name="q14choice" value="AGENT"><span>Find an agent or a publisher.</span></label>
+        <label class="choice"><input type="radio" name="q14choice" value="DUNNO"><span>Haven't decided.</span></label>
+      </div>
+      <label class="field-label" for="q14">Anything to add about that:</label>
+      <textarea id="q14" placeholder=""></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 15</p>
+      <h3>What is your honest deadline?</h3>
+      <div class="why">
+        Not the one that sounds ambitious. The one you believe. A date you can keep is worth more than a date that sounds good.
+      </div>
+      <label class="field-label" for="q15">Date, and what would have to be true for you to hit it:</label>
+      <textarea id="q15" placeholder=""></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 4 ============ -->
+  <section data-tab="Voice" id="pane4">
+    <div class="sec-head">
+      <span class="sec-num">SECTION 4</span>
+      <h2>Voice and format</h2>
+      <p class="sub">Smaller decisions, but each one is currently pointing in two directions at once.</p>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 16</p>
+      <h3>Which bio is you?</h3>
+      <div class="why">
+        There are three, and they pitch three different people.
+        <ul>
+          <li><strong>The short one:</strong> raw, clear, honest, teaches from the trenches, with grit and grace.</li>
+          <li><strong>The mystical one:</strong> somatic guide, ritual architect, mythically-informed self-mastery.</li>
+          <li><strong>The professional one:</strong> founder and director, certifications stated plainly, least mystical language.</li>
+        </ul>
+        Your own manifesto says wisdom does not have to be dressed in mystical language to be valuable, which pulls against the second one.
+      </div>
+      <div class="choices" data-group="q16choice">
+        <label class="choice"><input type="radio" name="q16choice" value="SHORT"><span>The short, raw one.</span></label>
+        <label class="choice"><input type="radio" name="q16choice" value="MYSTIC"><span>The somatic and ritual one.</span></label>
+        <label class="choice"><input type="radio" name="q16choice" value="PRO"><span>The professional one.</span></label>
+        <label class="choice"><input type="radio" name="q16choice" value="CONTEXT"><span>All three, each used in a different place. I will say where.</span></label>
+      </div>
+      <label class="field-label" for="q16">If each has a place, which goes where?</label>
+      <textarea id="q16" placeholder="For example: the professional one for venues and podcasts, the short one on the website."></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 17</p>
+      <h3>Of the forty discussion topics, which will you actually sit down and talk about?</h3>
+      <div class="why">
+        They are strong and they are uncomfortable by design, which is the point. But several sit close to your own history. That is a strength when you choose them and a problem when you do not.
+      </div>
+      <label class="field-label" for="q17">The ones you want to lead with:</label>
+      <textarea id="q17" placeholder="Name a handful. These become the first episodes."></textarea>
+      <label class="field-label" for="q17b">The ones you do not want to touch, at least not yet:</label>
+      <textarea id="q17b" placeholder="No explanation needed."></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 18</p>
+      <h3>Is moon phase and planetary timing how you schedule everything, or was that one session?</h3>
+      <div class="why">
+        <em>The Space Between</em> specifies a waning moon, Saturn and Neptune, and a Saturday. The REFLECT script has no timing at all. If timing is standard, it shapes the whole calendar and how workshops get announced.
+      </div>
+      <div class="choices" data-group="q18choice">
+        <label class="choice"><input type="radio" name="q18choice" value="ALL"><span>Standard. All sessions get timed this way.</span></label>
+        <label class="choice"><input type="radio" name="q18choice" value="SOME"><span>Only for some kinds of work.</span></label>
+        <label class="choice"><input type="radio" name="q18choice" value="ONE"><span>That was specific to that one session.</span></label>
+      </div>
+      <label class="field-label" for="q18">Anything to add:</label>
+      <textarea id="q18" placeholder=""></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 19</p>
+      <h3>"Living the Value, Not Enforcing the Rule" exists in three versions. Which is the real one?</h3>
+      <div class="why">
+        There is a full essay, a shorter sharper version, and a two-column comparison that is ready to be a graphic. All three say the same thing well. Publishing all three reads as repetition.
+      </div>
+      <label class="field-label" for="q19">Which one is canonical, and what are the others for?</label>
+      <textarea id="q19" placeholder=""></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 20</p>
+      <h3>Is the Daily Blind Spot written for the same reader as the book, or a wider one?</h3>
+      <div class="why">
+        The two Blind Spots you wrote are about addiction and compassion, drawn from your life. The proposal lists topics like confirmation bias and the attribution error, which are wider and less personal. Both are good. They attract different audiences.
+      </div>
+      <label class="field-label" for="q20">Same reader or wider, and why:</label>
+      <textarea id="q20" placeholder=""></textarea>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Question 21</p>
+      <h3>Anything we have not asked that matters to you?</h3>
+      <div class="why">
+        This is the one question nobody else can answer. If there is something you keep thinking about that has not come up, put it here.
+      </div>
+      <label class="field-label" for="q21">Whatever is on your mind:</label>
+      <textarea id="q21" placeholder="" style="min-height:200px;"></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 5 ============ -->
+  <section data-tab="To clear" id="pane5">
+    <div class="sec-head">
+      <span class="sec-num">SECTION 5</span>
+      <h2>Things to clear before anything is printed</h2>
+      <p class="sub">Not questions. Just items to tick off. Mostly quotes that need permission or removal.</p>
+    </div>
+
+    <label class="check" data-check="c1">
+      <input type="checkbox" id="c1">
+      <span class="ctext">The Joseph Campbell quote in the comfort chapter
+        <span class="cwhy">Needs permission or removal before it goes on anything printed or on a slide.</span>
+      </span>
+    </label>
+    <label class="check" data-check="c2">
+      <input type="checkbox" id="c2">
+      <span class="ctext">The Louis de Bernieres quote in the love chapter
+        <span class="cwhy">From a copyrighted novel. This one most likely has to come out.</span>
+      </span>
+    </label>
+    <label class="check" data-check="c3">
+      <input type="checkbox" id="c3">
+      <span class="ctext">The Alain de Botton line marked "paraphrased" but still attributed
+        <span class="cwhy">Either quote him exactly with permission, or write it as your own without his name.</span>
+      </span>
+    </label>
+    <label class="check" data-check="c4">
+      <input type="checkbox" id="c4">
+      <span class="ctext">The Carl Jung quote in the REFLECT script
+        <span class="cwhy">Widely used, but check it before it goes on printed workshop materials.</span>
+      </span>
+    </label>
+    <label class="check" data-check="c5">
+      <input type="checkbox" id="c5">
+      <span class="ctext">The octopus biology claims
+        <span class="cwhy">The line about most of its neurons living in its limbs is the strongest thing in the mythology piece, and it needs to be exactly right before it goes on a page.</span>
+      </span>
+    </label>
+    <label class="check" data-check="c6">
+      <input type="checkbox" id="c6">
+      <span class="ctext">Two chapters both numbered 32
+        <span class="cwhy">Resolves itself once Question 2 is answered.</span>
+      </span>
+    </label>
+    <label class="check" data-check="c7">
+      <input type="checkbox" id="c7">
+      <span class="ctext">A trademark search before any money goes into packaging or identity
+        <span class="cwhy">Earlier research found no conflict in education and publishing, but that was a look, not a legal clearance.</span>
+      </span>
+    </label>
+    <label class="check" data-check="c8">
+      <input type="checkbox" id="c8">
+      <span class="ctext">The partnership agreement
+        <span class="cwhy">You asked for this directly. Jona is drafting a first version now. It covers editorial ownership, who writes and fact-checks, intellectual property, and how revenue is split.</span>
+      </span>
+    </label>
+  </section>
+
+  <!-- ============ LATER ============ -->
+  <section data-tab="Later" id="pane6">
+    <div class="sec-head">
+      <span class="sec-num">LATER</span>
+      <h2>Once something is working</h2>
+      <p class="sub">None of this is for now. It is here so you can see where the road goes, and so nothing gets lost.</p>
+    </div>
+
+    <div class="q">
+      <h3>The year of content is already written</h3>
+      <p>The twelve month plan set aside the first three months to create the material. Reading all of it together: three drafted book chapters, around twenty finished pieces, forty discussion topics with the argument already attached to each one, two complete workshops, a meditation ready to record, three exercises, a creed, and the mythology behind the name.</p>
+      <p>That work is done. The next year is about getting it in front of people, not making more of it.</p>
+    </div>
+
+    <div class="q">
+      <h3>Someone other than you can teach your workshops</h3>
+      <p>The REFLECT script is timed minute by minute, with the facilitator's own words written out and the materials listed. That is not a workshop outline. That is the format a method gets licensed in.</p>
+      <p>It means that further down the road there is a version of this where other facilitators pay to be trained in your method and pay to use it. That is the one part of this business that earns while you rest, which matters more for you than for most people.</p>
+    </div>
+
+    <div class="q">
+      <h3>Your voice is an unopened product</h3>
+      <p>The Still Point meditation already says it can be read live, recorded, or given in writing. It is ready to record now.</p>
+      <p>You are also a published musician. Nobody in this category is putting their own original music under their own guided work. An audio library can be recorded in bursts, which fits how you work, and it does not require you to be on camera.</p>
+    </div>
+
+    <div class="q">
+      <h3>There is a second audience you have not aimed at</h3>
+      <p>The parenting material is some of the strongest writing in everything you have sent. The trigger loop. You are the lesson, not the lecture. Your child is not giving you a hard time, they are having a hard time.</p>
+      <p>That audience is much larger than the recovery audience, far less crowded at this level of honesty, and carries none of the stigma. It could be a book and a workshop of its own without touching the rest.</p>
+    </div>
+
+    <div class="q">
+      <h3>Companies pay several times what individuals pay</h3>
+      <p>Your own proposal already lists corporate workshops. Look at what you have written: intent versus impact, capacity, defensiveness, calm under pressure, the 360 exercise. That is standard corporate communication and leadership training, except better written than most of it.</p>
+      <p>Same material, different room, an invoice with another digit on it.</p>
+    </div>
+
+    <div class="q">
+      <h3>Guesting costs nothing and needs no audience of your own</h3>
+      <p>Every piece you write is a self-contained argument with a clear position. That is exactly what makes someone a good guest rather than a nervous one.</p>
+      <p>You can borrow other people's audiences long before you have built your own, and you already have the material to do it well.</p>
+    </div>
+
+    <div class="q">
+      <h3>The workshops do not need a room</h3>
+      <p>REFLECT already has the virtual version written into it. No venue, no travel, no setup, no cost. The in-person version can come later.</p>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Two questions about all that</p>
+      <h3>Which of these do you actually want?</h3>
+      <div class="why">
+        None of it is a plan yet. Some of it may not interest you at all, and that is a useful thing to know early.
+      </div>
+      <label class="field-label" for="o1">The ones that make you want to get started:</label>
+      <textarea id="o1" placeholder=""></textarea>
+      <label class="field-label" for="o2">The ones you do not want, so nobody keeps suggesting them:</label>
+      <textarea id="o2" placeholder=""></textarea>
+    </div>
+  </section>
+
+  <!-- ============ SECTION 6 ============ -->
+  <section data-tab="What's next" id="pane7">
+    <div class="sec-head">
+      <span class="sec-num">SECTION 6</span>
+      <h2>What happens after you answer</h2>
+      <p class="sub">So you can see where this is going. Nothing here needs filling in.</p>
+    </div>
+
+    <ol class="steps">
+      <li><b>Lock the eight</b><span>Everything else keys off it. Covers, cards, chapter headings, the workshop series, the whole site.</span></li>
+      <li><b>Build the table of contents from what already exists</b><span>There is more drafted than the plan assumed. The first job is arranging it, not writing it.</span></li>
+      <li><b>Find a venue for March</b><span>The workshop is written, priced at sixty dollars, and set for March. A room is the only thing still missing.</span></li>
+      <li><b>Write the public version of the recovery story</b><span>Once you have decided what is public, there is one piece to write, not two competing drafts.</span></li>
+      <li><b>Bank the Blind Spot entries</b><span>Write the stack first, then launch. Not the other way around.</span></li>
+      <li><b>Choose one bio and retire the other two</b><span>Or assign each to a place and stop mixing them.</span></li>
+      <li><b>Sign the partnership agreement before anything is sold</b><span>Before, not after. You were right to ask for it up front.</span></li>
+      <li><b>Then shoot</b><span>The original plan spent months one to three creating content. You already have it. That time goes to getting you on camera instead.</span></li>
+    </ol>
+  </section>
+
+  <!-- ============ SECTION 7 ============ -->
+  <section data-tab="Agreement" id="pane8">
+    <div class="sec-head">
+      <span class="sec-num">SECTION 7</span>
+      <h2>The partnership agreement</h2>
+      <p class="sub">You asked for this before anything goes commercial. You were right to. Here is the first draft.</p>
+    </div>
+
+    <div class="q">
+      <p class="qnum">Before you read it</p>
+      <h3>Nothing here is signed, and none of it is final</h3>
+      <p>Jona answered the questions that built this draft, so it reflects what he wants. It has not been through you yet. Anything in it can change, including the parts that look settled.</p>
+      <p>Read it, then use the two boxes at the end of this section. If a single line sits wrong with you, that is worth saying. This is the document that decides what happens if things go well and what happens if they do not.</p>
+    </div>
+
+  <div class="callout">
+    <h3>Read this part first</h3>
+    <p>This is a first draft written from what you told me. It is not legal advice and I am not a lawyer. Before either of you signs, a California attorney should read it. A short review now is cheap. Fixing it later is not.</p>
+    <p>Three things worth knowing before you read the draft:</p>
+    <ul>
+      <li><strong>California is a community property state.</strong> A business the two of you build during your marriage is already, by default, owned half and half. So the 50-50 split you asked for mostly matches what the law would do anyway. That is good news: it means this agreement is mainly about how you work together, not about carving up ownership, and it is far less legally fragile than it would be in another state.</li>
+      <li><strong>The word "partnership" has a legal meaning.</strong> A general partnership makes each partner personally responsible for the whole of any debt or claim, including one caused by the other. For a business that runs in-person workshops with candles and open water and people in emotional states, and that may later sell something people eat, an LLC is a safer container. This draft is written so it can sit under an LLC once you form one.</li>
+      <li><strong>The exit section is the one a lawyer must see.</strong> Everything else here is housekeeping. The exit terms touch what happens if the marriage ends, and agreements between spouses that change who owns what have specific legal requirements in California. That section is marked.</li>
+    </ul>
+  </div>
+
+  <div class="decide">
+    <h3>What still needs your decision</h3>
+    <ol>
+      <li><strong>The three remaining amounts in Section 11:</strong> Jona's agreed exit share, the period it is paid over, and the valuation method if a partner dies.</li>
+      <li><strong>Whether Tokyo is the right person to mediate,</strong> given what the subject matter is. See the note under Section 7.</li>
+    </ol>
+    <p style="margin:18px 0 0;font-size:18px;color:var(--muted);"><strong>Already settled:</strong> fifty-fifty ownership, joint editorial decisions with Tokyo Lucy as mediator on editorial matters, jointly owned IP with Leta's pre-partnership work staying hers, Jona on fact-checking, brand, editing, video, publishing and the budget, Leta on writing and teaching, costs repaid before profit, no company formed for now. The exit structure in Section 11 is approved in principle.</p>
+  </div>
+
+  <div class="doc">
+    <h3 class="title">Order of the Octopus Partnership Agreement</h3>
+    <p class="sub">First draft for review &middot; 23 December 2026</p>
+
+    <div class="clause">
+      <h4><span class="n">1.</span>Who this is between</h4>
+      <p>This agreement is between <strong>Leta Lucy</strong> and <strong>Jonathan Grey</strong>, who are married to each other and who are together building the business described below. Each is referred to here as a partner.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">2.</span>What the business is</h4>
+      <p>Order of the Octopus, referred to as OOTO, is an educational and publishing business built on a framework of eight ongoing initiations. It includes, and is not limited to:</p>
+      <ul>
+        <li>The OOTO framework, teachings, and written materials.</li>
+        <li>The Daily Blind Spot, a recurring educational feature published under OOTO.</li>
+        <li>Workshops, courses, facilitated programs, and community membership.</li>
+        <li>Books, workbooks, recordings, and other published works.</li>
+        <li>Products sold under the OOTO name.</li>
+      </ul>
+      <p>Both partners agree that OOTO is one business with several activities inside it, not several separate businesses.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">3.</span>Ownership</h4>
+      <p>OOTO is owned <strong>fifty percent by Leta Lucy and fifty percent by Jonathan Grey</strong>.</p>
+      <p>Neither partner may sell, pledge, or give away any part of their share without the written agreement of the other.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">4.</span>The business entity</h4>
+      <p>The partners have agreed not to form a company at this stage, on cost grounds. This agreement governs their arrangement directly until they decide otherwise, and is written so that it can carry over into a company's operating agreement later without changing the terms.</p>
+      <div class="flagnote"><b>What is being accepted by waiting.</b> Without a company, each partner is personally responsible for the whole of any debt or claim, including one caused by the other. California charges an eight hundred dollar annual tax on an LLC whether or not it earns anything, so deferring is a reasonable call. The cheap stand-in, when workshops actually begin, is event liability insurance rather than a company.</div>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">5.</span>What each partner does</h4>
+      <p><span class="sublabel">Leta Lucy is responsible for:</span></p>
+      <ul>
+        <li>All original teaching content, writing, and the voice of the brand.</li>
+        <li>The OOTO framework and its development.</li>
+        <li>Facilitating workshops, gatherings, and community sessions.</li>
+        <li>Appearing as the face and author of OOTO.</li>
+      </ul>
+      <p><span class="sublabel">Jonathan Grey is responsible for:</span></p>
+      <ul>
+        <li>Brand, design, and creative direction.</li>
+        <li>Fact-checking all published material.</li>
+        <li>Business strategy, operations, and commercial development.</li>
+        <li>Publishing workflow, social media, and podcast production.</li>
+        <li>Video production, editing, and content systems.</li>
+      </ul>
+      <p>Either partner may do work outside their listed area. Doing so does not change ownership or create a claim for extra payment.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">6.</span>How decisions get made</h4>
+      <p>Editorial direction and subject matter are decided <strong>by both partners together</strong>. Neither partner has the final word on what OOTO publishes or teaches.</p>
+      <p>Day to day decisions inside each partner's own area of responsibility under Section 5 may be made by that partner alone.</p>
+      <p>The following require both partners to agree in writing:</p>
+      <ul>
+        <li>Publishing a book or any work under the OOTO name.</li>
+        <li>Setting or changing prices.</li>
+        <li>Taking on debt, or any spending above the limit in Section 9.</li>
+        <li>Bringing in a third partner, investor, or licensee.</li>
+        <li>Selling the business or any part of it.</li>
+        <li>Licensing the OOTO framework to another facilitator or organization.</li>
+      </ul>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">7.</span>When the partners cannot agree</h4>
+      <p>If the partners reach a genuine deadlock on a decision that requires both of them, either partner may refer the matter to <strong>Tokyo Lucy</strong>, their daughter, who has agreed to act as their mediator.</p>
+      <p>The mediator's role is to help the partners reach their own agreement. The mediator does not decide the matter for them, does not take over the business, and carries no liability for the outcome.</p>
+      <p>Matters referred to the mediator are limited to creative and editorial disagreements. Questions of ownership, money owed, or exit under Section 11 are not referred to her.</p>
+      <p>If mediation does not resolve the deadlock within thirty days, the decision does not proceed, and the business continues as it was.</p>
+      <div class="flagnote"><b>Two things worth thinking about.</b> First, a family mediator settles a creative disagreement well, but a court will not treat it as a way to settle an ownership dispute. That is why this section is now limited to editorial matters. Second, and this is the human one rather than the legal one: Tokyo would be mediating between her parents on a business whose subject matter includes her mother's recovery, her family's history, and what gets published about it. She has agreed, and that is her call to make. It is still worth the two of you deciding on purpose whether that is a position you want her in, and agreeing now what she can decline to hear.</div>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">8.</span>Intellectual property</h4>
+      <p><span class="sublabel">Jointly owned.</span> All intellectual property created for OOTO during this partnership is owned jointly and equally by both partners. That includes the OOTO name and marks, the eight initiations and the framework, workshop scripts and curricula, books and published works, recordings, and all brand and design assets.</p>
+      <p><span class="sublabel">Leta's authorship.</span> Leta Lucy is and remains the author of the written and taught material she creates. Joint ownership of the business asset does not transfer her authorship, her credit, or her name. Her name, likeness, voice, personal history, and life story remain hers alone and are licensed to OOTO only for as long as this partnership continues.</p>
+      <p><span class="sublabel">Work made before this agreement.</span> Everything Leta Lucy wrote or created before the date of this agreement remains hers. She grants OOTO the right to use it. On exit under Section 11, that right ends and the work stays with her.</p>
+      <p><span class="sublabel">Outside work.</span> Neither partner gives up the right to work on anything outside OOTO. Work created outside OOTO and not using OOTO material belongs to the partner who created it.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">9.</span>Money</h4>
+      <p><span class="sublabel">Costs come back first.</span> All money either partner puts into OOTO, and all documented business expenses, are repaid out of revenue before any profit is distributed. Each partner keeps a written record of what they have put in. Repayment is made in the order the money went in, oldest first.</p>
+      <p><span class="sublabel">Then profit is split.</span> After costs are repaid, profit is distributed <strong>fifty percent to each partner</strong>.</p>
+      <p><span class="sublabel">Spending.</span> Jonathan Grey manages the budget and approves spending on behalf of OOTO. There is no fixed approval limit, because at this stage there is no budget to divide.</p>
+      <p>Both partners must still agree in writing before OOTO takes on any debt, enters any ongoing financial obligation, or commits to spending beyond the money it has.</p>
+      <p><span class="sublabel">Books.</span> OOTO keeps its own bank account and its own records, separate from personal accounts. Both partners have access to both.</p>
+      <p><span class="sublabel">Unpaid work.</span> Neither partner is owed a wage or a fee for work done for OOTO. Both are paid through profit distribution, unless they later agree in writing to a salary.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">10.</span>Capacity and pace</h4>
+      <p>The partners acknowledge that Leta Lucy's available working capacity varies, and that OOTO is built to work in bursts with rest between them rather than at a constant daily pace.</p>
+      <p>Nothing in this agreement obligates either partner to a publishing schedule, an appearance schedule, or a production volume. Missing a date is not a breach of this agreement.</p>
+      <div class="flagnote"><b>Why this is in here.</b> You both said capacity is the real risk. Writing it into the agreement means neither of you can later treat a slow month as a failure to perform.</div>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">11.</span>If one partner leaves &mdash; <span style="color:var(--flag);">the section to show a lawyer</span></h4>
+      <p>A partner may leave the partnership by giving the other sixty days written notice.</p>
+      <p>Unless the partners agree otherwise in writing at the time, the following applies on exit:</p>
+      <ul>
+        <li><strong>To Leta:</strong> the OOTO name and marks, the framework, and all written and taught material, including everything she authored before and during the partnership. Her name, likeness, voice, and life story, with any licence to OOTO ended.</li>
+        <li><strong>To Jona:</strong> repayment of any of his contributed costs not yet recovered under Section 9, plus <span class="blank">[agreed share or amount]</span> in consideration of his contributed value, payable out of OOTO revenue over <span class="blank">[period]</span>.</li>
+        <li><strong>Jointly created design and brand assets</strong> transfer to the continuing business, with Jona retaining the right to show the work in his own portfolio.</li>
+      </ul>
+      <p><span class="sublabel">If the marriage ends.</span> The partners intend that this section governs the business whether or not the marriage continues, and that the business does not become the subject of the separation. Both partners acknowledge they have been advised to obtain independent legal advice before relying on this.</p>
+      <p><span class="sublabel">If a partner dies.</span> The deceased partner's share passes to their estate, except that the surviving partner has the right to buy that share at a valuation determined by <span class="blank">[method]</span>, payable over <span class="blank">[period]</span>.</p>
+      <div class="flagnote"><b>Read this twice.</b> The structure above was drafted from what Jona said: that the project does not move without him, and that he wants Leta taken care of. It gives her the business and the work, and gives him his money back plus a share. That is a defensible, fair starting point. It is not the only one, and it is the single most consequential paragraph in this document. Both of you should get your own advice on it, separately, before signing.</div>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">12.</span>Confidentiality</h4>
+      <p>Both partners will keep confidential anything shared with them in confidence by a community member, workshop participant, or client, and will not publish or repeat a participant's personal disclosures without that person's written permission.</p>
+      <p>Where Leta Lucy writes about her own life, that is hers to publish. Where a story involves another living person in an identifiable way, the partners will discuss it before publication.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">13.</span>Accuracy of published material</h4>
+      <p>Jonathan Grey is responsible for fact-checking material before publication. Where OOTO publishes a scientific, psychological, or medical claim, the partners will distinguish established research from interpretation and opinion, and will not present one as the other.</p>
+      <p>Third party quotations will be cleared for permission or removed before publication.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">14.</span>What OOTO is not</h4>
+      <p>The partners agree that OOTO is an educational business. It does not provide medical care, psychotherapy, diagnosis, addiction treatment, or crisis intervention, and published material will say so where a reader could reasonably be confused.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">15.</span>Changing this agreement</h4>
+      <p>This agreement can only be changed in writing, signed by both partners. It replaces any earlier understanding between them about OOTO. It is governed by the law of the State of California.</p>
+    </div>
+
+    <div class="clause">
+      <h4><span class="n">16.</span>Independent advice</h4>
+      <p>Both partners confirm that they have been advised to obtain independent legal advice before signing, and that they have either done so or chosen not to.</p>
+    </div>
+
+    <div class="sigblock">
+      <div class="sigrow">
+        <div class="sigline"></div>
+        <div class="who">Leta Lucy</div>
+        <div class="date">Date: ______________________</div>
+      </div>
+      <div class="sigrow">
+        <div class="sigline"></div>
+        <div class="who">Jonathan Grey</div>
+        <div class="date">Date: ______________________</div>
+      </div>
+    </div>
+  </div>
+
+
+    <div class="q" style="margin-top:34px;">
+      <p class="qnum">Two questions</p>
+      <h3>What do you think of it?</h3>
+      <div class="why">
+        Take your time with this one. It is the only thing on this page with legal weight.
+      </div>
+      <label class="field-label" for="a1">What you want changed, added, or taken out:</label>
+      <textarea id="a1" placeholder="Anything at all, including something that only feels wrong without you being able to say why yet." style="min-height:180px;"></textarea>
+      <label class="field-label" for="a2">Anything you want in there that nobody has raised:</label>
+      <textarea id="a2" placeholder="Protections, credit, limits on what gets published, what happens to your writing, how much you are expected to do."></textarea>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="big" id="copyBtn">Copy all my answers</button>
+    <button class="big alt" id="printBtn">Print or save as PDF</button>
+  </div>
+
+  <p class="footer-note">Your answers save by themselves as you type. The status bar at the top says where: on your account, which follows you to any device, or on this device only if you are not signed in. Either way you can copy them out at any time.</p>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "ooto_leta_questions_v1";
+  var DOC = "answers/leta";
+
+  var textIds = ["d0","o1","o2","q1","q1b","q2","q2b","q3","q3b","q4what","q4price","q4when","q4seats","q4",
+                 "q5list","q5social","q5","q6","q6b","q7","q8","q9","q10","q11",
+                 "q12","q13","q14","q15","q16","q17","q17b","q18","q19","q20","q21","a1","a2"];
+  var radioGroups = ["q1choice","q2choice","q3choice","q9choice","q11choice",
+                     "q12choice","q14choice","q16choice","q18choice"];
+  var checkIds = ["d1","d2","d3","d4","d5","d6","d7","d8","c1","c2","c3","c4","c5","c6","c7","c8"];
+
+  var statusEl = document.getElementById("status");
+  var savedTimer = null;
+  var mode = "local";          // "local" until the account store answers
+  var dbDoc = null;            // set once db is ready
+  var dbReady = false;         // true only after the first read has answered
+  var loadTimer = null;
+
+  /* ---------------- local storage ---------------- */
+
+  function loadLocal(){
+    try{
+      var raw = window.localStorage.getItem(KEY);
+      if(!raw) return null;
+      return JSON.parse(raw) || null;
+    }catch(e){ return null; }
+  }
+
+  function saveLocal(payload){
+    try{ window.localStorage.setItem(KEY, JSON.stringify(payload)); }catch(e){}
+  }
+
+  /* ---------------- read and write the form ---------------- */
+
+  function collect(){
+    var fields = {};
+    textIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) fields[id] = el.value;
+    });
+    radioGroups.forEach(function(g){
+      var el = document.querySelector('input[name="'+g+'"]:checked');
+      if(el) fields[g] = el.value;
+    });
+    checkIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) fields[id] = el.checked;
+    });
+    return fields;
+  }
+
+  function apply(fields){
+    if(!fields) return;
+    textIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && typeof fields[id] === "string") el.value = fields[id];
+    });
+    radioGroups.forEach(function(g){
+      if(!fields[g]) return;
+      var el = document.querySelector('input[name="'+g+'"][value="'+fields[g]+'"]');
+      if(el) el.checked = true;
+    });
+    checkIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && fields[id] === true) el.checked = true;
+    });
+    paintChoices();
+  }
+
+  function paintChoices(){
+    document.querySelectorAll(".choice").forEach(function(lab){
+      var inp = lab.querySelector("input");
+      if(inp) lab.classList.toggle("on", inp.checked);
+    });
+    document.querySelectorAll(".check").forEach(function(lab){
+      var inp = lab.querySelector("input");
+      if(inp) lab.classList.toggle("on", inp.checked);
+    });
+  }
+
+  /* ---------------- status line ---------------- */
+
+  function countAnswered(){
+    var n = 0;
+    textIds.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.value.trim() !== "") n++;
+    });
+    radioGroups.forEach(function(g){
+      if(document.querySelector('input[name="'+g+'"]:checked')) n++;
+    });
+    return n;
+  }
+
+  function where(){
+    return "saved on this phone";
+  }
+
+  function updateStatus(justSaved){
+    if(!statusEl) return;
+    var n = countAnswered();
+    var total = textIds.length + radioGroups.length;
+    var label = n === 0 ? "Nothing answered yet" : (n + " of " + total + " filled in");
+    statusEl.innerHTML = label + ' &nbsp;&middot;&nbsp; <span class="saved">' +
+      (justSaved ? "saved" : where()) + "</span>";
+    if(justSaved){
+      clearTimeout(savedTimer);
+      savedTimer = setTimeout(function(){ updateStatus(false); }, 1800);
+    }
+  }
+
+  /* ---------------- saving ---------------- */
+
+  var debounce = null;
+
+  function persist(){
+    clearTimeout(debounce);
+    debounce = setTimeout(function(){
+      var fields = collect();
+      var stamp = Date.now();
+      saveLocal({ fields: fields, updatedAt: stamp });
+      if(dbReady && dbDoc){
+        try{
+          var p = dbDoc.set({ fields: fields, updatedAt: stamp });
+          if(p && p.catch) p.catch(function(){ mode = "local"; });
+        }catch(e){ mode = "local"; }
+      }
+      updateStatus(true);
+    }, 500);
+  }
+
+  document.addEventListener("input", function(e){
+    if(e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) persist();
+  });
+  document.addEventListener("change", function(e){
+    if(e.target && e.target.tagName === "INPUT"){ paintChoices(); persist(); }
+  });
+
+  /* ---------------- start up ---------------- */
+
+  var local = loadLocal();
+  if(local) apply(local.fields || local);
+  paintChoices();
+  updateStatus(false);
+
+
+
+  /* ---------------- copy and print ---------------- */
+
+  function labelFor(id){
+    var lab = document.querySelector('label[for="'+id+'"]');
+    return lab ? lab.textContent.trim() : id;
+  }
+
+  function buildText(){
+    var out = ["ORDER OF THE OCTOPUS - BUILD QUESTIONS", "Answers from Leta", ""];
+    document.querySelectorAll("section").forEach(function(sec){
+      var h = sec.querySelector(".sec-head h2");
+      out.push("");
+      out.push("==============================");
+      out.push((h ? h.textContent.trim() : "").toUpperCase());
+      out.push("==============================");
+      sec.querySelectorAll(".q").forEach(function(q){
+        var title = q.querySelector("h3");
+        var num = q.querySelector(".qnum");
+        var picked = q.querySelector('input[type="radio"]:checked');
+        var filled = [];
+        q.querySelectorAll("textarea, input[type=text]").forEach(function(f){
+          if(f.value.trim() !== "") filled.push(f);
+        });
+        if(!picked && filled.length === 0) return;
+        out.push("");
+        out.push((num ? num.textContent.trim() + ". " : "") + (title ? title.textContent.trim() : ""));
+        if(picked){
+          var sp = picked.parentElement.querySelector("span");
+          out.push("  Chose: " + (sp ? sp.textContent.trim() : picked.value));
+        }
+        filled.forEach(function(f){
+          out.push("  " + labelFor(f.id));
+          out.push("    " + f.value.trim().split("\n").join("\n    "));
+        });
+      });
+      var checks = sec.querySelectorAll(".check");
+      if(checks.length){
+        out.push("");
+        checks.forEach(function(c){
+          var inp = c.querySelector("input");
+          var t = c.querySelector(".ctext");
+          var name = t ? t.childNodes[0].textContent.trim() : "";
+          out.push("  [" + (inp && inp.checked ? "x" : " ") + "] " + name);
+        });
+      }
+    });
+    return out.join("\n");
+  }
+
+  var copyBtn = document.getElementById("copyBtn");
+  if(copyBtn){
+    copyBtn.addEventListener("click", function(){
+      var txt = buildText();
+      var btn = this;
+      function done(ok){
+        btn.textContent = ok ? "Copied" : "Press and hold to copy";
+        setTimeout(function(){ btn.textContent = "Copy all my answers"; }, 2200);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); });
+      } else {
+        try{
+          var ta = document.createElement("textarea");
+          ta.value = txt;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done(true);
+        }catch(e){ done(false); }
+      }
+    });
+  }
+
+  var printBtn = document.getElementById("printBtn");
+  if(printBtn){ printBtn.addEventListener("click", function(){ window.print(); }); }
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "ooto_leta_tab_v1";
+  var panes = Array.prototype.slice.call(document.querySelectorAll("section[data-tab]"));
+  var bar = document.getElementById("tabs");
+  if(!panes.length || !bar) return;
+
+  var buttons = panes.map(function(sec, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = sec.getAttribute("data-tab");
+    b.setAttribute("aria-selected", "false");
+    b.addEventListener("click", function(){ show(i, true); });
+    bar.appendChild(b);
+    return b;
+  });
+
+  panes.forEach(function(sec, i){
+    var pager = document.createElement("div");
+    pager.className = "pager";
+    var back = document.createElement("button");
+    back.type = "button";
+    back.className = "ghost";
+    back.textContent = i === 0 ? "Back" : "\u2190 " + panes[i-1].getAttribute("data-tab");
+    back.disabled = i === 0;
+    back.addEventListener("click", function(){ show(i-1, true); });
+    var next = document.createElement("button");
+    next.type = "button";
+    next.textContent = i === panes.length-1 ? "Done" : panes[i+1].getAttribute("data-tab") + " \u2192";
+    next.disabled = i === panes.length-1;
+    next.addEventListener("click", function(){ show(i+1, true); });
+    pager.appendChild(back);
+    pager.appendChild(next);
+    sec.appendChild(pager);
+  });
+
+  function show(i, scroll){
+    if(i < 0 || i >= panes.length) return;
+    panes.forEach(function(s, n){
+      if(n === i){ s.removeAttribute("hidden"); } else { s.setAttribute("hidden", ""); }
+    });
+    buttons.forEach(function(b, n){ b.setAttribute("aria-selected", n === i ? "true" : "false"); });
+    try{ window.localStorage.setItem(KEY, String(i)); }catch(e){}
+    try{ buttons[i].scrollIntoView({block:"nearest", inline:"center"}); }catch(e){}
+    if(scroll) window.scrollTo(0, 0);
+  }
+
+  var start = 0;
+  try{
+    var saved = parseInt(window.localStorage.getItem(KEY), 10);
+    if(saved >= 0 && saved < panes.length) start = saved;
+  }catch(e){}
+  show(start, false);
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var cover = document.getElementById("cover");
+  var begin = document.getElementById("begin");
+  if(!cover || !begin) return;
+  try{
+    var raw = window.localStorage.getItem("ooto_leta_questions_v1");
+    if(raw && raw.length > 40) begin.textContent = "Carry on";
+  }catch(e){}
+  begin.addEventListener("click", function(){
+    cover.classList.add("gone");
+    window.scrollTo(0,0);
+  });
+})();
+</script>
+</body>
+</html>
