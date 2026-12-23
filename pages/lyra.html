@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lyra</title><style>
+:root{--red:#E81820;--red-dk:#C2101A;--ink:#1B1A17;--muted:#67635C;--line:#E8E4DC;--bg:#fff;--soft:#FAF8F4;--gold:#E0A100;--go:#2E9B55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:22px 20px 90px}
+.kick{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700;margin:0 0 8px}
+.lab{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px}
+h1{margin:0 0 8px;font-size:27px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+h2{margin:30px 0 10px;font-size:20px;font-weight:800}
+.sub{margin:0 0 22px;font-size:16px;color:var(--muted);line-height:1.55}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:16px 16px 16px 22px;margin:0 0 12px;position:relative}
+.card::before{content:"";position:absolute;left:-1.5px;top:-1.5px;bottom:-1.5px;width:6px;border-radius:8px 0 0 8px;background:var(--bb,#E4E0D8)}
+.card.red::before{background:var(--red)}.card.ink::before{background:var(--ink)}
+.card.gold::before{background:var(--gold)}.card.go::before{background:var(--go)}
+.card h3{margin:0 0 6px;font-size:18px;font-weight:800;line-height:1.25}
+.card p{margin:0 0 8px;font-size:15.5px;line-height:1.55}.card p:last-child{margin:0}
+.meta{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+.note{background:var(--soft);border:1.5px solid var(--line);border-left:6px solid var(--ink);border-radius:0 6px 6px 0;padding:13px 15px;margin:0 0 16px;font-size:15px;line-height:1.55}
+.note.red{border-left-color:var(--red);background:#FFF4F4}
+input[type=text],input[type=url],textarea{width:100%;border:1.5px solid var(--line);border-radius:6px;padding:13px;min-height:48px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
+.btn{background:var(--red);color:#fff;border:1.5px solid var(--red);border-radius:6px;padding:13px 18px;min-height:52px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--red-dk);border-color:var(--red-dk)}
+.btn.plain{background:#fff;color:var(--ink);border-color:var(--ink)}
+.btn.plain:hover{background:var(--ink);color:#fff}
+.btn.full{width:100%}
+.btn.sm{min-height:40px;padding:8px 13px;font-size:13px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 0}
+.stat{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);min-height:18px;margin:12px 0 0}
+.stat.good{color:var(--go)}
+.pill{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;margin:0 7px 7px 0;background:#fff;cursor:pointer;font:inherit;font-size:13px}
+.pill:hover{border-color:var(--ink)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:15px;margin:0 0 10px;cursor:pointer;min-height:70px;font:inherit}
+.choice:hover{border-color:var(--ink)}
+.ico{flex:0 0 auto;width:40px;height:40px;border:1.5px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:17px;background:var(--soft)}
+.choice b{display:block;font-size:16px;font-weight:700}
+.choice i{display:block;font-style:normal;font-size:13.5px;color:var(--muted);margin-top:2px}
+.back{background:none;border:0;color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:2px 0 14px;cursor:pointer}
+.back::before{content:"\2190\00a0"}
+.empty{color:var(--muted);font-size:15px}
+[hidden]{display:none !important}
+#mic{display:block;margin:4px auto 18px;width:78px;height:78px;border-radius:50%;border:2px solid var(--red);background:#fff;cursor:pointer}
+#mic span{display:block;width:30px;height:30px;border-radius:50%;background:var(--red);margin:0 auto;transition:all .18s}
+#mic.live{animation:pulse 1.4s ease-in-out infinite}
+#mic.live span{width:24px;height:24px;border-radius:4px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,24,32,.3)}50%{box-shadow:0 0 0 13px rgba(232,24,32,0)}}
+</style></head><body><div class="wrap">
+<span class="kick">Hand it over</span>
+<h1>Lyra</h1>
+<p class="sub">Anything you have written. Chapters, notes, everything out of ChatGPT, a thought at two in the morning. It does not need a title and it does not need tidying. Drop it and it is kept.</p>
+
+<div id="menu">
+  <button type="button" class="choice" data-go="type"><span class="ico">&#9998;</span><span><b>Type or paste it</b><i>Longest thing you have. There is no limit.</i></span></button>
+  <button type="button" class="choice" data-go="say"><span class="ico">&#9679;</span><span><b>Say it out loud</b><i>Talk and it writes it down.</i></span></button>
+  <button type="button" class="choice" data-go="link"><span class="ico">&#9741;</span><span><b>Save a link</b><i>Something to come back to.</i></span></button>
+  <div class="note" style="margin-top:22px"><b>What happens next.</b> Everything lands unsorted. Nothing is ever rejected, and you never have to choose a folder. It gets filed afterwards and turns up in Resources, where you can change it, copy it, or mark it approved.</div>
+</div>
+
+<div id="pane-type" hidden>
+  <button type="button" class="back">Back</button>
+  <h2 style="margin-top:0">Type or paste it</h2>
+  <textarea id="tText" placeholder="Paste here."></textarea>
+  <input type="text" id="tTitle" placeholder="What is it? Optional." style="margin-top:10px">
+  <button type="button" class="btn full" style="margin-top:12px" data-save="text">Save it</button>
+  <p class="stat" id="s1"></p>
+</div>
+
+<div id="pane-say" hidden>
+  <button type="button" class="back">Back</button>
+  <h2 style="margin-top:0">Say it out loud</h2>
+  <p class="sub" id="hint">Press the circle and talk. Press it again when you are done.</p>
+  <button type="button" id="mic" aria-label="Start recording"><span></span></button>
+  <textarea id="heard" placeholder="What you say turns up here. You can fix it before saving."></textarea>
+  <input type="text" id="vTitle" placeholder="What is it? Optional." style="margin-top:10px">
+  <button type="button" class="btn full" style="margin-top:12px" data-save="voice">Save it</button>
+  <p class="stat" id="s2"></p>
+</div>
+
+<div id="pane-link" hidden>
+  <button type="button" class="back">Back</button>
+  <h2 style="margin-top:0">Save a link</h2>
+  <input type="url" id="lUrl" placeholder="https://" inputmode="url">
+  <input type="text" id="lTitle" placeholder="What is it? Optional." style="margin-top:10px">
+  <textarea id="lWhy" placeholder="Why it matters. Optional." style="min-height:90px;margin-top:10px"></textarea>
+  <button type="button" class="btn full" style="margin-top:12px" data-save="link">Save it</button>
+  <p class="stat" id="s3"></p>
+</div>
+
+<h2>Lately</h2>
+<div id="recent"></div>
+</div>
+<script>
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
+var KEYNAME  = "ooto-leta";
+var LOG      = "ooto_leta_drops_v1";
+var QUEUE    = "ooto_leta_pending_v1";
+function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
+function readS(k){ try{ return JSON.parse(localStorage.getItem(k)||"[]"); }catch(e){ return []; } }
+function writeS(k,a){ try{ localStorage.setItem(k, JSON.stringify(a.slice(0,400))); }catch(e){} }
+function post(body){
+  return fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(body)}).then(function(r){ return r.json(); });
+}
+function when(iso){
+  try{ return new Date(iso).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }
+  catch(e){ return ""; }
+}
+function human(n){
+  if(n < 1000) return n + " characters";
+  if(n < 1000000) return Math.round(n/100)/10 + "k characters";
+  return Math.round(n/100000)/10 + "M characters";
+}
+</script>
+
+<script>
+(function(){
+  var panes = {menu:document.getElementById("menu"), type:document.getElementById("pane-type"),
+               say:document.getElementById("pane-say"), link:document.getElementById("pane-link")};
+  function show(k){ for(var n in panes){ panes[n].hidden = (n !== k); } window.scrollTo(0,0); }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function(b){
+    b.onclick = function(){ show(b.dataset.go); }; });
+  Array.prototype.forEach.call(document.querySelectorAll(".back"), function(b){
+    b.onclick = function(){ stop(); show("menu"); draw(); }; });
+
+  var STAT = {text:"s1", voice:"s2", link:"s3"};
+  function say(kind, msg, good){
+    var el = document.getElementById(STAT[kind]);
+    el.textContent = msg; el.className = "stat" + (good ? " good" : "");
+  }
+
+  function flush(){
+    var q = readS(QUEUE); if(!q.length) return;
+    var item = q[0];
+    post({key:KEYNAME, kind:"drop", bucket:"Unsorted", how:item.how, id:item.id,
+          who:item.who, title:item.title, note:item.note, text:item.text})
+      .then(function(r){
+        if(!r || !r.ok) return;
+        var left = readS(QUEUE); left.shift(); writeS(QUEUE, left);
+        var l = readS(LOG);
+        for(var i=0;i<l.length;i++) if(l[i].id===item.id) l[i].pending=false;
+        writeS(LOG, l); draw();
+        if(left.length) setTimeout(flush, 900);
+      }).catch(function(){});
+  }
+  window.addEventListener("online", flush);
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-save]"), function(b){
+    b.onclick = function(){
+      var kind = b.dataset.save, title = "", note = "", text = "";
+      if(kind === "text"){ text = document.getElementById("tText").value.trim();
+                           title = document.getElementById("tTitle").value.trim(); }
+      else if(kind === "voice"){ text = document.getElementById("heard").value.trim();
+                                 title = document.getElementById("vTitle").value.trim(); }
+      else { var u = document.getElementById("lUrl").value.trim();
+             if(u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+             text = u; note = document.getElementById("lWhy").value.trim();
+             title = document.getElementById("lTitle").value.trim(); }
+      if(!text){ say(kind, "There is nothing to save yet."); return; }
+
+      var item = {id:"d"+Date.now()+Math.random().toString(36).slice(2,6), when:new Date().toISOString(),
+                  how:kind, who:(who().email||""), title:title||"Untitled", note:note,
+                  text:text, characters:text.length, folder:"Unsorted", pending:true};
+      var l = readS(LOG); l.unshift({id:item.id, when:item.when, how:kind, who:item.who,
+                                     title:item.title, note:note, characters:text.length,
+                                     folder:"Unsorted", pending:true});
+      writeS(LOG, l);
+      var q = readS(QUEUE); q.push(item); writeS(QUEUE, q);
+      draw();
+
+      b.disabled = true; say(kind, "Saved. Filing it...", true);
+      post({key:KEYNAME, kind:"drop", bucket:"Unsorted", how:kind, id:item.id,
+            who:item.who, title:item.title, note:note, text:text})
+        .then(function(r){
+          b.disabled = false;
+          if(r && r.ok){
+            writeS(QUEUE, readS(QUEUE).filter(function(x){ return x.id !== item.id; }));
+            var a = readS(LOG); for(var i=0;i<a.length;i++) if(a[i].id===item.id) a[i].pending=false;
+            writeS(LOG, a); say(kind, "Saved and filed.", true);
+          } else {
+            say(kind, "Saved on this phone. It will file itself when you are online.", true);
+          }
+          clear(kind); draw(); setTimeout(function(){ show("menu"); }, 900);
+        })
+        .catch(function(){
+          b.disabled = false;
+          say(kind, "Saved on this phone. It will file itself when you are online.", true);
+          clear(kind); draw(); setTimeout(function(){ show("menu"); }, 1200);
+        });
+    };
+  });
+
+  function clear(kind){
+    if(kind==="text"){ document.getElementById("tText").value=""; document.getElementById("tTitle").value=""; }
+    else if(kind==="voice"){ document.getElementById("heard").value=""; document.getElementById("vTitle").value=""; }
+    else { document.getElementById("lUrl").value=""; document.getElementById("lWhy").value=""; document.getElementById("lTitle").value=""; }
+  }
+
+  // talking
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var mic = document.getElementById("mic"), heard = document.getElementById("heard"),
+      hint = document.getElementById("hint"), rec = null, live = false, settled = "";
+  if(!SR){ mic.style.display = "none";
+    hint.textContent = "This phone will not let the page listen. Use the microphone key on the keyboard in the box below, which does the same thing."; }
+  function stop(){ if(rec && live){ try{ rec.stop(); }catch(e){} } live = false; mic && mic.classList.remove("live"); }
+  if(SR && mic){
+    mic.onclick = function(){
+      if(live){ stop(); hint.textContent = "Stopped. Fix anything you want, then save."; return; }
+      rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = "en-US";
+      settled = heard.value ? heard.value + " " : "";
+      rec.onresult = function(e){
+        var now = "";
+        for(var i=e.resultIndex;i<e.results.length;i++){
+          if(e.results[i].isFinal) settled += e.results[i][0].transcript + " ";
+          else now += e.results[i][0].transcript;
+        }
+        heard.value = settled + now; heard.scrollTop = heard.scrollHeight;
+      };
+      rec.onerror = function(ev){ stop();
+        hint.textContent = (ev && ev.error === "not-allowed")
+          ? "The microphone was not allowed. Use the keyboard's microphone key in the box below instead."
+          : "That did not catch. Try again, or type it in the box below."; };
+      rec.onend = function(){ if(live){ try{ rec.start(); }catch(e){ stop(); } } };
+      try{ rec.start(); live = true; mic.classList.add("live");
+           hint.textContent = "Listening. Press the square when you are done."; }
+      catch(e){ hint.textContent = "Could not start listening. Type it in the box below."; }
+    };
+  }
+
+  function draw(){
+    var a = readS(LOG).slice(0, 8), box = document.getElementById("recent");
+    if(!a.length){ box.innerHTML = '<p class="empty">Nothing yet.</p>'; return; }
+    box.innerHTML = "";
+    a.forEach(function(d){
+      var el = document.createElement("div");
+      el.className = "card" + (d.pending ? " gold" : " go");
+      var h = document.createElement("h3"); h.textContent = d.title || "Untitled";
+      var m = document.createElement("p"); m.className = "meta";
+      m.textContent = when(d.when) + "  \u00b7  " + human(d.characters||0)
+                    + "  \u00b7  " + (d.pending ? "waiting to file" : "filed");
+      el.appendChild(h); el.appendChild(m); box.appendChild(el);
+    });
+  }
+  draw(); setTimeout(flush, 1200);
+})();
+</script>
+</body></html>
