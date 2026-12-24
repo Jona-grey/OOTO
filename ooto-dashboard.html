@@ -2501,13 +2501,21 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
     if(eye.getAttribute("data-ooto-next") === "1") return;
     eye.setAttribute("data-ooto-next","1");
     eye.setAttribute("aria-label","What to do next");
-    eye.onclick = function(e){ e.preventDefault(); e.stopPropagation(); open(); };
-    eye.addEventListener("click", function(e){ e.stopPropagation(); }, true);
+    eye.onclick = null;
     var hud = document.getElementById("sdHudGrid");
     if(hud) hud.style.display = "none";
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", claim);
   else claim();
   setInterval(claim, 1500);
+
+  /* the thic handler is bound on the element, so take the click before it reaches there */
+  document.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ? e.target.closest("#sdHudToggle") : null;
+    if(!t) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    open();
+  }, true);
 })();
 </script></body></html>
