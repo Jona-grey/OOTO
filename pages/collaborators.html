@@ -9,7 +9,7 @@
     var r=F.call(window,u,o);
     if(s.indexOf('script.google.com/macros')>-1)r.then(function(res){res.clone().json().then(function(j){if(j&&j.auth){try{parent.ootoSignedOut&&parent.ootoSignedOut()}catch(e){}}}).catch(function(){})}).catch(function(){});
     return r};
-  var a=A();if(a){try{var va=JSON.parse(localStorage.getItem('thic-viewas')||'null');localStorage.setItem('ooto-me',(va&&a.user.role==='admin'&&va.person)||a.user.person)}catch(e){}}
+  var a=A();if(a){try{var va=JSON.parse(localStorage.getItem('ooto-viewas')||'null');localStorage.setItem('ooto-me',(va&&a.user.role==='admin'&&va.person)||a.user.person)}catch(e){}}
   var st=document.createElement('style');st.textContent='#meWrap{display:none!important}';(document.head||document.documentElement).appendChild(st);
 })();
 </script>
@@ -80,7 +80,7 @@
 .spop{position:absolute;left:0;top:calc(100% + 4px);z-index:5;display:grid;grid-template-columns:repeat(4,44px);gap:4px;padding:6px;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15)}.spop[hidden]{display:none}.spop button{width:44px;height:44px;border:0;background:none;border-radius:8px;cursor:pointer;color:#111}.spop button:hover{background:#f2f2f2}.spop svg{width:22px;height:22px;fill:currentColor}
 .socs{display:flex;flex-direction:column;gap:6px}.soc{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}.soc span{word-break:break-all}
 </style>
-<style id="thic-theme">
+<style id="ooto-theme">
   :root{--red:#ED1C24;--led:#ED1C24;--ink:#111111;--muted:#6B6B66;--line:#EFE7E4;--soft:#FAF5F4}
   body::before{content:"";display:block;height:6px;background:linear-gradient(90deg,#ED1C24,#FF7A5C,#7A0F2B)}
   h1 .mark{background:linear-gradient(135deg,#ED1C24,#7A0F2B)!important;-webkit-mask:none!important;mask:none!important;border-radius:4px}
@@ -217,7 +217,7 @@ var KEEP=(function(){var K='ooto-keep-collaborators.html',st={},getters=[],t=nul
       var pk=document.createElement('button');pk.type='button';pk.className='spk';pk.setAttribute('aria-haspopup','true');pk.setAttribute('aria-expanded','false');
       var pop=document.createElement('div');pop.className='spop';pop.hidden=true;pop.setAttribute('role','menu');
       var h=document.createElement('input');h.value=(val&&val.h)||'';h.setAttribute('aria-label','Handle or link');
-      function upd(){var n=r.dataset.n;pk.innerHTML=socSvg(n)+'<i aria-hidden="true">▾</i>';pk.setAttribute('aria-label','Platform: '+SOC[n][0]+'. Change');pk.title=SOC[n][0];h.placeholder=n==='web'?'thicdesserts.com':'@handle'}
+      function upd(){var n=r.dataset.n;pk.innerHTML=socSvg(n)+'<i aria-hidden="true">▾</i>';pk.setAttribute('aria-label','Platform: '+SOC[n][0]+'. Change');pk.title=SOC[n][0];h.placeholder=n==='web'?'orderoftheoctopus.com':'@handle'}
       Object.keys(SOC).forEach(function(k){var o=document.createElement('button');o.type='button';o.setAttribute('role','menuitem');o.title=SOC[k][0];o.setAttribute('aria-label',SOC[k][0]);o.innerHTML=socSvg(k);
         o.onclick=function(){r.dataset.n=k;upd();pop.hidden=true;pk.setAttribute('aria-expanded','false');h.focus()};pop.appendChild(o)});
       pk.onclick=function(){[].forEach.call(frm.querySelectorAll('.spop'),function(q){if(q!==pop)q.hidden=true});pop.hidden=!pop.hidden;pk.setAttribute('aria-expanded',String(!pop.hidden))};

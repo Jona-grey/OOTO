@@ -9,7 +9,7 @@
     var r=F.call(window,u,o);
     if(s.indexOf('script.google.com/macros')>-1)r.then(function(res){res.clone().json().then(function(j){if(j&&j.auth){try{parent.ootoSignedOut&&parent.ootoSignedOut()}catch(e){}}}).catch(function(){})}).catch(function(){});
     return r};
-  var a=A();if(a){try{var va=JSON.parse(localStorage.getItem('thic-viewas')||'null');localStorage.setItem('thic-me',(va&&a.user.role==='admin'&&va.person)||a.user.person)}catch(e){}}
+  var a=A();if(a){try{var va=JSON.parse(localStorage.getItem('ooto-viewas')||'null');localStorage.setItem('ooto-me',(va&&a.user.role==='admin'&&va.person)||a.user.person)}catch(e){}}
   var st=document.createElement('style');st.textContent='#meWrap{display:none!important}';(document.head||document.documentElement).appendChild(st);
 })();
 </script>
@@ -128,7 +128,7 @@
   .tb-mlist .grp{padding:10px 14px 4px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
   .whosel{border:1.5px solid var(--line);border-radius:99px;padding:8px 40px 8px 12px;min-height:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20' viewBox='0 0 14 20'%3E%3Ctext x='7' y='15' text-anchor='middle' font-family='Menlo,Consolas,monospace' font-size='16' fill='%23111111'%3E%E2%86%93%3C/text%3E%3C/svg%3E") no-repeat right 14px center/14px 20px;color:var(--ink);font:inherit;font-size:13px;-webkit-appearance:none;appearance:none}
 </style>
-<style id="thic-theme">
+<style id="ooto-theme">
   :root{--red:#ED1C24;--led:#ED1C24;--ink:#111111;--muted:#6B6B66;--line:#EFE7E4;--soft:#FAF5F4}
   body::before{content:"";display:block;height:6px;background:linear-gradient(90deg,#ED1C24,#FF7A5C,#7A0F2B)}
   h1 .mark{background:linear-gradient(135deg,#ED1C24,#7A0F2B)!important;-webkit-mask:none!important;mask:none!important;border-radius:4px}
@@ -243,9 +243,9 @@ var KEEP=(function(){var K='ooto-keep-inspiration.html',st={},getters=[],t=null;
   function host(u){var m=String(u||'').match(/^https?:\/\/(?:www\.)?([^\/]+)/i);return m?m[1]:''}
 
   // who's adding (shared with the Strategy page)
-  var ME='Leta';try{ME=localStorage.getItem('ooto-me')||localStorage.getItem('thic-me')||'Leta'}catch(e){}
+  var ME='Leta';try{ME=localStorage.getItem('ooto-me')||localStorage.getItem('ooto-me')||'Leta'}catch(e){}
   var meSel=$('meSel');[['','Pick your name']].concat(PEOPLE.map(function(p){return [p,p]})).forEach(function(o){var op=el('option','',o[1]);op.value=o[0];meSel.appendChild(op)});
-  meSel.value=ME;meSel.onchange=function(){ME=meSel.value;try{localStorage.setItem('thic-me',ME)}catch(e){}$('meWrap').classList.remove('need');render()};
+  meSel.value=ME;meSel.onchange=function(){ME=meSel.value;try{localStorage.setItem('ooto-me',ME)}catch(e){}$('meWrap').classList.remove('need');render()};
   function needMe(){if(ME)return true;$('meWrap').classList.add('need');toast('Pick your name at the top first.');meSel.focus();return false}
 
   // ---------- filters + gallery ----------
@@ -284,7 +284,7 @@ var KEEP=(function(){var K='ooto-keep-inspiration.html',st={},getters=[],t=null;
   }
   function addCat(t){var it={id:'cat-'+Date.now().toString(36),type:'cat',tags:[t],at:Date.now()};items.push(it);save(it);toast('Added the '+t+' category.')}
   var q='',fWho='All';
-  var bar=TagBar($('tagPills'),{key:'thic-inspo-pins2',defaults:['Content','Packaging','Social Posts','Other'],onNew:function(t){addCat(t)},
+  var bar=TagBar($('tagPills'),{key:'ooto-inspo-pins2',defaults:['Content','Packaging','Social Posts','Other'],onNew:function(t){addCat(t)},
     tags:allTags,brand:function(t){return BRANDS.indexOf(t)>=0},
     groups:function(all){return [['Categories',all.filter(function(t){return TAGS.indexOf(t)>=0})],['Brands',all.filter(function(t){return BRANDS.indexOf(t)>=0})],['Your tags',all.filter(function(t){return BASE.indexOf(t)<0})]]},onChange:function(){render()}});
   function drawPills(){bar.redraw();var ws=$('whoSel'),cur=ws.value||fWho;var names=PEOPLE.slice();items.forEach(function(it){if(!it.x&&it.by&&names.indexOf(it.by)<0)names.push(it.by)});
