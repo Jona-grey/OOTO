@@ -531,8 +531,9 @@ a{ color:var(--red); }
   var s = document.createElement("style");
   s.textContent = ".inside-dashboard #tabs{display:none!important}" +
                   ".inside-dashboard #quotebar{display:none!important}" +
-                  ".inside-dashboard .topbar{padding-top:6px}" +
-                  ".inside-dashboard header{padding-bottom:4px}";
+                  /* the dashboard already carries the wordmark at the top */
+                  ".inside-dashboard header{display:none!important}" +
+                  ".inside-dashboard .topbar{padding-top:6px}";
   document.head.appendChild(s);
 })();
 </script>
