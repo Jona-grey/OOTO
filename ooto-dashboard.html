@@ -138,7 +138,7 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
   .sd *{box-sizing:border-box;word-break:normal !important;overflow-wrap:normal !important;hyphens:none !important}
 
   /* verse band */
-  .sd-verse{display:flex;align-items:center;background:#000000;color:#FFFFFF;padding:0 0 0 10px;overflow:hidden;min-height:94px}
+  .sd-verse{display:flex;align-items:center;background:#000000;color:#FFFFFF;padding:0 0 0 10px;overflow:hidden;min-height:0}
   .sd-pp{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;margin-right:8px;background:none;border:none;padding:0;cursor:pointer;color:#FFFFFF}
   .sd-pp svg{width:13px;height:13px;fill:currentColor}
   .sd-mark{border:0;padding:0 14px 0 0;cursor:pointer;flex:none;width:auto;height:86px;margin:0 12px 0 14px;background:#000;border-radius:0;min-width:0;overflow:visible;display:inline-flex;align-items:center}.sd-mark img{height:69px;width:auto;display:block;filter:brightness(0) invert(1)}
@@ -1806,10 +1806,11 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
 .sd-tour-dim{position:fixed;inset:0;z-index:2147482999}
 
 /* ---- OOTO: the wordmark owns its space, nothing paints over it ---- */
-.sd-verse{display:flex!important;align-items:center!important}
+.sd-verse{display:flex!important;flex-wrap:wrap!important;align-items:center!important;padding-top:10px!important}
+.sd-verse .sd-mark{flex:0 0 100%!important;justify-content:center!important;margin:0 0 6px!important;padding:0!important}
+.sd-verse > button[aria-label="Open the menu"]:not(:has(img)){display:none!important}
 .sd-verse .sd-mark{background:#000!important;border:0!important;box-shadow:none!important;
-  -webkit-mask:none!important;mask:none!important;flex:0 0 auto!important;position:static!important;
-  height:auto!important;padding:0 16px 0 0!important;margin:0 0 0 14px!important}
+  -webkit-mask:none!important;mask:none!important;position:static!important;height:auto!important}
 .sd-verse .sd-mark img{height:69px!important;width:auto!important;display:block!important;
   filter:brightness(0) invert(1)!important}
 .sd-verse .sd-markcaret{display:none!important}
