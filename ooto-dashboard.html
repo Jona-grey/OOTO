@@ -2158,8 +2158,9 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
     var fab = document.createElement("button");
     fab.type = "button"; fab.id = "ootoToolsFab";
     fab.setAttribute("aria-label", "Open every tool");
-    fab.innerHTML = '<img src="https://jona-grey.github.io/OOTO/tools.svg" alt="" style="width:62%;height:62%;object-fit:contain">';
-    fab.onclick = function(e){ e.preventDefault(); e.stopPropagation(); open(); };
+    fab.innerHTML = '<img src="https://jona-grey.github.io/OOTO/tools-filled.png?v=1" alt="" style="width:72%;height:72%;object-fit:contain">';
+    fab.onclick = function(e){ e.preventDefault(); e.stopPropagation();
+      if(g.classList.contains("on")){ close(); } else { open(); } };
     document.body.appendChild(fab);
 
   }
