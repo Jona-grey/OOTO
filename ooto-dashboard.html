@@ -860,7 +860,7 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
     var barW=($('sdMarquee')||{clientWidth:0}).clientWidth||innerWidth||320;
     var per=Math.max(1,Math.ceil(barW/oneW)+1);
     for(var k=1;k<per*2;k++){t.appendChild(mk())}
-    t.style.animationDuration=Math.max(18,Math.round((per*oneW)/90))+'s';
+    t.style.animationDuration=Math.max(26,Math.round((per*oneW)/55))+'s';
     if(paused){t.style.animation='none';$('sdMarquee').scrollLeft=0}
     $('sdPrev').disabled=false;$('sdNextDay').disabled=false;$('sdToday').disabled=(offset===0);
   }
@@ -1996,7 +1996,7 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
     if(window.THIC_GOOGLE_ID&&!me.google)item('Link Google',function(){if(window.thicGoogleLink)thicGoogleLink()},null);
     item('Show the calendar intro',function(){try{window.suplayOpenSection&&window.suplayOpenSection('calendar')}catch(e){}var n=0,ok=false;function ack(e){if(e&&e.data&&e.data.thic==='caltour-ok'){ok=true;removeEventListener('message',ack)}}addEventListener('message',ack);(function go(){n++;var f=document.getElementById('sdFrame');var tt=document.getElementById('sdPanelTitle');if(f&&f.contentWindow&&tt&&/calendar/i.test(tt.textContent||'')&&n>3)f.contentWindow.postMessage({thic:'caltour'},'*');if(!ok&&n<30)setTimeout(go,400);else removeEventListener('message',ack)})()},null);
     item('Show the HUD intro again',function(){var hud=$('sdHud');if(hud&&hud.classList.contains('off'))$('sdHudToggle').click();setTimeout(function(){if(window.__thicHudTour)__thicHudTour()},300)},null);
-    item('Sign out',function(){(window.thicAuthCall?thicAuthCall({op:'signout'}):Promise.resolve()).catch(function(){}).then(function(){try{localStorage.removeItem('ooto-auth')}catch(e){}location.reload()})},null)}
+    item('Sign out',function(){(window.thicAuthCall?thicAuthCall({op:'signout'}):Promise.resolve()).catch(function(){}).then(function(){try{localStorage.removeItem('ooto_leta_who_v1')}catch(e){}try{localStorage.removeItem('ooto-me')}catch(e){}try{localStorage.removeItem('ooto-auth')}catch(e){}try{window.google&&google.accounts&&google.accounts.id&&google.accounts.id.disableAutoSelect()}catch(e){}location.reload()})},null)}
   function place(){var r=mark.getBoundingClientRect();pop.style.left=Math.max(10,r.left-4)+'px';pop.style.top=(r.bottom+12)+'px'}
   function open(){draw(0);place();pop.hidden=false;mark.setAttribute('aria-expanded','true');
     if(canApprove&&window.thicAuthPending)thicAuthPending().then(function(l){if(!pop.hidden&&l.length){draw(l.length);place()}}).catch(function(){})}
