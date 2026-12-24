@@ -336,7 +336,7 @@ function human(n){
   var MARK = {"Unsorted":"unsorted","The Book":"the-book","Episodes":"episodes","Workshops":"workshops",
               "Contemplations":"contemplations","Recovery":"recovery","Parenting":"parenting","Ceremony":"ceremony",
               "Products":"products","Voice":"voice","Business":"business","Admin":"admin","New":"new"};
-  function markFor(w){ return "../marks/" + (MARK[w] || "unsorted") + ".png"; }
+  function markFor(w){ return "../marks/" + (MARK[w] || "unsorted") + ".png?v=2"; }
   var box = document.getElementById("folders");
   if(!box) return;
   function counts(){
