@@ -2589,6 +2589,20 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
         }
       });
     }
+    /* the drop panel nudges its own button every second; this out-ranks it */
+    var st = document.createElement("style");
+    st.textContent =
+      "html.ooto-dock-open #czFab,html.ooto-dock-open .cz-fab{bottom:100px!important}" +
+      "html.ooto-dock-open #ootoToolsFab{bottom:204px!important}" +
+      "html:not(.ooto-dock-open) #czFab,html:not(.ooto-dock-open) .cz-fab{bottom:100px!important}" +
+      "html:not(.ooto-dock-open) #ootoToolsFab{bottom:204px!important}" +
+      "@media (max-width:420px){" +
+        "html.ooto-dock-open #czFab,html.ooto-dock-open .cz-fab," +
+        "html:not(.ooto-dock-open) #czFab,html:not(.ooto-dock-open) .cz-fab{bottom:92px!important}" +
+        "html.ooto-dock-open #ootoToolsFab," +
+        "html:not(.ooto-dock-open) #ootoToolsFab{bottom:188px!important}}";
+    document.head.appendChild(st);
+
     window.__ootoDockPlace = place;
     place(false);
     addEventListener("resize", function(){ place(document.documentElement.classList.contains("ooto-dock-open")); });
