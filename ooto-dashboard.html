@@ -1804,6 +1804,18 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
 .sd-tour-card .nx{background:#ED1C24;color:#111;border:0;padding:10px 16px}
 .sd-tour-card .sk{background:none;color:#aaa;border:0;padding:10px 0}
 .sd-tour-dim{position:fixed;inset:0;z-index:2147482999}
+
+/* ---- OOTO: the wordmark owns its space, nothing paints over it ---- */
+.sd-verse{display:flex!important;align-items:center!important}
+.sd-verse .sd-mark{background:#000!important;border:0!important;box-shadow:none!important;
+  -webkit-mask:none!important;mask:none!important;flex:0 0 auto!important;position:static!important;
+  height:auto!important;padding:0 16px 0 0!important;margin:0 0 0 14px!important}
+.sd-verse .sd-mark img{height:69px!important;width:auto!important;display:block!important;
+  filter:brightness(0) invert(1)!important}
+.sd-verse .sd-markcaret{display:none!important}
+.sd-verse .sd-marquee{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+  position:static!important;margin-left:0!important;background:transparent!important}
+.sd-verse .sd-pp{box-shadow:none!important;background:transparent!important;position:static!important}
 </style>
 <script>
 (function(){
