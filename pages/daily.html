@@ -79,7 +79,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 </div>
 
 <h2>Today's card</h2>
-<p class="sub" style="margin-bottom:0">Three face down. Choose the one that pulls at you. It is yours until midnight.</p>
+<p class="sub" style="margin-bottom:0" id="pickCopy">Three face down. Choose the one that pulls at you. It is yours until midnight.</p>
 
 <div class="pick" id="pick">
   <button class="flip" type="button" aria-label="Choose this card">
@@ -186,6 +186,21 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
     });
     if(mine) show(mine);
   }).catch(function(){ out.textContent = "The readings could not load."; });
+})();
+</script>
+<script>
+/* once she has chosen, the line above should stop telling her to choose */
+(function(){
+  function sync(){
+    var p = document.getElementById("pickCopy"), box = document.getElementById("pick");
+    if(!p || !box) return;
+    var done = box.classList.contains("chosen") || !!box.querySelector(".flip.on");
+    var want = done ? "Yours until midnight." : "Three face down. Choose the one that pulls at you. It is yours until midnight.";
+    if(p.textContent !== want) p.textContent = want;
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync);
+  else sync();
+  setInterval(sync, 600);
 })();
 </script>
 </body></html>
