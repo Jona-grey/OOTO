@@ -120,6 +120,31 @@ html.ooto-locked #ootoToolsFab,html.ooto-tour-on #ootoToolsFab{visibility:hidden
 }
 /* the button that opens it, matched */
 #sdTheme{font:700 13px ui-monospace,Menlo,monospace!important;letter-spacing:.14em!important}
+
+/* ---- What's next: her actual next moves, not a tour ---- */
+#ootoNext{position:fixed;inset:0;z-index:2147482500;background:rgba(10,10,10,.97);
+  display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px 36px}
+#ootoNext.on{display:block}
+#ootoNextIn{max-width:620px;margin:0 auto}
+#ootoNextHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 0 6px}
+#ootoNextHead b{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:#ED1C24}
+#ootoNextClose{background:none;border:0;color:#fff;font-size:32px;line-height:1;cursor:pointer;padding:0 6px}
+#ootoNextLede{color:rgba(255,255,255,.66);font:400 17px/1.5 system-ui,-apple-system,sans-serif;margin:0 0 20px}
+.onx{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.8);
+  border:1.5px solid #000;border-radius:14px;padding:16px 16px;margin:0 0 12px;
+  width:100%;text-align:left;font:inherit;cursor:pointer}
+.onx:hover{border-color:#ED1C24}
+.onx .num{flex:0 0 32px;height:32px;border-radius:50%;background:#ED1C24;color:#fff;
+  display:flex;align-items:center;justify-content:center;font:700 15px system-ui,sans-serif}
+.onx .tx{flex:1 1 auto;min-width:0}
+.onx .tx b{display:block;font:700 18px/1.3 system-ui,-apple-system,sans-serif;color:#1B1A17;margin:0 0 3px}
+.onx .tx span{display:block;font:400 15px/1.45 system-ui,-apple-system,sans-serif;color:#55514A}
+.onx.done{background:rgba(255,255,255,.4);border-color:#D9D4CA;cursor:default}
+.onx.done .num{background:#9A958B}
+.onx.done .tx b{color:#6A655D;text-decoration:line-through;text-decoration-thickness:1px}
+.onx.done .tx span{color:#8A857C}
+#ootoNextDoneHead{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;
+  text-transform:uppercase;color:rgba(255,255,255,.4);margin:26px 0 10px}
 </style>
 <link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body>
 <style>
@@ -354,7 +379,7 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
 </script>
 <script>
 /* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
-window.OOTO_BUILD = "20261223-2130";
+window.OOTO_BUILD = "20261223-2140";
 </script>
 <script>
 /* OOTO: the thic sign-in is gone. The shell still wants to know who is looking. */
@@ -999,31 +1024,31 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
   var SLIDES_MOBILE = [{file:"img/home-m.jpg",focus:"50%"},{file:"img/plan-m.jpg",focus:"50%"},{file:"img/questions-m.jpg",focus:"42%"},{file:"img/agreement-m.jpg",focus:"50%"}];   /* phone set rotates on its own (Dec 9) */
   var SLIDE_SECONDS = 6;
   var MENU = [
-    {label:"Questions", type:"panel", cta:"Start answering", file:"leta-questions-app.html?b=20261223-2130", title:"The Questions",
+    {label:"Questions", type:"panel", cta:"Start answering", file:"leta-questions-app.html?b=20261223-2140", title:"The Questions",
      desc:"The decisions that turn what you have already written into a book, a workshop and a living. One question to a screen. It saves as you type."},
-    {label:"Daily Tarot", type:"panel", cta:"Today", file:"pages/daily.html?b=20261223-2130", title:"Daily Tarot",
+    {label:"Daily Tarot", type:"panel", cta:"Today", file:"pages/daily.html?b=20261223-2140", title:"Daily Tarot",
      desc:"Your line for today, and the two readings you follow."},
-    {label:"Strategy", type:"panel", cta:"See the plan", file:"pages/strategy.html?b=20261223-2130", title:"Strategy",
+    {label:"Strategy", type:"panel", cta:"See the plan", file:"pages/strategy.html?b=20261223-2140", title:"Strategy",
      desc:"The spine, the three things that matter this year, and what happens between now and March. Short on purpose."},
-    {label:"Calendar", type:"panel", cta:"Open the calendar", file:"pages/calendar.html?b=20261223-2130", title:"Calendar",
+    {label:"Calendar", type:"panel", cta:"Open the calendar", file:"pages/calendar.html?b=20261223-2140", title:"Calendar",
      desc:"What you are doing and when. Anything you hand over with a date in it turns up here once it is filed."},
-    {label:"Lyra", type:"panel", cta:"Hand something over", file:"pages/lyra.html?b=20261223-2130", title:"Lyra",
+    {label:"Lyra", type:"panel", cta:"Hand something over", file:"pages/lyra.html?b=20261223-2140", title:"Lyra",
      desc:"Anything you have written. Chapters, notes, everything from ChatGPT. Nothing needs a title and nothing needs tidying first."},
-    {label:"Resources", type:"panel", cta:"Open the library", file:"pages/resources.html?b=20261223-2130", title:"Resources",
+    {label:"Resources", type:"panel", cta:"Open the library", file:"pages/resources.html?b=20261223-2140", title:"Resources",
      desc:"Everything you have handed over, sorted. Open any of it, change it, copy it, or mark it approved for use."},
-    {label:"Inspiration", type:"panel", cta:"Open the board", file:"pages/inspiration.html?b=20261223-2130", title:"Inspiration",
+    {label:"Inspiration", type:"panel", cta:"Open the board", file:"pages/inspiration.html?b=20261223-2140", title:"Inspiration",
      desc:"Links and images worth keeping. Drop them in and it sorts them for you."},
-    {label:"Workshop", type:"panel", cta:"Open the checklist", file:"pages/workshop.html?b=20261223-2130", title:"Workshop",
+    {label:"Workshop", type:"panel", cta:"Open the checklist", file:"pages/workshop.html?b=20261223-2140", title:"Workshop",
      desc:"The first one, in March. Date, room, headcount, the object everyone leaves with, and everything still to decide."},
-    {label:"Booking", type:"panel", cta:"Open the list", file:"pages/booking.html?b=20261223-2130", title:"Where she guests",
+    {label:"Booking", type:"panel", cta:"Open the list", file:"pages/booking.html?b=20261223-2140", title:"Where she guests",
      desc:"Shows, podcasts and channels worth appearing on. Guesting costs nothing and needs no audience of her own."},
-    {label:"Product", type:"panel", cta:"Open the product", file:"pages/product.html?b=20261223-2130", title:"The product",
+    {label:"Product", type:"panel", cta:"Open the product", file:"pages/product.html?b=20261223-2140", title:"The product",
      desc:"The lozenge, the cottage food rules, and everything with a lead time that has to start early."},
-    {label:"Competitors", type:"panel", cta:"Who else is out there", file:"pages/competitors.html?b=20261223-2130", title:"Competitors",
+    {label:"Competitors", type:"panel", cta:"Who else is out there", file:"pages/competitors.html?b=20261223-2140", title:"Competitors",
      desc:"Drop in anyone's website and it keeps a card on them."},{label:"Collaborators", type:"panel", cta:"Who you bring in", file:"pages/collaborators.html?b=20261223-2030", title:"Collaborators"},
-    {label:"Agreement", type:"panel", cta:"Read it", file:"pages/agreement.html?b=20261223-2130", title:"The Agreement",
+    {label:"Agreement", type:"panel", cta:"Read it", file:"pages/agreement.html?b=20261223-2140", title:"The Agreement",
      desc:"The partnership between you and Jona, clause by clause. Once you agree to sign it, this goes away."},
-    {label:"Help", type:"panel", cta:"Show me how", file:"pages/help.html?b=20261223-2130", title:"Help",
+    {label:"Help", type:"panel", cta:"Show me how", file:"pages/help.html?b=20261223-2140", title:"Help",
      desc:"Where everything lives, and what to do when something looks wrong."}
   ];
   var VERSES_URL = ASSETS + "daily-verses.json";
@@ -2371,5 +2396,118 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
     last=innerWidth; clearTimeout(t);
     t=setTimeout(function(){ try{ window.__ootoRedrawVerse && window.__ootoRedrawVerse(); }catch(e){} }, 220);
   });
+})();
+</script><script>
+(function(){
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function arr(k){ try{ return JSON.parse(ls(k)||"[]"); }catch(e){ return []; } }
+  function obj(k){ try{ return JSON.parse(ls(k)||"{}"); }catch(e){ return {}; } }
+
+  function openTab(label){
+    var t = [].slice.call(document.querySelectorAll('[role="tab"]'))
+             .filter(function(x){ return (x.textContent||"").trim() === label; })[0];
+    if(t){ t.click(); try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } }
+  }
+
+  /* each step knows whether she has already done it */
+  function steps(){
+    var qs = obj("ooto_leta_questions_v1");
+    var answered = 0; for(var k in qs){ if(qs[k] && String(qs[k]).trim()) answered++; }
+    var drops = arr("ooto_leta_drops_v1").length;
+    var pickedToday = !!ls("ooto_card_pick_v1");
+    var booking = arr("ooto_booking_v1").length;
+    var sites = arr("ooto_sites_v1").length;
+
+    return [
+      {t:"Answer the questions",
+       d: answered ? ("You have answered " + answered + ". Carry on where you left off.")
+                   : "Forty-six of them, and they decide everything else. You do not have to finish in one sitting.",
+       go:"Questions", done: answered >= 46},
+      {t:"Hand Lyra something you have written",
+       d: drops ? ("You have filed " + drops + ". Add anything else that is sitting in a document somewhere.")
+                : "A chapter, notes, anything out of ChatGPT. It does not need tidying first.",
+       go:"Lyra", done: drops > 0},
+      {t:"Pull your card",
+       d: pickedToday ? "Done today. It changes at midnight." : "Three face down. One a day, yours until midnight.",
+       go:"Daily Tarot", done: pickedToday},
+      {t:"Read the agreement",
+       d:"Between you and Jona. Nothing is signed, and your notes go at the bottom.",
+       go:"Agreement", done: !!ls("ooto_agreement_read_v1")},
+      {t:"Look at who else is out there",
+       d: sites ? (sites + " read so far. Add another when one comes to mind.")
+                : "Drop in one website and it reads their actual page, not a bookmark.",
+       go:"Competitors", done: sites > 0},
+      {t:"Name somewhere she could guest",
+       d: booking ? (booking + " on the list.") : "Shows and podcasts worth appearing on. One is enough to start.",
+       go:"Booking", done: booking > 0}
+    ];
+  }
+
+  function build(){
+    var box = document.getElementById("ootoNext");
+    if(box) box.parentNode.removeChild(box);
+    box = document.createElement("div"); box.id = "ootoNext";
+    box.innerHTML = '<div id="ootoNextIn"><div id="ootoNextHead"><b>What\u2019s next</b>' +
+      '<button type="button" id="ootoNextClose" aria-label="Close">&times;</button></div>' +
+      '<p id="ootoNextLede"></p><div id="ootoNextList"></div></div>';
+    document.body.appendChild(box);
+
+    var all = steps(), todo = all.filter(function(s){ return !s.done; }),
+        done = all.filter(function(s){ return s.done; });
+    var lede = document.getElementById("ootoNextLede");
+    lede.textContent = todo.length
+      ? "Nothing here is urgent. Do the top one and close the app."
+      : "Everything on the list is done. Come back tomorrow for a new card.";
+
+    var list = document.getElementById("ootoNextList");
+    function row(s, n, isDone){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "onx" + (isDone ? " done" : "");
+      var num = document.createElement("span"); num.className = "num";
+      num.innerHTML = isDone ? "&#10003;" : String(n);
+      var tx = document.createElement("span"); tx.className = "tx";
+      var t = document.createElement("b"); t.textContent = s.t;
+      var d = document.createElement("span"); d.textContent = s.d;
+      tx.appendChild(t); tx.appendChild(d);
+      b.appendChild(num); b.appendChild(tx);
+      if(!isDone) b.onclick = function(){ close(); openTab(s.go); };
+      return b;
+    }
+    todo.forEach(function(s,i){ list.appendChild(row(s, i+1, false)); });
+    if(done.length){
+      var h = document.createElement("div"); h.id = "ootoNextDoneHead";
+      h.textContent = "Already done"; list.appendChild(h);
+      done.forEach(function(s){ list.appendChild(row(s, 0, true)); });
+    }
+
+    document.getElementById("ootoNextClose").onclick = close;
+    box.addEventListener("click", function(e){ if(e.target === box) close(); });
+    return box;
+  }
+
+  function open(){ var b = build(); b.classList.add("on"); document.documentElement.style.overflow = "hidden"; }
+  function close(){
+    var b = document.getElementById("ootoNext");
+    if(b) b.classList.remove("on");
+    document.documentElement.style.overflow = "";
+  }
+  window.OOTO_NEXT = {open:open, close:close};
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") close(); });
+
+  /* the eye opens this instead of the thic readout */
+  function claim(){
+    var eye = document.getElementById("sdHudToggle");
+    if(!eye) return setTimeout(claim, 300);
+    if(eye.getAttribute("data-ooto-next") === "1") return;
+    eye.setAttribute("data-ooto-next","1");
+    eye.setAttribute("aria-label","What to do next");
+    eye.onclick = function(e){ e.preventDefault(); e.stopPropagation(); open(); };
+    eye.addEventListener("click", function(e){ e.stopPropagation(); }, true);
+    var hud = document.getElementById("sdHudGrid");
+    if(hud) hud.style.display = "none";
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", claim);
+  else claim();
+  setInterval(claim, 1500);
 })();
 </script></body></html>
