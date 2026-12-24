@@ -145,6 +145,45 @@ html.ooto-locked #ootoToolsFab,html.ooto-tour-on #ootoToolsFab{visibility:hidden
 .onx.done .tx span{color:#8A857C}
 #ootoNextDoneHead{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;
   text-transform:uppercase;color:rgba(255,255,255,.4);margin:26px 0 10px}
+
+/* ---- one small dock; the two circles come out of it ---- */
+#ootoDock{position:fixed;right:30px;bottom:20px;width:64px;height:64px;z-index:2147483001;
+  border:0;background:none;padding:0;cursor:pointer;display:block}
+#ootoDock svg{width:64px;height:64px;display:block;overflow:visible}
+#ootoDock .ring{fill:rgba(255,255,255,.9);stroke:#000;stroke-width:1.5}
+#ootoDock .glyph{fill:#ED1C24}
+#ootoDock .label{font:700 5.4px ui-monospace,Menlo,monospace;letter-spacing:.22em;
+  fill:#1B1A17;text-transform:uppercase}
+#ootoDock .bar{stroke:#ED1C24;stroke-width:2.4;stroke-linecap:round}
+
+/* closed: the big circles are tucked away behind the dock */
+#czFab,.cz-fab,#ootoToolsFab{
+  right:16px!important;width:92px!important;height:92px!important;
+  transition:transform .22s ease, opacity .18s ease!important;
+  transform-origin:50% 100%;
+}
+html:not(.ooto-dock-open) #czFab,
+html:not(.ooto-dock-open) .cz-fab,
+html:not(.ooto-dock-open) #ootoToolsFab{
+  opacity:0!important;pointer-events:none!important;
+  transform:translateY(42px) scale(.35)!important;
+}
+html.ooto-dock-open #czFab,html.ooto-dock-open .cz-fab{
+  bottom:100px!important;opacity:1!important;transform:none!important;pointer-events:auto!important;
+}
+html.ooto-dock-open #ootoToolsFab{
+  bottom:204px!important;opacity:1!important;transform:none!important;pointer-events:auto!important;
+}
+html.ooto-dock-open #ootoDock .bar{transform-origin:32px 32px}
+html.ooto-dock-open #ootoDock{transform:rotate(45deg);transition:transform .22s ease}
+#ootoDock{transition:transform .22s ease}
+html.ooto-locked #ootoDock,html.ooto-tour-on #ootoDock{display:none!important}
+@media (max-width:420px){
+  #ootoDock{right:26px;bottom:16px}
+  #czFab,.cz-fab,#ootoToolsFab{right:12px!important;width:84px!important;height:84px!important}
+  html.ooto-dock-open #czFab,html.ooto-dock-open .cz-fab{bottom:92px!important}
+  html.ooto-dock-open #ootoToolsFab{bottom:188px!important}
+}
 </style>
 <link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body>
 <style>
@@ -381,7 +420,7 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
 </script>
 <script>
 /* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
-window.OOTO_BUILD = "20261223-2255";
+window.OOTO_BUILD = "20261223-2310";
 </script>
 <script>
 /* OOTO: the thic sign-in is gone. The shell still wants to know who is looking. */
@@ -1026,31 +1065,31 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
   var SLIDES_MOBILE = [{file:"img/home-m.jpg",focus:"50%"},{file:"img/plan-m.jpg",focus:"50%"},{file:"img/questions-m.jpg",focus:"42%"},{file:"img/agreement-m.jpg",focus:"50%"}];   /* phone set rotates on its own (Dec 9) */
   var SLIDE_SECONDS = 6;
   var MENU = [
-    {label:"Questions", type:"panel", cta:"Start answering", file:"leta-questions-app.html?b=20261223-2255", title:"The Questions",
+    {label:"Questions", type:"panel", cta:"Start answering", file:"leta-questions-app.html?b=20261223-2310", title:"The Questions",
      desc:"The decisions that turn what you have already written into a book, a workshop and a living. One question to a screen. It saves as you type."},
-    {label:"Daily Tarot", type:"panel", cta:"Today", file:"pages/daily.html?b=20261223-2255", title:"Daily Tarot",
+    {label:"Daily Tarot", type:"panel", cta:"Today", file:"pages/daily.html?b=20261223-2310", title:"Daily Tarot",
      desc:"Your line for today, and the two readings you follow."},
-    {label:"Strategy", type:"panel", cta:"See the plan", file:"pages/strategy.html?b=20261223-2255", title:"Strategy",
+    {label:"Strategy", type:"panel", cta:"See the plan", file:"pages/strategy.html?b=20261223-2310", title:"Strategy",
      desc:"The spine, the three things that matter this year, and what happens between now and March. Short on purpose."},
-    {label:"Calendar", type:"panel", cta:"Open the calendar", file:"pages/calendar.html?b=20261223-2255", title:"Calendar",
+    {label:"Calendar", type:"panel", cta:"Open the calendar", file:"pages/calendar.html?b=20261223-2310", title:"Calendar",
      desc:"What you are doing and when. Anything you hand over with a date in it turns up here once it is filed."},
-    {label:"Lyra", type:"panel", cta:"Hand something over", file:"pages/lyra.html?b=20261223-2255", title:"Lyra",
+    {label:"Lyra", type:"panel", cta:"Hand something over", file:"pages/lyra.html?b=20261223-2310", title:"Lyra",
      desc:"Anything you have written. Chapters, notes, everything from ChatGPT. Nothing needs a title and nothing needs tidying first."},
-    {label:"Resources", type:"panel", cta:"Open the library", file:"pages/resources.html?b=20261223-2255", title:"Resources",
+    {label:"Resources", type:"panel", cta:"Open the library", file:"pages/resources.html?b=20261223-2310", title:"Resources",
      desc:"Everything you have handed over, sorted. Open any of it, change it, copy it, or mark it approved for use."},
-    {label:"Inspiration", type:"panel", cta:"Open the board", file:"pages/inspiration.html?b=20261223-2255", title:"Inspiration",
+    {label:"Inspiration", type:"panel", cta:"Open the board", file:"pages/inspiration.html?b=20261223-2310", title:"Inspiration",
      desc:"Links and images worth keeping. Drop them in and it sorts them for you."},
-    {label:"Workshop", type:"panel", cta:"Open the checklist", file:"pages/workshop.html?b=20261223-2255", title:"Workshop",
+    {label:"Workshop", type:"panel", cta:"Open the checklist", file:"pages/workshop.html?b=20261223-2310", title:"Workshop",
      desc:"The first one, in March. Date, room, headcount, the object everyone leaves with, and everything still to decide."},
-    {label:"Booking", type:"panel", cta:"Open the list", file:"pages/booking.html?b=20261223-2255", title:"Where she guests",
+    {label:"Booking", type:"panel", cta:"Open the list", file:"pages/booking.html?b=20261223-2310", title:"Where she guests",
      desc:"Shows, podcasts and channels worth appearing on. Guesting costs nothing and needs no audience of her own."},
-    {label:"Product", type:"panel", cta:"Open the product", file:"pages/product.html?b=20261223-2255", title:"The product",
+    {label:"Product", type:"panel", cta:"Open the product", file:"pages/product.html?b=20261223-2310", title:"The product",
      desc:"The lozenge, the cottage food rules, and everything with a lead time that has to start early."},
-    {label:"Competitors", type:"panel", cta:"Who else is out there", file:"pages/competitors.html?b=20261223-2255", title:"Competitors",
+    {label:"Competitors", type:"panel", cta:"Who else is out there", file:"pages/competitors.html?b=20261223-2310", title:"Competitors",
      desc:"Drop in anyone's website and it keeps a card on them."},{label:"Collaborators", type:"panel", cta:"Who you bring in", file:"pages/collaborators.html?b=20261223-2030", title:"Collaborators"},
-    {label:"Agreement", type:"panel", cta:"Read it", file:"pages/agreement.html?b=20261223-2255", title:"The Agreement",
+    {label:"Agreement", type:"panel", cta:"Read it", file:"pages/agreement.html?b=20261223-2310", title:"The Agreement",
      desc:"The partnership between you and Jona, clause by clause. Once you agree to sign it, this goes away."},
-    {label:"Help", type:"panel", cta:"Show me how", file:"pages/help.html?b=20261223-2255", title:"Help",
+    {label:"Help", type:"panel", cta:"Show me how", file:"pages/help.html?b=20261223-2310", title:"Help",
      desc:"Where everything lives, and what to do when something looks wrong."}
   ];
   var VERSES_URL = ASSETS + "daily-verses.json";
@@ -2519,5 +2558,60 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
     e.stopImmediatePropagation();
     open();
   }, true);
+})();
+</script><script>
+(function(){
+  function build(){
+    if(document.getElementById("ootoDock")) return;
+    if(!document.getElementById("czFab")) return setTimeout(build, 400);
+
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "ootoDock";
+    b.setAttribute("aria-label", "Open Lyra and the tools");
+    b.setAttribute("aria-expanded", "false");
+    b.innerHTML =
+      '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+        '<defs><path id="ootoDockArc" d="M32,32 m-25,0 a25,25 0 1,1 50,0 a25,25 0 1,1 -50,0"/></defs>' +
+        '<circle class="ring" cx="32" cy="32" r="20"/>' +
+        '<g class="bar" stroke="#ED1C24">' +
+          '<line x1="32" y1="24" x2="32" y2="40"/>' +
+          '<line x1="24" y1="32" x2="40" y2="32"/>' +
+        '</g>' +
+        '<text class="label"><textPath href="#ootoDockArc" startOffset="0">' +
+          'LYRA \u00b7 EVERYTHING \u00b7 LYRA \u00b7 EVERYTHING \u00b7 ' +
+        '</textPath></text>' +
+      '</svg>';
+
+    b.onclick = function(e){
+      e.preventDefault(); e.stopPropagation();
+      var open = document.documentElement.classList.toggle("ooto-dock-open");
+      b.setAttribute("aria-expanded", String(open));
+      b.setAttribute("aria-label", open ? "Close" : "Open Lyra and the tools");
+    };
+    document.body.appendChild(b);
+
+    /* choosing one of them puts the dock away again */
+    ["czFab","ootoToolsFab"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.addEventListener("click", function(){
+        setTimeout(function(){
+          document.documentElement.classList.remove("ooto-dock-open");
+          b.setAttribute("aria-expanded","false");
+        }, 120);
+      });
+    });
+
+    /* tapping the page closes it */
+    document.addEventListener("click", function(ev){
+      if(!document.documentElement.classList.contains("ooto-dock-open")) return;
+      if(ev.target.closest && (ev.target.closest("#ootoDock") || ev.target.closest("#czFab") ||
+         ev.target.closest("#ootoToolsFab") || ev.target.closest("#czSheet") ||
+         ev.target.closest("#ootoGrid"))) return;
+      document.documentElement.classList.remove("ooto-dock-open");
+      b.setAttribute("aria-expanded","false");
+    }, true);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
 })();
 </script></body></html>
