@@ -83,13 +83,13 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 
 <div class="pick" id="pick">
   <button class="flip" type="button" aria-label="Choose this card">
-    <span class="in"><span class="fc"><img src="../cards/back.jpg" alt="Card back"></span><span class="fc bk"><img alt=""></span></span>
+    <span class="in"><span class="fc"><img src="https://jona-grey.github.io/OOTO/cards/back.jpg" alt="Card back"></span><span class="fc bk"><img alt=""></span></span>
   </button>
   <button class="flip" type="button" aria-label="Choose this card">
-    <span class="in"><span class="fc"><img src="../cards/back.jpg" alt="Card back"></span><span class="fc bk"><img alt=""></span></span>
+    <span class="in"><span class="fc"><img src="https://jona-grey.github.io/OOTO/cards/back.jpg" alt="Card back"></span><span class="fc bk"><img alt=""></span></span>
   </button>
   <button class="flip" type="button" aria-label="Choose this card">
-    <span class="in"><span class="fc"><img src="../cards/back.jpg" alt="Card back"></span><span class="fc bk"><img alt=""></span></span>
+    <span class="in"><span class="fc"><img src="https://jona-grey.github.io/OOTO/cards/back.jpg" alt="Card back"></span><span class="fc bk"><img alt=""></span></span>
   </button>
 </div>
 <p class="pickhint" id="turnHint">Pick the one that pulls at you</p>
@@ -121,7 +121,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 
   var K = dayKey();
 
-  fetch("../cards/cards.json").then(function(r){return r.json()}).then(function(cards){
+  fetch("https://jona-grey.github.io/OOTO/cards/cards.json").then(function(r){return r.json()}).then(function(cards){
     var picks = [], seed = hash(K);
     while(picks.length < 3){
       var card = cards[seed % cards.length];
@@ -136,7 +136,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
     function reveal(i, remember){
       var b = btns[i], p = picks[i];
       var face = b.querySelector(".bk"), img = face.querySelector("img");
-      img.src = "../cards/" + p.card.f + ".jpg";
+      img.src = "https://jona-grey.github.io/OOTO/cards/" + p.card.f + ".jpg";
       img.alt = p.card.n + (p.rev ? ", reversed" : "");
       if(p.rev) face.classList.add("rev");
       b.classList.add("mine");
@@ -162,7 +162,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
     document.getElementById("turnHint").textContent = "The deck could not load.";
   });
 
-  fetch("../cards/signs.json").then(function(r){return r.json()}).then(function(signs){
+  fetch("https://jona-grey.github.io/OOTO/cards/signs.json").then(function(r){return r.json()}).then(function(signs){
     var SK = "ooto_sign_v1", box = document.getElementById("signs"), out = document.getElementById("readText");
     var mine = null; try{ mine = localStorage.getItem(SK); }catch(e){}
     function show(s){

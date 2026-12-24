@@ -83,7 +83,7 @@ document.getElementById("tourBtn").onclick = function(){
   try{
     if(parent && parent !== window && typeof parent.OOTO_TOUR === "function"){ parent.OOTO_TOUR(); s.textContent=""; return; }
   }catch(e){}
-  try{ (parent||window).location.href = "../ooto-dashboard.html?tour=1"; }
+  try{ (parent||window).location.href = "https://jona-grey.github.io/OOTO/ooto-dashboard.html?tour=1"; }
   catch(e){ s.textContent = "Open the dashboard first, then tap this again."; }
 };
 </script>

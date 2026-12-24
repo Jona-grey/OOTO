@@ -69,7 +69,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
   font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#B9B3AA}
 </style></head><body><div class="wrap">
 <span class="kick">The library</span>
-<div class="hero"><img id="heroMark" src="../OCTOSEAL.svg" alt=""><div class="ht"><h1>Resources</h1></div></div><p class="sub">Everything you have handed over, sorted. Open any of it to change it, copy it, or mark it approved for use.<h2>The eight</h2>
+<div class="hero"><img id="heroMark" src="https://jona-grey.github.io/OOTO/OCTOSEAL.svg" alt=""><div class="ht"><h1>Resources</h1></div></div><p class="sub">Everything you have handed over, sorted. Open any of it to change it, copy it, or mark it approved for use.<h2>The eight</h2>
 <p class="sub" style="margin-bottom:0">Everything she says under each word stacks here, so nothing gets said twice and the archive can be read back.</p>
 <div class="eight" id="eight"></div>
 <h2>The rest of the folders</h2>
@@ -303,7 +303,7 @@ function human(n){
       var b = document.createElement("button");
       b.type = "button"; b.className = "ei";
       var img = document.createElement("img");
-      img.src = "../" + encodeURI(ART[w]); img.alt = ""; img.loading = "lazy";
+      img.src = "https://jona-grey.github.io/OOTO/" + encodeURI(ART[w]); img.alt = ""; img.loading = "lazy";
       var t = document.createElement("b"); t.textContent = w;
       var c2 = document.createElement("i");
       var k = n[w] || 0;
@@ -311,7 +311,7 @@ function human(n){
       b.appendChild(img); b.appendChild(t); b.appendChild(c2);
       b.onclick = function(){
         var h = document.getElementById("heroMark");
-        if(h) h.src = "../" + encodeURI(ART[w]);
+        if(h) h.src = "https://jona-grey.github.io/OOTO/" + encodeURI(ART[w]);
         var pills = document.querySelectorAll("#filters .pill");
         for(var i=0;i<pills.length;i++){
           if(pills[i].textContent.indexOf(w) === 0){ pills[i].click(); break; }
@@ -336,7 +336,7 @@ function human(n){
   var MARK = {"Unsorted":"unsorted","The Book":"the-book","Episodes":"episodes","Workshops":"workshops",
               "Contemplations":"contemplations","Recovery":"recovery","Parenting":"parenting","Ceremony":"ceremony",
               "Products":"products","Voice":"voice","Business":"business","Admin":"admin","New":"new"};
-  function markFor(w){ return "../folders/" + (MARK[w] || "unsorted") + ".svg"; }
+  function markFor(w){ return "https://jona-grey.github.io/OOTO/folders/" + (MARK[w] || "unsorted") + ".svg"; }
   var box = document.getElementById("folders");
   if(!box) return;
   function counts(){
