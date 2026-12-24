@@ -54,6 +54,9 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
         localStorage.setItem("ooto-me", who.given || "Leta");
       }catch(e){}
     }
+    /* the shell booted before she signed in, so it never saw her.
+       reload: on the way back she is a returning user and everything wires up. */
+    if(who){ location.reload(); return; }
     gate.hidden = true;
     document.documentElement.classList.remove("ooto-locked");
   }
