@@ -16,7 +16,32 @@
 #ootoBurger span::after{top:7px}
 #ootoBurger:hover span,#ootoBurger:hover span::before,#ootoBurger:hover span::after{background:#ED1C24}
 @media (max-width:767px){#ootoBurger{width:36px;height:36px;margin-left:8px}}
-.sd-thhead{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:#ED1C24;padding:10px 16px 4px;pointer-events:none}.sd-thhead:empty{padding:4px 0;border-top:1px solid rgba(255,255,255,.14);margin-top:4px}</style>
+.sd-thhead{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:#ED1C24;padding:10px 16px 4px;pointer-events:none}.sd-thhead:empty{padding:4px 0;border-top:1px solid rgba(255,255,255,.14);margin-top:4px}
+/* ---- OOTO: one launcher, every tool visible at once ---- */
+#ootoGrid{position:fixed;inset:0;z-index:2147482000;background:rgba(10,10,10,.97);
+  display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 28px}
+#ootoGrid.on{display:block}
+#ootoGridHead{display:flex;align-items:center;justify-content:space-between;margin:0 0 16px}
+#ootoGridHead b{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:#ED1C24}
+#ootoGridClose{background:none;border:0;color:#fff;font-size:30px;line-height:1;cursor:pointer;padding:0 6px}
+#ootoGridWrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;
+  max-width:1100px;margin:0 auto}
+.ootoTile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:#fff;border:1.5px solid #E8E4DC;border-radius:12px;padding:16px 8px 14px;
+  min-height:150px;cursor:pointer;font:inherit}
+.ootoTile:hover{border-color:#ED1C24}
+.ootoTile.on{border-color:#ED1C24;background:#FFF6F6}
+.ootoTile img{width:74px;height:74px;object-fit:contain}
+.ootoTile b{font:800 14px system-ui,-apple-system,sans-serif;color:#1B1A17;letter-spacing:.02em;text-align:center}
+@media (min-width:900px){
+  #ootoGridWrap{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
+  .ootoTile{min-height:184px;padding:20px 10px 16px}
+  .ootoTile img{width:96px;height:96px}
+  .ootoTile b{font-size:15.5px}
+}
+/* the old ways in are gone: the launcher is the only one */
+.sd-tabrow,.sd-tabs,.sd-t,#sdToolsToggle,.sd-gear{display:none!important}
+</style>
 <link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body>
 <style>
 #ootoGate[hidden]{display:none!important}
@@ -2042,5 +2067,58 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
+})();
+</script><script>
+(function(){
+  function build(){
+    var tabs = [].slice.call(document.querySelectorAll('[role="tab"]'));
+    if(!tabs.length) return setTimeout(build, 250);
+    if(document.getElementById("ootoGrid")) return;
+
+    var g = document.createElement("div"); g.id = "ootoGrid";
+    g.innerHTML = '<div id="ootoGridHead"><b>Everything</b>' +
+                  '<button type="button" id="ootoGridClose" aria-label="Close">&times;</button></div>' +
+                  '<div id="ootoGridWrap"></div>';
+    document.body.appendChild(g);
+    var wrap = g.querySelector("#ootoGridWrap");
+
+    tabs.forEach(function(t){
+      var label = (t.textContent || "").trim();
+      var src = "";
+      var im = t.querySelector("img");
+      if(im) src = im.src;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ootoTile";
+      if(t.getAttribute("aria-selected") === "true") b.classList.add("on");
+      if(src){ var i = document.createElement("img"); i.src = src; i.alt = ""; i.loading = "lazy"; b.appendChild(i); }
+      var n = document.createElement("b"); n.textContent = label; b.appendChild(n);
+      b.onclick = function(){
+        close();
+        t.click();
+        try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); }
+      };
+      wrap.appendChild(b);
+    });
+
+    function open(){
+      [].forEach.call(wrap.children, function(tile, i){
+        tile.classList.toggle("on", tabs[i] && tabs[i].getAttribute("aria-selected") === "true");
+      });
+      g.classList.add("on");
+      document.documentElement.style.overflow = "hidden";
+    }
+    function close(){ g.classList.remove("on"); document.documentElement.style.overflow = ""; }
+
+    g.querySelector("#ootoGridClose").onclick = close;
+    g.addEventListener("click", function(e){ if(e.target === g) close(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape") close(); });
+
+    window.OOTO_GRID = {open:open, close:close};
+
+    var burger = document.getElementById("ootoBurger");
+    if(burger) burger.onclick = function(e){ e.preventDefault(); e.stopPropagation(); open(); };
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
 })();
 </script></body></html>
