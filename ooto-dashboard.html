@@ -267,11 +267,17 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
   /* the expired notice tells her to go to another tab. Put the way back in it. */
   function mend(root){
     try{
-      var all = root.querySelectorAll("*");
+      var all = root.querySelectorAll("p,span,div,b,strong,em,small,h1,h2,h3,h4,h5,h6,li,td");
       for(var i=0;i<all.length;i++){
         var el = all[i];
         if(el.children.length) continue;
+        /* never touch code or anything that is not actually on screen */
+        var tag = el.tagName;
+        if(tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEMPLATE") continue;
+        var box = el.getBoundingClientRect();
+        if(box.width < 1 || box.height < 1) continue;
         var t = (el.textContent||"");
+        if(t.length > 200) continue;
         if(!/sign-?in has expired/i.test(t)) continue;
         if(el.getAttribute("data-ooto-mended")) continue;
         el.setAttribute("data-ooto-mended","1");
