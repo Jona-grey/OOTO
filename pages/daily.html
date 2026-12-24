@@ -60,6 +60,14 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 .orient{display:block;text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700}
 .signs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
 .read{font-size:18px;line-height:1.5;font-weight:600}
+
+.pick{display:flex;gap:12px;justify-content:center;align-items:flex-start;margin:18px 0 6px}
+.pick .flip{width:min(29vw,124px);transition:transform .25s ease}
+.pick .flip:hover{transform:translateY(-7px)}
+.pick.chosen .flip:not(.mine){display:none}
+.pick.chosen .flip.mine{width:min(66vw,250px);transform:none}
+.pickhint{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin:12px 0 0}
 </style></head><body><div class="wrap">
 <span class="kick">Today</span>
 <h1 id="dayName"></h1>
@@ -71,17 +79,20 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 </div>
 
 <h2>Today's card</h2>
-<p class="sub" style="margin-bottom:0">One card, drawn at midnight and yours until the next one. Tap it.</p>
+<p class="sub" style="margin-bottom:0">Three face down. Choose the one that pulls at you. It is yours until midnight.</p>
 
-<div class="deck">
-  <button class="flip" id="flip" type="button" aria-label="Turn today's card">
-    <span class="in">
-      <span class="fc"><img src="../cards/back.jpg" alt="Card back"></span>
-      <span class="fc bk" id="face"><img id="faceImg" alt=""></span>
-    </span>
+<div class="pick" id="pick">
+  <button class="flip" type="button" aria-label="Choose this card">
+    <span class="in"><span class="fc"><img src="../cards/back.jpg" alt="Card back"></span><span class="fc bk"><img alt=""></span></span>
   </button>
-  <p class="turn" id="turnHint">Tap to turn</p>
+  <button class="flip" type="button" aria-label="Choose this card">
+    <span class="in"><span class="fc"><img src="../cards/back.jpg" alt="Card back"></span><span class="fc bk"><img alt=""></span></span>
+  </button>
+  <button class="flip" type="button" aria-label="Choose this card">
+    <span class="in"><span class="fc"><img src="../cards/back.jpg" alt="Card back"></span><span class="fc bk"><img alt=""></span></span>
+  </button>
 </div>
+<p class="pickhint" id="turnHint">Pick the one that pulls at you</p>
 <h3 class="cardname" id="cardName" hidden></h3>
 <span class="orient" id="cardOrient" hidden></span>
 <div class="card red" id="cardMeaning" hidden><p id="cardText"></p></div>
@@ -111,26 +122,42 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
   var K = dayKey();
 
   fetch("../cards/cards.json").then(function(r){return r.json()}).then(function(cards){
-    var h = hash(K), card = cards[h % cards.length], rev = (hash(h) % 100) < 30;
-    var img = document.getElementById("faceImg"), face = document.getElementById("face");
-    img.src = "../cards/" + card.f + ".jpg";
-    img.alt = card.n + (rev ? ", reversed" : "");
-    if(rev) face.classList.add("rev");
-
-    var SEEN = "ooto_card_seen_v1";
-    function reveal(){
-      document.getElementById("flip").classList.add("on");
-      document.getElementById("turnHint").textContent = "Back tomorrow";
-      var nm=document.getElementById("cardName"), or_=document.getElementById("cardOrient"),
-          mn=document.getElementById("cardMeaning");
-      nm.textContent = card.n; nm.hidden = false;
-      or_.textContent = rev ? "Reversed" : "Upright"; or_.hidden = false;
-      document.getElementById("cardText").textContent = rev ? card.r : card.u;
-      mn.hidden = false;
-      try{ localStorage.setItem(SEEN, String(K)); }catch(e){}
+    var picks = [], seed = hash(K);
+    while(picks.length < 3){
+      var card = cards[seed % cards.length];
+      var dup = false;
+      for(var q = 0; q < picks.length; q++){ if(picks[q].card.n === card.n) dup = true; }
+      if(!dup) picks.push({card:card, rev:(hash(seed) % 100) < 30});
+      seed = hash(seed + 7919);
     }
-    document.getElementById("flip").addEventListener("click", reveal);
-    try{ if(localStorage.getItem(SEEN) === String(K)) reveal(); }catch(e){}
+    var box = document.getElementById("pick"), btns = box.querySelectorAll(".flip");
+    var SEEN = "ooto_card_pick_v1";
+
+    function reveal(i, remember){
+      var b = btns[i], p = picks[i];
+      var face = b.querySelector(".bk"), img = face.querySelector("img");
+      img.src = "../cards/" + p.card.f + ".jpg";
+      img.alt = p.card.n + (p.rev ? ", reversed" : "");
+      if(p.rev) face.classList.add("rev");
+      b.classList.add("mine");
+      box.classList.add("chosen");
+      setTimeout(function(){ b.classList.add("on"); }, 40);
+      document.getElementById("turnHint").textContent = "Back tomorrow";
+      var nm = document.getElementById("cardName"), or_ = document.getElementById("cardOrient");
+      nm.textContent = p.card.n; nm.hidden = false;
+      or_.textContent = p.rev ? "Reversed" : "Upright"; or_.hidden = false;
+      document.getElementById("cardText").textContent = p.rev ? p.card.r : p.card.u;
+      document.getElementById("cardMeaning").hidden = false;
+      if(remember){ try{ localStorage.setItem(SEEN, K + ":" + i); }catch(e){} }
+    }
+
+    for(var i = 0; i < btns.length; i++){
+      (function(n){ btns[n].addEventListener("click", function(){ reveal(n, true); }); })(i);
+    }
+    try{
+      var parts = String(localStorage.getItem(SEEN) || "").split(":");
+      if(parts[0] === String(K)) reveal(Number(parts[1]) || 0, false);
+    }catch(e){}
   }).catch(function(){
     document.getElementById("turnHint").textContent = "The deck could not load.";
   });
