@@ -47,6 +47,17 @@
 #ootoBurger{flex:0 0 38px!important;order:-1!important;margin:0 0 0 10px!important}
 #sdMark{flex:1 1 0!important;width:auto!important;min-width:0!important;margin-left:8px!important}
 #sdMarquee{flex:1 0 100%!important;margin-top:2px!important}
+
+/* ---- the tools circle, above Lyra ---- */
+#ootoToolsFab{position:fixed;right:18px;bottom:98px;width:68px;height:68px;border-radius:50%;
+  z-index:2147483000;background:#fff;border:1.5px solid #E8E4DC;cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#ootoToolsFab:hover{border-color:#ED1C24}
+#ootoToolsFab svg{width:30px;height:30px;display:block}
+html.ooto-locked #ootoToolsFab,html.ooto-tour-on #ootoToolsFab{visibility:hidden!important}
+@media (max-width:767px){#ootoToolsFab{width:60px;height:60px;bottom:88px;right:16px}
+  #ootoToolsFab svg{width:27px;height:27px}}
 </style>
 <link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body>
 <style>
@@ -2060,7 +2071,7 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
     if(document.getElementById("ootoBurger")) return;
     var b = document.createElement("button");
     b.type = "button"; b.id = "ootoBurger";
-    b.setAttribute("aria-label", "Open everything");
+    b.setAttribute("aria-label", "Open the menu");
     b.appendChild(document.createElement("span"));
     b.onclick = function(e){
       e.preventDefault(); e.stopPropagation();
@@ -2121,8 +2132,18 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
 
     window.OOTO_GRID = {open:open, close:close};
 
-    var burger = document.getElementById("ootoBurger");
-    if(burger) burger.onclick = function(e){ e.preventDefault(); e.stopPropagation(); open(); };
+    /* the hamburger keeps the old navigation; the grid has its own circle */
+    var fab = document.createElement("button");
+    fab.type = "button"; fab.id = "ootoToolsFab";
+    fab.setAttribute("aria-label", "Open every tool");
+    fab.innerHTML = '<svg viewBox="0 0 24 24" fill="#ED1C24" aria-hidden="true">' +
+      '<rect x="2.5" y="2.5" width="7.4" height="7.4" rx="1.6"/>' +
+      '<rect x="14.1" y="2.5" width="7.4" height="7.4" rx="1.6"/>' +
+      '<rect x="2.5" y="14.1" width="7.4" height="7.4" rx="1.6"/>' +
+      '<rect x="14.1" y="14.1" width="7.4" height="7.4" rx="1.6"/></svg>';
+    fab.onclick = function(e){ e.preventDefault(); e.stopPropagation(); open(); };
+    document.body.appendChild(fab);
+
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
