@@ -879,7 +879,7 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
 function themeList(t){var T=(QDATA&&QDATA.themes)||{};try{var F=window.OOTO_FEED&&window.OOTO_FEED();if(F){var M={};for(var k in T)M[k]=T[k].slice();for(var k2 in F)M[k2]=(M[k2]||[]).concat(F[k2]);T=M;}}catch(e){}var one=function(n){return (T[n]||[]).map(function(q){return {ref:q.by||'',text:q.text,th:n}})};
     if(T[t])return one(t);var NS=String(t||'').split(',').filter(function(x){return THEME_NAMES.indexOf(x)>=0});if(!NS.length)NS=THEME_NAMES;var all=[],i=0,more=true;while(more){more=false;NS.forEach(function(n){var v=one(n)[i];if(v){all.push(v);more=true}});i++}return all}
   function setTheme(t,save){THEME=t||'All';if(save){try{localStorage.setItem('ooto-theme',THEME)}catch(e){}}
-    var L=themeList(THEME);window.__thicList=L;if(!L.length)L=[{ref:'',text:'Loading today\u2019s quote\u2026'}];
+    var L=themeList(THEME);window.__thicList=L;if(!L.length)L=[{ref:'',text:(THEME&&THEME!=='All')?('Nothing filed under '+THEME+' yet.'):'Loading today\u2019s quote\u2026'}];
     vdata={start:'2026-12-07',translation:'',verses:L};offset=0;
     var b=$('sdTheme');if(b){b.innerHTML='';b.appendChild(document.createTextNode(THEME+' \u25BE'))}showVerse()}
   (function(){var b=$('sdTheme'),m=$('sdThMenu');if(!b||!m)return;
