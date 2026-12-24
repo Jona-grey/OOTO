@@ -245,16 +245,21 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
   /* Google's button is set up here, as a real declaration, so the gate can
      start it whenever it appears. This is what broke on Leta's phone. */
   var tries = 0, googleStarted = false;
+  /* After a sign-out we must NOT silently sign the same account back in, or
+     switching people is impossible. One load with the chooser, then back to quiet. */
+  var switching = false;
+  try{ switching = localStorage.getItem("ooto-switch") === "1"; }catch(e){}
+  try{ if(switching) localStorage.removeItem("ooto-switch"); }catch(e){}
   function startGoogle(){
     if(googleStarted) return;
     if(window.google && google.accounts && google.accounts.id){
       googleStarted = true;
       try{
-        google.accounts.id.initialize({client_id:CID, auto_select:true,
+        google.accounts.id.initialize({client_id:CID, auto_select:!switching,
           callback:function(res){ var w = unpack(res && res.credential); if(w){ w.when = new Date().toISOString(); enter(w); } }});
         google.accounts.id.renderButton(document.getElementById("ootoGBtn"),
           {theme:"filled_black", size:"large", text:"signin_with", shape:"pill", width:280});
-        google.accounts.id.prompt();
+        if(!switching) google.accounts.id.prompt();
       }catch(e){ var fb = document.getElementById("ootoFall"); if(fb) fb.hidden = false; }
       return;
     }
@@ -270,7 +275,11 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
     startGoogle();
   }
 
-  if(framed){
+  if(framed && switching){
+    /* Signing out means "let someone else in". Taking the page's remembered
+       identity here is exactly what handed Jona his wife's account. */
+    showGate();
+  } else if(framed){
     var answered = false;
     window.addEventListener("message", function(ev){
       try{
@@ -402,14 +411,38 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
 </script>
 <script>
 /* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
-window.OOTO_BUILD = "20261224-0045";
+window.OOTO_BUILD = "20261224-0900";
 </script>
 <script>
-/* OOTO: the thic sign-in is gone. The shell still wants to know who is looking. */
-window.THIC_AUTH={tok:"ooto",exp:9e15,user:{username:"leta",name:"Leta Lucy",person:"Leta",role:"admin",status:"active",hide:[]}};
-window.thicAuthCall=function(){return Promise.resolve({ok:true,users:[window.THIC_AUTH.user],invites:[]})};
-window.thicAuthPending=function(){return Promise.resolve([])};
-try{localStorage.setItem("ooto-me","Leta")}catch(e){}
+/* OOTO: the thic sign-in is gone. The shell still wants to know who is looking.
+   This used to hardcode Leta Lucy on every load, so whoever signed in showed up
+   as her. It now reads whoever actually signed in. */
+(function(){
+  var OWNERS = ["jona@thepdfgroup.com"];        /* full run of the place */
+  var who = null;
+  try{ who = JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null"); }catch(e){ who = null; }
+
+  var mail  = (who && who.email ? String(who.email) : "").toLowerCase();
+  var boss  = OWNERS.indexOf(mail) > -1;
+  var first = (who && (who.given || (who.name||"").split(" ")[0])) || "Leta";
+  var full  = (who && who.name) || "Leta Lucy";
+
+  window.OOTO_WHO   = who || null;
+  window.OOTO_EMAIL = mail;
+  window.OOTO_BOSS  = boss;
+
+  window.THIC_AUTH = {tok:"ooto", exp:9e15, user:{
+    username: mail || "leta",
+    name: full,
+    person: first,
+    role: boss ? "admin" : "member",
+    status: "active",
+    hide: []
+  }};
+  window.thicAuthCall=function(){return Promise.resolve({ok:true,users:[window.THIC_AUTH.user],invites:[]})};
+  window.thicAuthPending=function(){return Promise.resolve([])};
+  try{ localStorage.setItem("ooto-me", first); }catch(e){}
+})();
 </script>
 <!-- auth -->
 <!-- Dec 9: sign-in. Loaded first in the block so every request carries the session. -->
@@ -2235,11 +2268,14 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
     if(canApprove){sep();h('People');item('Invite someone',function(){if(window.thicAuthReview)thicAuthReview()},null);
       if(pending)item('Waiting for approval',function(){if(window.thicAuthReview)thicAuthReview()},null,String(pending))}
     sep();h('Settings');
-    var m=document.createElement('div');m.className='me';m.appendChild(document.createTextNode('Signed in as '));var b=document.createElement('b');b.textContent=me.name||me.person||'';m.appendChild(b);pop.appendChild(m);
+    var m=document.createElement('div');m.className='me';m.appendChild(document.createTextNode('Signed in as '));var b=document.createElement('b');b.textContent=me.name||me.person||'';m.appendChild(b);
+    try{if(window.OOTO_EMAIL){var sm=document.createElement('span');sm.style.cssText='display:block;opacity:.7;font-size:12px;margin-top:2px';sm.textContent=window.OOTO_EMAIL+(window.OOTO_BOSS?' · admin':'');m.appendChild(sm)}}catch(e){}
+    pop.appendChild(m);
     if(window.THIC_GOOGLE_ID&&!me.google)item('Link Google',function(){if(window.thicGoogleLink)thicGoogleLink()},null);
     item('Show the calendar intro',function(){try{window.suplayOpenSection&&window.suplayOpenSection('calendar')}catch(e){}var n=0,ok=false;function ack(e){if(e&&e.data&&e.data.thic==='caltour-ok'){ok=true;removeEventListener('message',ack)}}addEventListener('message',ack);(function go(){n++;var f=document.getElementById('sdFrame');var tt=document.getElementById('sdPanelTitle');if(f&&f.contentWindow&&tt&&/calendar/i.test(tt.textContent||'')&&n>3)f.contentWindow.postMessage({thic:'caltour'},'*');if(!ok&&n<30)setTimeout(go,400);else removeEventListener('message',ack)})()},null);
     item('Show the HUD intro again',function(){var hud=$('sdHud');if(hud&&hud.classList.contains('off'))$('sdHudToggle').click();setTimeout(function(){if(window.__thicHudTour)__thicHudTour()},300)},null);
-    item('Sign out',function(){(window.thicAuthCall?thicAuthCall({op:'signout'}):Promise.resolve()).catch(function(){}).then(function(){try{localStorage.removeItem('ooto_leta_who_v1')}catch(e){}try{window.parent&&window.parent!==window&&window.parent.postMessage({ooto:"clear"},"*")}catch(e){}try{localStorage.removeItem('ooto-me')}catch(e){}try{localStorage.removeItem('ooto-auth')}catch(e){}try{window.google&&google.accounts&&google.accounts.id&&google.accounts.id.disableAutoSelect()}catch(e){}location.reload()})},null)}
+    item('Switch to another person',function(){try{localStorage.removeItem('ooto_leta_who_v1')}catch(e){}try{window.parent&&window.parent!==window&&window.parent.postMessage({ooto:"clear"},"*")}catch(e){}try{localStorage.removeItem('ooto-me')}catch(e){}try{localStorage.setItem('ooto-switch','1')}catch(e){}try{window.google&&google.accounts&&google.accounts.id&&google.accounts.id.disableAutoSelect()}catch(e){}setTimeout(function(){location.reload()},250)},null);
+    item('Sign out',function(){(window.thicAuthCall?thicAuthCall({op:'signout'}):Promise.resolve()).catch(function(){}).then(function(){try{localStorage.removeItem('ooto_leta_who_v1')}catch(e){}try{window.parent&&window.parent!==window&&window.parent.postMessage({ooto:"clear"},"*")}catch(e){}try{localStorage.removeItem('ooto-me')}catch(e){}try{localStorage.removeItem('ooto-auth')}catch(e){}try{localStorage.setItem('ooto-switch','1')}catch(e){}try{window.google&&google.accounts&&google.accounts.id&&google.accounts.id.disableAutoSelect()}catch(e){}setTimeout(function(){location.reload()},250)})},null)}
   function place(){var r=mark.getBoundingClientRect();pop.style.left=Math.max(10,r.left-4)+'px';pop.style.top=(r.bottom+12)+'px'}
   function open(){draw(0);place();pop.hidden=false;mark.setAttribute('aria-expanded','true');
     if(canApprove&&window.thicAuthPending)thicAuthPending().then(function(l){if(!pop.hidden&&l.length){draw(l.length);place()}}).catch(function(){})}
