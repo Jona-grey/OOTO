@@ -2709,6 +2709,9 @@ a{ color:var(--red); }
   (function ready(){
     tries++;
     if(window.google && google.accounts && google.accounts.id){
+      if(window.__ootoGsiDone) return;   /* GIS was drawing the button twice */
+      window.__ootoGsiDone = true;
+      if(gbtn) gbtn.innerHTML = '';
       try{
         google.accounts.id.initialize({
           client_id: CID,
