@@ -836,11 +836,19 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
     var i=mod(todayIdx+offset),v=vdata.verses[i];
     curVerse={ref:v.ref,text:v.text,tr:vdata.translation||'',i:i};drawHearts();if(!vfull.hidden)drawPopup();
     var ref=(v.ref?'\u2014 '+v.ref:'')+(vdata.translation?' \u00b7 '+vdata.translation:''),t=$('sdTrack');t.innerHTML='';
-    for(var k=0;k<2;k++){var s=document.createElement('span');s.textContent=v.text+'  ';var e=document.createElement('em');e.textContent=ref;s.appendChild(e);t.appendChild(s)}
-    t.style.animationDuration=Math.max(25,Math.round(v.text.length/3))+'s';
+    var mk=function(){var s=document.createElement('span');s.textContent=v.text+'  ';var e=document.createElement('em');e.textContent=ref;s.appendChild(e);return s};
+    /* the loop runs on translateX(-50%), so each half of the track has to be at
+       least as wide as the bar or the tail of the scroll shows empty black */
+    var probe=mk();t.appendChild(probe);
+    var oneW=probe.getBoundingClientRect().width||1;
+    var barW=($('sdMarquee')||{clientWidth:0}).clientWidth||innerWidth||320;
+    var per=Math.max(1,Math.ceil(barW/oneW)+1);
+    for(var k=1;k<per*2;k++){t.appendChild(mk())}
+    t.style.animationDuration=Math.max(18,Math.round((per*oneW)/90))+'s';
     if(paused){t.style.animation='none';$('sdMarquee').scrollLeft=0}
     $('sdPrev').disabled=false;$('sdNextDay').disabled=false;$('sdToday').disabled=(offset===0);
   }
+  window.__ootoRedrawVerse=showVerse;
   $('sdPrev').onclick=function(){offset--;showVerse();this.blur()};
   $('sdNextDay').onclick=function(){offset++;showVerse();this.blur()};
   $('sdToday').onclick=function(){offset=0;showVerse();this.blur()};
@@ -2145,5 +2153,15 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
   else build();
+})();
+</script>
+<script>
+(function(){
+  var last=innerWidth, t;
+  addEventListener("resize", function(){
+    if(Math.abs(innerWidth-last) < 40) return;
+    last=innerWidth; clearTimeout(t);
+    t=setTimeout(function(){ try{ window.__ootoRedrawVerse && window.__ootoRedrawVerse(); }catch(e){} }, 220);
+  });
 })();
 </script></body></html>
