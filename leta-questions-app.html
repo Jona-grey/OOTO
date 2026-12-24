@@ -511,6 +511,22 @@ body:has(#cover:not(.gone)) #capBtn{ opacity:0; pointer-events:none; }
 a{ color:var(--red); }
 
 </style>
+<script>
+/* inside the dashboard this app is one tab, so its own tab strip and quote bar
+   would be a second set of everything. Hide them and let the dashboard lead. */
+(function(){
+  var inside = false;
+  try{ inside = (window.parent && window.parent !== window); }catch(e){ inside = true; }
+  if(!inside) return;
+  document.documentElement.classList.add("inside-dashboard");
+  var s = document.createElement("style");
+  s.textContent = ".inside-dashboard #tabs{display:none!important}" +
+                  ".inside-dashboard #quotebar{display:none!important}" +
+                  ".inside-dashboard .topbar{padding-top:6px}" +
+                  ".inside-dashboard header{padding-bottom:4px}";
+  document.head.appendChild(s);
+})();
+</script>
 </head>
 <body>
 <svg id="glyphs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -1190,10 +1206,10 @@ a{ color:var(--red); }
   </section>
 
   <!-- ============ DROP ZONE ============ -->
-  <section data-tab="Drop Zone" data-group="Drop Zone" id="paneDrop">
+  <section data-tab="Lyra" data-group="Lyra" id="paneDrop">
     <div class="sec-head">
       <img class="secmark" loading="lazy" src="WATER%20BOWL.svg" alt="The water bowl">
-      <span class="sec-num">DROP ZONE</span>
+      <span class="sec-num">LYRA</span>
       <h2>Anything you have written</h2>
       <p class="sub">Paste it here and it is saved. Nothing is lost, nothing needs tidying first.</p>
     </div>
@@ -1759,7 +1775,7 @@ a{ color:var(--red); }
 (function(){
   "use strict";
   var KEY = "ooto_leta_place_v2";
-  var ORDER = ["Home","Questions","The Plan","Drop Zone","Agreement"];
+  var ORDER = ["Home","Questions","The Plan","Lyra","Agreement"];
   var ICONS = ["ic-triplemoon","ic-triquetra","ic-wheel","ic-pentacle",
                "ic-triskelion","ic-solarcross","ic-hecate","ic-goddess","ic-pentagram"];
   function glyph(id){
@@ -2078,7 +2094,7 @@ a{ color:var(--red); }
   function drops(){
     try{ return (JSON.parse(window.localStorage.getItem("ooto_leta_drops_v1") || "[]")).length; }catch(e){ return 0; }
   }
-  var GROUPS = ["Home","Questions","The Plan","Drop Zone","Agreement"];
+  var GROUPS = ["Home","Questions","The Plan","Lyra","Agreement"];
   function place(){
     try{
       var p = parseInt((window.localStorage.getItem("ooto_leta_place_v2") || "0:0").split(":")[0], 10);
@@ -2108,7 +2124,7 @@ a{ color:var(--red); }
     if(!card) return;
     var go = card.getAttribute("data-go");
     var jump = window.OOTO_GO || goTab;
-    if(go === "drop") jump("Drop Zone");
+    if(go === "drop") jump("Lyra");
     else if(go === "agreement") jump("Agreement");
     else if(go === "resume") jump("Questions");
     else jump("Questions");
