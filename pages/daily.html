@@ -96,6 +96,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 <h3 class="cardname" id="cardName" hidden></h3>
 <span class="orient" id="cardOrient" hidden></span>
 <div class="card red" id="cardMeaning" hidden><p id="cardText"></p></div>
+<p style="margin:14px 0 0"><button type="button" id="pickAgain" style="background:none;border:0;padding:4px 0;font:600 15px system-ui,-apple-system,sans-serif;color:#8A8578;border-bottom:1px solid #D9D4CA;cursor:pointer">Lay them down again</button></p>
 
 <!-- horoscope: out for now -->
 </div>
@@ -155,6 +156,35 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
       var parts = String(localStorage.getItem(SEEN) || "").split(":");
       if(parts[0] === String(K)) reveal(Number(parts[1]) || 0, false);
     }catch(e){}
+
+    /* she can lay them face down again and pull once more */
+    (function(){
+      var r = document.getElementById("pickAgain");
+      if(!r) return;
+      r.onclick = function(){
+        if(r.getAttribute("data-armed") !== "1"){
+          r.setAttribute("data-armed","1");
+          r.textContent = "Tap again to clear it";
+          setTimeout(function(){
+            if(r.getAttribute("data-armed") !== "1") return;
+            r.removeAttribute("data-armed"); r.textContent = "Lay them down again";
+          }, 5000);
+          return;
+        }
+        r.removeAttribute("data-armed"); r.textContent = "Lay them down again";
+        try{ localStorage.removeItem(SEEN); }catch(e){}
+        box.classList.remove("chosen");
+        for(var j = 0; j < btns.length; j++){
+          btns[j].classList.remove("mine","on");
+          var fc = btns[j].querySelector(".bk");
+          if(fc){ fc.classList.remove("rev"); var im = fc.querySelector("img"); if(im) im.removeAttribute("src"); }
+        }
+        document.getElementById("turnHint").textContent = "";
+        document.getElementById("cardName").hidden = true;
+        document.getElementById("cardOrient").hidden = true;
+        document.getElementById("cardMeaning").hidden = true;
+      };
+    })();
   }).catch(function(){
     document.getElementById("turnHint").textContent = "The deck could not load.";
   });
@@ -169,6 +199,8 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
     var p = document.getElementById("pickCopy"), box = document.getElementById("pick");
     if(!p || !box) return;
     var done = box.classList.contains("chosen") || !!box.querySelector(".flip.on");
+    var again = document.getElementById("pickAgain");
+    if(again) again.parentNode.style.display = done ? "" : "none";
     var want = done ? "Yours until midnight." : "Three face down. Choose the one that pulls at you. It is yours until midnight.";
     if(p.textContent !== want) p.textContent = want;
   }
