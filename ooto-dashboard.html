@@ -9,14 +9,13 @@
   .sd-tabs{gap:14px!important}
   .sd-tabrow{min-height:74px!important}
 }
-#ootoBurger{position:absolute;top:10px;left:12px;z-index:40;width:46px;height:46px;
-  display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);
-  border:1.5px solid rgba(255,255,255,.35);border-radius:8px;cursor:pointer;padding:0}
-#ootoBurger span{display:block;width:22px;height:2px;background:#fff;position:relative}
-#ootoBurger span::before,#ootoBurger span::after{content:"";position:absolute;left:0;width:22px;height:2px;background:#fff}
+#ootoBurger{flex:0 0 auto;order:-1;width:40px;height:40px;margin:0 2px 0 10px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;border-radius:7px;cursor:pointer;padding:0}
+#ootoBurger span{display:block;width:20px;height:2px;background:#fff;position:relative;opacity:.85}
+#ootoBurger span::before,#ootoBurger span::after{content:"";position:absolute;left:0;width:20px;height:2px;background:#fff}
 #ootoBurger span::before{top:-7px}
 #ootoBurger span::after{top:7px}
-#ootoBurger:hover{background:#ED1C24;border-color:#ED1C24}
+#ootoBurger:hover span,#ootoBurger:hover span::before,#ootoBurger:hover span::after{background:#ED1C24}
+@media (max-width:767px){#ootoBurger{width:36px;height:36px;margin-left:8px}}
 .sd-thhead{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:#ED1C24;padding:10px 16px 4px;pointer-events:none}.sd-thhead:empty{padding:4px 0;border-top:1px solid rgba(255,255,255,.14);margin-top:4px}</style>
 <link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body>
 <style>
@@ -2025,7 +2024,7 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
 (function(){
   /* a way into the tabs from the top of the screen, not only the gear at the foot */
   function ready(){
-    var sd = document.getElementById("sx") || document.querySelector(".sd");
+    var sd = document.querySelector(".sd-verse");
     if(!sd){ return setTimeout(ready, 200); }
     if(document.getElementById("ootoBurger")) return;
     var b = document.createElement("button");
@@ -2039,8 +2038,7 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
       var g = document.getElementById("sdToolsToggle") || document.querySelector(".sd-gear,[aria-label='Show tools']");
       if(g) g.click();
     };
-    if(getComputedStyle(sd).position === "static") sd.style.position = "relative";
-    sd.appendChild(b);
+    sd.insertBefore(b, sd.firstChild);
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
