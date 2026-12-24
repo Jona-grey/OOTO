@@ -118,7 +118,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 
   var K = dayKey();
 
-  fetch("https://jona-grey.github.io/OOTO/cards/cards.json").then(function(r){return r.json()}).then(function(cards){
+  fetch("https://jona-grey.github.io/OOTO/cards/cards.json?v=2").then(function(r){return r.json()}).then(function(cards){
     var picks = [], seed = hash(K);
     while(picks.length < 3){
       var card = cards[seed % cards.length];
