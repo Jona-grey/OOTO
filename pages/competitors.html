@@ -134,13 +134,16 @@ function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")|
     if(!u){ stat.textContent = "Put a web address in first."; return; }
     if(!/^https?:\/\//i.test(u)) u = "https://" + u;
     var btn = this; btn.disabled = true;
-    stat.className = "stat"; stat.textContent = "Reading their site\u2026";
+    stat.className = "stat"; stat.textContent = "Reading their site\u2026 this takes up to half a minute.";
+    var tick = 0, waiting = setInterval(function(){ tick++;
+      stat.textContent = "Reading their site\u2026 " + tick + "s. It is going through their pages."; }, 1000);
+    var stop = function(){ clearInterval(waiting); };
 
     fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
       body: JSON.stringify({key:KEYNAME, kind:"site", url:u, who:(who().email||"")})})
       .then(function(r){ return r.json(); })
       .then(function(r){
-        btn.disabled = false;
+        stop(); btn.disabled = false;
         if(r && r.ok && r.site){
           var s = r.site; s.url = u;
           if(!s.ok){ stat.textContent = "Could not reach that site. " + (s.signals[0] || ""); return; }
@@ -152,7 +155,7 @@ function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")|
           stat.textContent = "That did not come back. Try again in a moment.";
         }
       })
-      .catch(function(){ btn.disabled = false; stat.textContent = "No connection right now."; });
+      .catch(function(){ stop(); btn.disabled = false; stat.textContent = "No connection right now."; });
   };
   draw();
 })();

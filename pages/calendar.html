@@ -222,4 +222,56 @@ function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")|
   draw();
 })();
 </script>
+
+<script>
+(function(){
+  // anything she handed to Lyra that has a date in it shows up here
+  var MONTHS = "january february march april may june july august september october november december";
+  var M3 = MONTHS.split(" ").map(function(m){ return m.slice(0,3); });
+  function found(text){
+    var t = String(text||"");
+    var m = t.match(/\b(0?[1-9]|1[0-2])[\/\-](0?[1-9]|[12]\d|3[01])(?:[\/\-](\d{2,4}))?\b/);
+    if(m) return m[0];
+    var re = new RegExp("\\b(" + M3.join("|") + ")[a-z]*\\.?\\s+(0?[1-9]|[12]\\d|3[01])\\b", "i");
+    m = t.match(re);
+    if(m) return m[0];
+    m = t.match(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i);
+    if(m) return m[0];
+    return "";
+  }
+  function drops(){
+    var out = [];
+    try{
+      var log = JSON.parse(localStorage.getItem("ooto_leta_drops_v1")||"[]");
+      var q = {};
+      (JSON.parse(localStorage.getItem("ooto_leta_pending_v1")||"[]")).forEach(function(x){ q[x.id]=x.text; });
+      log.forEach(function(d){
+        var hit = found(d.title) || found(d.note) || found(q[d.id]);
+        if(hit) out.push({what:d.title||"Something you dropped", when:hit, folder:d.folder||"Unsorted"});
+      });
+    }catch(e){}
+    return out;
+  }
+  var a = drops();
+  if(!a.length) return;
+  var h = document.createElement("h2"); h.textContent = "From what you dropped";
+  var p = document.createElement("p"); p.className = "sub"; p.style.marginBottom = "8px";
+  p.textContent = "These had a date in them. Nothing is scheduled until you say so.";
+  var box = document.createElement("div");
+  a.forEach(function(d){
+    var el = document.createElement("div"); el.className = "card gold";
+    var t = document.createElement("h3"); t.textContent = d.what;
+    var m = document.createElement("p"); m.className = "meta";
+    m.textContent = d.when + "  \u00b7  " + d.folder;
+    el.appendChild(t); el.appendChild(m); box.appendChild(el);
+  });
+  var anchor = document.getElementById("list");
+  if(anchor && anchor.parentNode){
+    var hh = anchor.previousElementSibling;
+    anchor.parentNode.insertBefore(h, anchor);
+    anchor.parentNode.insertBefore(p, anchor);
+    anchor.parentNode.insertBefore(box, anchor);
+  }
+})();
+</script>
 </body></html>
