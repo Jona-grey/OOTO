@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calendar</title><style>
+:root{--red:#E81820;--red-dk:#C2101A;--ink:#1B1A17;--muted:#67635C;--line:#E8E4DC;--bg:#fff;--soft:#FAF8F4;--gold:#E0A100;--go:#2E9B55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding:22px 20px 90px}
+.kick{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);font-weight:700;margin:0 0 8px}
+.lab{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px}
+h1{margin:0 0 8px;font-size:31px;font-weight:800;line-height:1.15;letter-spacing:-.01em}
+h2{margin:30px 0 10px;font-size:23px;font-weight:800}
+.sub{margin:0 0 22px;font-size:18px;color:var(--muted);line-height:1.55}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:16px 16px 16px 22px;margin:0 0 12px;position:relative}
+.card::before{content:"";position:absolute;left:-1.5px;top:-1.5px;bottom:-1.5px;width:6px;border-radius:8px 0 0 8px;background:var(--bb,#E4E0D8)}
+.card.red::before{background:var(--red)}.card.ink::before{background:var(--ink)}
+.card.gold::before{background:var(--gold)}.card.go::before{background:var(--go)}
+.card h3{margin:0 0 6px;font-size:20px;font-weight:800;line-height:1.25}
+.card p{margin:0 0 8px;font-size:17.5px;line-height:1.55}.card p:last-child{margin:0}
+.meta{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.06em;color:var(--muted)}
+.note{background:var(--soft);border:1.5px solid var(--line);border-left:6px solid var(--ink);border-radius:0 6px 6px 0;padding:13px 15px;margin:0 0 16px;font-size:17px;line-height:1.55}
+.note.red{border-left-color:var(--red);background:#FFF4F4}
+input[type=text],input[type=url],textarea{width:100%;border:1.5px solid var(--line);border-radius:6px;padding:13px;min-height:48px;font:inherit;font-size:19px;background:#fff;color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
+.btn{background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:14px 19px;min-height:54px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{background:var(--red-dk);border-color:var(--red-dk);color:#fff}.btn.plain{background:#fff;color:var(--ink);border-color:var(--ink)}
+
+.btn.full{width:100%}
+.btn.sm{min-height:44px;padding:10px 15px;font-size:15px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 0}
+.stat{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);min-height:18px;margin:12px 0 0}
+.stat.good{color:var(--go)}
+.pill{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:10px 16px;min-height:44px;font-size:15px;margin:0 7px 7px 0;background:#fff;cursor:pointer;font:inherit;font-size:15px}
+.pill:hover{border-color:var(--ink)}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:15px;margin:0 0 10px;cursor:pointer;min-height:70px;font:inherit}
+.choice:hover{border-color:var(--ink)}
+.ico{flex:0 0 auto;width:48px;height:48px;border:1.5px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--red);font-size:21px;background:var(--soft)}
+.choice b{display:block;font-size:18px;font-weight:700}
+.choice i{display:block;font-style:normal;font-size:15.5px;color:var(--muted);margin-top:2px}
+.back{background:none;border:0;color:var(--muted);font-family:ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;padding:2px 0 14px;cursor:pointer}
+.back::before{content:"\\2190\\00a0"}
+.empty{color:var(--muted);font-size:15px}
+[hidden]{display:none !important}
+#mic{display:block;margin:4px auto 18px;width:78px;height:78px;border-radius:50%;border:2px solid var(--red);background:#fff;cursor:pointer}
+#mic span{display:block;width:30px;height:30px;border-radius:50%;background:var(--red);margin:0 auto;transition:all .18s}
+#mic.live{animation:pulse 1.4s ease-in-out infinite}
+#mic.live span{width:24px;height:24px;border-radius:4px}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,24,32,.3)}50%{box-shadow:0 0 0 13px rgba(232,24,32,0)}}
+
+.wk{border:1.5px solid var(--ink);border-radius:8px;padding:16px;margin:0 0 20px}
+.wk h3{margin:0 0 3px;font-size:21px;font-weight:800}
+.tick{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);
+      border-radius:8px;padding:14px 15px;margin:9px 0 0;cursor:pointer;min-height:60px;font:inherit;font-size:17.5px}
+.tick .bx{flex:0 0 auto;width:28px;height:28px;border:2px solid var(--ink);border-radius:5px;display:flex;
+      align-items:center;justify-content:center;font-size:17px;line-height:1;color:#fff}
+.tick.on .bx{background:var(--red);border-color:var(--red)}
+.tick.on{border-color:var(--red);background:#FFF7F7}
+.tick b{font-weight:700}.tick i{font-style:normal;color:var(--muted);font-size:15px;display:block;margin-top:1px}
+.phase{margin:26px 0 0}
+.phase h3{margin:0 0 4px;font-size:19px;font-weight:800}
+.phase ul{margin:6px 0 0;padding-left:20px}.phase li{margin:0 0 5px;font-size:16.5px;line-height:1.5}
+</style></head><body>
+<div class="wrap">
+<span class="kick">Months 4 to 6</span>
+<h1>Where she guests</h1>
+<p class="sub">Shows, podcasts and channels worth appearing on. The plan calls for this list before the batch shooting starts, because guesting costs nothing and needs no audience of her own.</p>
+
+<div class="note red"><b>One rule.</b> She is not a tarot reader, an astrologer, a diviner or a life coach. If a show wants her for that, it is the wrong show, however big it is.</div>
+
+<h2>Add one</h2>
+<div class="row" style="margin-bottom:10px">
+  <input type="text" id="bName" placeholder="Show or host" style="flex:2 1 200px">
+  <input type="url" id="bUrl" placeholder="Link" style="flex:2 1 200px">
+</div>
+<input type="text" id="bWhy" placeholder="Why this one, and who she would be talking to" style="margin-bottom:10px">
+<button type="button" class="btn red full" id="bAdd">Add it</button>
+<p class="stat" id="bStat"></p>
+
+<h2>The list</h2>
+<div id="bList"></div>
+</div>
+<script>
+(function(){
+  var K="ooto_booking_v1";
+  var STAGES=["Not approached","Pitched","Replied","Booked","Done","Passed"];
+  function all(){ try{ return JSON.parse(localStorage.getItem(K)||"[]"); }catch(e){ return []; } }
+  function save(a){ try{ localStorage.setItem(K, JSON.stringify(a.slice(0,200))); }catch(e){} }
+  function draw(){
+    var box=document.getElementById("bList"), a=all();
+    if(!a.length){ box.innerHTML='<p class="meta">Nothing on the list yet. Anyone she admires, has been on before, or whose audience overlaps.</p>'; return; }
+    box.innerHTML="";
+    a.forEach(function(s,i){
+      var el=document.createElement("div");
+      el.className="card " + (s.stage==="Booked"||s.stage==="Done" ? "go" : s.stage==="Passed" ? "" : "gold");
+      var h=document.createElement("h3"); h.textContent=s.name;
+      el.appendChild(h);
+      if(s.url){
+        var p=document.createElement("p"); p.className="meta";
+        var a2=document.createElement("a"); a2.href=s.url; a2.target="_blank"; a2.rel="noopener";
+        a2.style.color="inherit";
+        try{ a2.textContent=new URL(s.url).hostname.replace(/^www\./,""); }catch(e){ a2.textContent=s.url; }
+        p.appendChild(a2); el.appendChild(p);
+      }
+      if(s.why){ var w=document.createElement("p"); w.textContent=s.why; el.appendChild(w); }
+      var row=document.createElement("div"); row.className="row";
+      STAGES.forEach(function(st){
+        var b=document.createElement("button");
+        b.type="button"; b.className="pill"+(s.stage===st?" on":""); b.textContent=st;
+        b.onclick=function(){ var x=all(); x[i].stage=st; save(x); draw(); };
+        row.appendChild(b);
+      });
+      el.appendChild(row);
+      var rm=document.createElement("button");
+      rm.type="button"; rm.className="pill"; rm.textContent="remove"; rm.style.marginTop="10px";
+      rm.onclick=function(){ var x=all(); x.splice(i,1); save(x); draw(); };
+      el.appendChild(rm);
+      box.appendChild(el);
+    });
+  }
+  document.getElementById("bAdd").onclick=function(){
+    var n=document.getElementById("bName").value.trim();
+    if(!n){ document.getElementById("bStat").textContent="It needs a name at least."; return; }
+    var a=all();
+    a.unshift({name:n, url:document.getElementById("bUrl").value.trim(),
+               why:document.getElementById("bWhy").value.trim(), stage:"Not approached"});
+    save(a);
+    document.getElementById("bName").value=document.getElementById("bUrl").value=document.getElementById("bWhy").value="";
+    document.getElementById("bStat").className="stat good";
+    document.getElementById("bStat").textContent="Added.";
+    draw();
+  };
+  draw();
+})();
+</script>
+</body></html>
