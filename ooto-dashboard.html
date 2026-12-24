@@ -158,6 +158,102 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
 })();
 </script>
 <script>
+/* Google ID tokens last about an hour. Without this she works for an hour, opens
+   her own library and is told her sign-in has expired. Renew it quietly before
+   that happens, and give her a way back in wherever the message still shows. */
+(function(){
+  var CID = "766714870186-uv5t5u8qoss6mqdfu5va377tk4mg932t.apps.googleusercontent.com";
+  var WHO = "ooto_leta_who_v1";
+  var EARLY = 5 * 60 * 1000;      /* renew five minutes before it lapses */
+  var timer = null;
+
+  function read(){ try{ return JSON.parse(localStorage.getItem(WHO)||"null"); }catch(e){ return null; } }
+  function expiryOf(who){
+    try{
+      var p = who.token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      while(p.length % 4) p += "=";
+      var o = JSON.parse(decodeURIComponent(escape(window.atob(p))));
+      return o.exp ? o.exp * 1000 : 0;
+    }catch(e){ return 0; }
+  }
+  function store(jwt){
+    try{
+      var p = jwt.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      while(p.length % 4) p += "=";
+      var o = JSON.parse(decodeURIComponent(escape(window.atob(p))));
+      var who = read() || {};
+      who.email = o.email; who.name = o.name || who.name; who.given = o.given_name || who.given;
+      who.sub = o.sub; who.token = jwt; who.when = new Date().toISOString();
+      localStorage.setItem(WHO, JSON.stringify(who));
+      schedule();
+      return true;
+    }catch(e){ return false; }
+  }
+  function renew(){
+    if(!(window.google && google.accounts && google.accounts.id)) return;
+    try{
+      google.accounts.id.initialize({client_id:CID, auto_select:true,
+        callback:function(res){ if(res && res.credential) store(res.credential); }});
+      google.accounts.id.prompt();     /* with an live Google session this returns without any UI */
+    }catch(e){}
+  }
+  function schedule(){
+    var who = read(); if(!who) return;
+    var exp = expiryOf(who); if(!exp) return;
+    var wait = exp - Date.now() - EARLY;
+    clearTimeout(timer);
+    timer = setTimeout(renew, Math.max(15000, Math.min(wait, 2147483000)));
+  }
+  window.OOTO_RENEW = renew;
+
+  /* if she comes back to the tab after a while, check before she touches anything */
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState !== "visible") return;
+    var who = read(); if(!who) return;
+    var exp = expiryOf(who);
+    if(exp && exp - Date.now() < EARLY) renew();
+  });
+
+  if(read()) schedule();
+
+  /* the expired notice tells her to go to another tab. Put the way back in it. */
+  function mend(root){
+    try{
+      var all = root.querySelectorAll("*");
+      for(var i=0;i<all.length;i++){
+        var el = all[i];
+        if(el.children.length) continue;
+        var t = (el.textContent||"");
+        if(!/sign-?in has expired/i.test(t)) continue;
+        if(el.getAttribute("data-ooto-mended")) continue;
+        el.setAttribute("data-ooto-mended","1");
+        el.textContent = "Your sign-in has expired.";
+        var b = root.ownerDocument ? root.ownerDocument.createElement("button") : document.createElement("button");
+        b.type = "button";
+        b.textContent = "Sign in again";
+        b.style.cssText = "margin-left:10px;padding:7px 14px;border-radius:8px;border:1.5px solid #000;"+
+                          "background:#fff;font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer";
+        b.onclick = function(){
+          try{ (window.top || window).OOTO_RENEW && (window.top || window).OOTO_RENEW(); }catch(e){}
+          setTimeout(function(){ location.reload(); }, 1200);
+        };
+        el.parentNode.insertBefore(b, el.nextSibling);
+      }
+    }catch(e){}
+  }
+  function sweep(){
+    mend(document);
+    var fr = document.querySelectorAll("iframe");
+    for(var i=0;i<fr.length;i++){
+      try{ if(fr[i].contentDocument) mend(fr[i].contentDocument); }catch(e){}
+    }
+  }
+  setInterval(sweep, 2000);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", sweep);
+  else sweep();
+})();
+</script>
+<script>
 /* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
 window.OOTO_BUILD = "20261223-1811";
 </script>
