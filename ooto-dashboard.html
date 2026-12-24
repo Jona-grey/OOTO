@@ -1,7 +1,23 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Order of the Octopus</title>
 <meta name="claude:search" content="A working preview of a brand dashboard for a dessert company, running on sample data. Tabs for strategy, agenda, calendar, resources, inspiration, collaborators and a sales scoreboard, with a scrolling quote bar and a quick-drop button. Black lines on white with orange, lime and purple accents.">
-<style>body{margin:0;font-family:system-ui}body:has(#sdVFull:not([hidden])) #pvTag,body:has(.sd-sect) #pvTag,body:has(#lmPop:not([hidden])) #pvTag{display:none}#pvTag{position:fixed;left:10px;top:54px;z-index:2147483300;display:flex;gap:8px;align-items:center;background:#111;color:#fff;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;padding:6px 6px 6px 10px}#pvTag button{height:26px;border:1.5px solid #fff;background:none;color:#fff;font:inherit;cursor:pointer;padding:0 8px}.cz-fab{display:flex!important;align-items:center!important;justify-content:center!important}/* a red mark on the red tab would vanish, so the chosen one goes white */.sd-t[aria-selected="true"] .ooto-ic img{filter:brightness(0) invert(1)}.sd-t.on .ooto-ic img{filter:brightness(0) invert(1)}.ooto-ic{display:inline-flex;align-items:center;justify-content:center;flex:none}.ooto-ic img{width:100%;height:100%;object-fit:contain;display:block}.sd-t .ooto-ic{width:1.9em;height:1.9em}.lm-pop .ooto-ic{width:26px;height:26px}.lm-pop .ooto-ic img{filter:none}</style>
+<style>body{margin:0;font-family:system-ui}body:has(#sdVFull:not([hidden])) #pvTag,body:has(.sd-sect) #pvTag,body:has(#lmPop:not([hidden])) #pvTag{display:none}#pvTag{position:fixed;left:10px;top:54px;z-index:2147483300;display:flex;gap:8px;align-items:center;background:#111;color:#fff;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;padding:6px 6px 6px 10px}#pvTag button{height:26px;border:1.5px solid #fff;background:none;color:#fff;font:inherit;cursor:pointer;padding:0 8px}.cz-fab{display:flex!important;align-items:center!important;justify-content:center!important}/* a red mark on the red tab would vanish, so the chosen one goes white */.sd-t[aria-selected="true"] .ooto-ic img{filter:brightness(0) invert(1)}.sd-t.on .ooto-ic img{filter:brightness(0) invert(1)}.ooto-ic{display:inline-flex;align-items:center;justify-content:center;flex:none}.ooto-ic img{width:100%;height:100%;object-fit:contain;display:block}.sd-t .ooto-ic{width:1.9em;height:1.9em}.lm-pop .ooto-ic{width:26px;height:26px}.lm-pop .ooto-ic img{filter:none}
+/* ---- OOTO: desktop sizing and a way back to the tabs from the top ---- */
+@media (min-width:900px){
+  .sd-t{font-size:15.5px!important;padding:14px 20px!important;min-height:58px!important;letter-spacing:.12em!important}
+  .sd-t .ooto-ic{width:2.4em!important;height:2.4em!important}
+  .sd-tabs{gap:14px!important}
+  .sd-tabrow{min-height:74px!important}
+}
+#ootoBurger{position:absolute;top:10px;left:12px;z-index:40;width:46px;height:46px;
+  display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);
+  border:1.5px solid rgba(255,255,255,.35);border-radius:8px;cursor:pointer;padding:0}
+#ootoBurger span{display:block;width:22px;height:2px;background:#fff;position:relative}
+#ootoBurger span::before,#ootoBurger span::after{content:"";position:absolute;left:0;width:22px;height:2px;background:#fff}
+#ootoBurger span::before{top:-7px}
+#ootoBurger span::after{top:7px}
+#ootoBurger:hover{background:#ED1C24;border-color:#ED1C24}
+</style>
 <link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body>
 <style>
 #ootoGate[hidden]{display:none!important}
@@ -1967,4 +1983,28 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
 })();
 </script>
 
-</body></html>
+<script>
+(function(){
+  /* a way into the tabs from the top of the screen, not only the gear at the foot */
+  function ready(){
+    var sd = document.getElementById("sx") || document.querySelector(".sd");
+    if(!sd){ return setTimeout(ready, 200); }
+    if(document.getElementById("ootoBurger")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "ootoBurger";
+    b.setAttribute("aria-label", "Open the menu");
+    b.appendChild(document.createElement("span"));
+    b.onclick = function(e){
+      e.preventDefault(); e.stopPropagation();
+      var m = document.getElementById("sdMark");          /* the menu the wordmark opens */
+      if(m){ m.click(); return; }
+      var g = document.getElementById("sdToolsToggle") || document.querySelector(".sd-gear,[aria-label='Show tools']");
+      if(g) g.click();
+    };
+    if(getComputedStyle(sd).position === "static") sd.style.position = "relative";
+    sd.appendChild(b);
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
+})();
+</script></body></html>
