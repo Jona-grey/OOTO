@@ -73,7 +73,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 <p class="sub" style="margin-bottom:0">Everything she says under each word stacks here, so nothing gets said twice and the archive can be read back.</p>
 <div class="eight" id="eight"></div>
 <h2>The rest of the folders</h2>
-<p class="sub" style="margin-bottom:0">Everything that is not one of the eight. The mark on these is a placeholder, the same one on all thirteen, so you can judge size and spacing before yours go in.</p>
+<p class="sub" style="margin-bottom:0">Everything that is not one of the eight. Each one has its own mark.</p>
 <div class="folders" id="folders"></div>
 
 </p>
@@ -333,7 +333,10 @@ function human(n){
 (function(){
   var REST = ["Unsorted","The Book","Episodes","Workshops","Contemplations","Recovery","Parenting",
               "Ceremony","Products","Voice","Business","Admin","New"];
-  var PLACEHOLDER = "../OCTOPUS.svg";
+  var MARK = {"Unsorted":"unsorted","The Book":"the-book","Episodes":"episodes","Workshops":"workshops",
+              "Contemplations":"contemplations","Recovery":"recovery","Parenting":"parenting","Ceremony":"ceremony",
+              "Products":"products","Voice":"voice","Business":"business","Admin":"admin","New":"new"};
+  function markFor(w){ return "../marks/" + (MARK[w] || "unsorted") + ".png"; }
   var box = document.getElementById("folders");
   if(!box) return;
   function counts(){
@@ -345,15 +348,15 @@ function human(n){
   var n = counts();
   REST.forEach(function(w){
     var b=document.createElement("button");
-    b.type="button"; b.className="ei ph";
-    var img=document.createElement("img"); img.src=PLACEHOLDER; img.alt=""; img.loading="lazy";
+    b.type="button"; b.className="ei";
+    var img=document.createElement("img"); img.src=markFor(w); img.alt=""; img.loading="lazy";
     var t=document.createElement("b"); t.textContent=w;
     var c2=document.createElement("i");
     var k=n[w]||0;
     c2.textContent = k===0 ? "nothing yet" : (k===1 ? "1 entry" : k+" entries");
     b.appendChild(img); b.appendChild(t); b.appendChild(c2);
     b.onclick=function(){
-      var h=document.getElementById("heroMark"); if(h) h.src=PLACEHOLDER;
+      var h=document.getElementById("heroMark"); if(h) h.src=markFor(w);
       var pills=document.querySelectorAll("#filters .pill");
       for(var i=0;i<pills.length;i++){ if(pills[i].textContent.indexOf(w)===0){ pills[i].click(); break; } }
       var l=document.getElementById("list"); if(l) l.scrollIntoView({behavior:"smooth",block:"start"});
