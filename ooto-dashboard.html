@@ -29,7 +29,7 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
 <div class="sd" id="sx" data-trim="all">
 
   <div class="sd-verse" aria-label="Quote of the day">
-    <button type="button" class="sd-mark" id="sdMark" aria-label="Open the menu" title="Menu"><img src="https://jona-grey.github.io/OOTO/OOTO.svg" alt="Order of the Octopus"></button>
+    <button type="button" class="sd-mark" id="sdMark" aria-label="Open the menu" title="Menu"><img src="https://jona-grey.github.io/OOTO/ooto-wordmark.png" alt="Order of the Octopus"></button>
     <button type="button" class="sd-pp" id="sdPP" aria-label="Pause the scrolling quote" aria-pressed="false">
       <svg class="sd-ico-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>
       <svg class="sd-ico-play" viewBox="0 0 16 16" aria-hidden="true"><polygon points="4,2 14,8 4,14"/></svg>
@@ -1806,13 +1806,13 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
 .sd-tour-dim{position:fixed;inset:0;z-index:2147482999}
 
 /* ---- OOTO: the wordmark owns its space, nothing paints over it ---- */
-.sd-verse{display:flex!important;flex-wrap:wrap!important;align-items:center!important;padding-top:10px!important}
-.sd-verse .sd-mark{flex:0 0 100%!important;justify-content:center!important;margin:0 0 6px!important;padding:0!important}
+.sd-verse{display:flex!important;flex-wrap:wrap!important;align-items:center!important;padding-top:9px!important}
+.sd-verse .sd-mark{flex:0 0 100%!important;justify-content:center!important;margin:0 0 7px!important;padding:0!important}
 .sd-verse > button[aria-label="Open the menu"]:not(:has(img)){display:none!important}
 .sd-verse .sd-mark{background:#000!important;border:0!important;box-shadow:none!important;
   -webkit-mask:none!important;mask:none!important;position:static!important;height:auto!important}
-.sd-verse .sd-mark img{height:69px!important;width:auto!important;display:block!important;
-  filter:brightness(0) invert(1)!important}
+.sd-verse .sd-mark img{height:26px!important;width:auto!important;max-width:86vw!important;
+  object-fit:contain!important;display:block!important;filter:none!important}
 .sd-verse .sd-markcaret{display:none!important}
 .sd-verse .sd-marquee{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
   position:static!important;margin-left:0!important;background:transparent!important}
