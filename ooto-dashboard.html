@@ -1987,8 +1987,8 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
   function iconOf(t){var I=window.THIC_ICONS||{},L=labelOf(t).toLowerCase(),k=Object.keys(I).filter(function(x){return x.toLowerCase()===L})[0];return k?I[k]:''}
   function labelOf(t){return (t.textContent||'').replace(/\d+\s*$/,'').trim()}
   function draw(pending){pop.innerHTML='';me=(window.THIC_AUTH||{}).user||me;
-    h('Tabs');tabs().forEach(function(t){var L=labelOf(t);item(L.charAt(0)+L.slice(1).toLowerCase(),function(){t.click()},iconOf(t))});
-    if(isLeta&&!window.THIC_REAL){sep();item('Questionnaire',function(){location.href='https://www.pdfprojects.com/ooto-questionnaire'},(window.THIC_ICONS||{}).Questionnaire)}
+    h('Navigation');tabs().forEach(function(t){var L=labelOf(t);item(L.charAt(0)+L.slice(1).toLowerCase(),function(){t.click()},iconOf(t))});
+    /* the questionnaire is the Questions tab now; the old link out is gone */
     if(canApprove){sep();h('People');item('Invite someone',function(){if(window.thicAuthReview)thicAuthReview()},null);
       if(pending)item('Waiting for approval',function(){if(window.thicAuthReview)thicAuthReview()},null,String(pending))}
     sep();h('Settings');
