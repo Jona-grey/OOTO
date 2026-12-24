@@ -156,26 +156,8 @@ html.ooto-locked #ootoToolsFab,html.ooto-tour-on #ootoToolsFab{visibility:hidden
   fill:#1B1A17;text-transform:uppercase}
 #ootoDock .bar{stroke:#ED1C24;stroke-width:2.4;stroke-linecap:round}
 
-/* closed: the big circles are tucked away behind the dock */
-#czFab,.cz-fab,#ootoToolsFab{
-  right:16px!important;width:92px!important;height:92px!important;
-  transition:transform .22s ease, opacity .18s ease!important;
-  transform-origin:50% 100%;
-}
-html:not(.ooto-dock-open) #czFab,
-html:not(.ooto-dock-open) .cz-fab,
-html:not(.ooto-dock-open) #ootoToolsFab{
-  opacity:0!important;pointer-events:none!important;
-  transform:translateY(42px) scale(.35)!important;
-}
-html.ooto-dock-open #czFab,html.ooto-dock-open .cz-fab{
-  bottom:100px!important;opacity:1!important;transform:none!important;pointer-events:auto!important;
-}
-html.ooto-dock-open #ootoToolsFab{
-  bottom:204px!important;opacity:1!important;transform:none!important;pointer-events:auto!important;
-}
-html.ooto-dock-open #ootoDock .bar{transform-origin:32px 32px}
-html.ooto-dock-open #ootoDock{transform:rotate(45deg);transition:transform .22s ease}
+html.ooto-dock-open #ootoDock{transform:rotate(45deg)}
+
 #ootoDock{transition:transform .22s ease}
 html.ooto-locked #ootoDock,html.ooto-tour-on #ootoDock{display:none!important}
 @media (max-width:420px){
@@ -2582,9 +2564,39 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
         '</textPath></text>' +
       '</svg>';
 
+    function place(open){
+      var lyra = document.getElementById("czFab");
+      var tools = document.getElementById("ootoToolsFab");
+      var small = innerWidth <= 420;
+      var size = small ? 84 : 92;
+      [[lyra, small ? 92 : 100], [tools, small ? 188 : 204]].forEach(function(pair){
+        var el = pair[0]; if(!el) return;
+        el.style.setProperty("width", size + "px", "important");
+        el.style.setProperty("height", size + "px", "important");
+        el.style.setProperty("right", (small ? 12 : 16) + "px", "important");
+        el.style.setProperty("transition", "transform .22s ease, opacity .18s ease", "important");
+        el.style.setProperty("transform-origin", "50% 100%", "important");
+        if(open){
+          el.style.setProperty("bottom", pair[1] + "px", "important");
+          el.style.setProperty("opacity", "1", "important");
+          el.style.setProperty("transform", "none", "important");
+          el.style.setProperty("pointer-events", "auto", "important");
+        } else {
+          el.style.setProperty("bottom", pair[1] + "px", "important");
+          el.style.setProperty("opacity", "0", "important");
+          el.style.setProperty("transform", "translateY(42px) scale(.35)", "important");
+          el.style.setProperty("pointer-events", "none", "important");
+        }
+      });
+    }
+    window.__ootoDockPlace = place;
+    place(false);
+    addEventListener("resize", function(){ place(document.documentElement.classList.contains("ooto-dock-open")); });
+
     b.onclick = function(e){
       e.preventDefault(); e.stopPropagation();
       var open = document.documentElement.classList.toggle("ooto-dock-open");
+      place(open);
       b.setAttribute("aria-expanded", String(open));
       b.setAttribute("aria-label", open ? "Close" : "Open Lyra and the tools");
     };
@@ -2596,6 +2608,7 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
       if(el) el.addEventListener("click", function(){
         setTimeout(function(){
           document.documentElement.classList.remove("ooto-dock-open");
+          place(false);
           b.setAttribute("aria-expanded","false");
         }, 120);
       });
@@ -2608,6 +2621,7 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
          ev.target.closest("#ootoToolsFab") || ev.target.closest("#czSheet") ||
          ev.target.closest("#ootoGrid"))) return;
       document.documentElement.classList.remove("ooto-dock-open");
+      place(false);
       b.setAttribute("aria-expanded","false");
     }, true);
   }
