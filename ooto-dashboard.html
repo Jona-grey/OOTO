@@ -1986,7 +1986,7 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
 /* ---- OOTO: the wordmark owns its space, nothing paints over it ---- */
 .sd-verse{display:flex!important;flex-wrap:wrap!important;align-items:center!important;padding-top:9px!important}
 .sd-verse .sd-mark{flex:0 0 100%!important;justify-content:center!important;margin:0 0 7px!important;padding:0!important}
-.sd-verse > button[aria-label="Open the menu"]:not(:has(img)){display:none!important}
+.sd-verse > button[aria-label="Open the menu"]:not(:has(img)):not(#ootoBurger){display:none!important}
 .sd-verse .sd-mark{background:#000!important;border:0!important;box-shadow:none!important;
   -webkit-mask:none!important;mask:none!important;position:static!important;height:auto!important}
 .sd-verse .sd-mark img{height:26px!important;width:auto!important;max-width:86vw!important;
@@ -2054,7 +2054,7 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
     if(document.getElementById("ootoBurger")) return;
     var b = document.createElement("button");
     b.type = "button"; b.id = "ootoBurger";
-    b.setAttribute("aria-label", "Open the menu");
+    b.setAttribute("aria-label", "Open everything");
     b.appendChild(document.createElement("span"));
     b.onclick = function(e){
       e.preventDefault(); e.stopPropagation();
