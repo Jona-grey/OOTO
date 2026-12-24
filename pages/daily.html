@@ -78,7 +78,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
   <p id="line" style="font-size:19px;line-height:1.45;font-weight:600"></p>
 </div>
 
-<h2>Today's card</h2>
+<h2>Daily Tarot</h2>
 <p class="sub" style="margin-bottom:0" id="pickCopy">Three face down. Choose the one that pulls at you. It is yours until midnight.</p>
 
 <div class="pick" id="pick">
@@ -97,10 +97,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 <span class="orient" id="cardOrient" hidden></span>
 <div class="card red" id="cardMeaning" hidden><p id="cardText"></p></div>
 
-<h2>Today's reading</h2>
-<div class="signs" id="signs"></div>
-<div class="card ink"><p class="read" id="readText">Pick your sign.</p></div>
-<p class="meta">Written for this app, not calculated from a chart.</p>
+<!-- horoscope: out for now -->
 </div>
 <script>
 (function(){
@@ -162,30 +159,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
     document.getElementById("turnHint").textContent = "The deck could not load.";
   });
 
-  fetch("https://jona-grey.github.io/OOTO/cards/signs.json").then(function(r){return r.json()}).then(function(signs){
-    var SK = "ooto_sign_v1", box = document.getElementById("signs"), out = document.getElementById("readText");
-    var mine = null; try{ mine = localStorage.getItem(SK); }catch(e){}
-    function show(s){
-      var rec = signs.filter(function(x){ return x.s === s; })[0];
-      if(!rec) return;
-      out.textContent = rec.lines[hash(K + s.length * 7919) % rec.lines.length];
-    }
-    signs.forEach(function(rec){
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "pill" + (rec.s === mine ? " on" : "");
-      b.textContent = rec.s;
-      b.title = rec.d;
-      b.onclick = function(){
-        mine = rec.s;
-        try{ localStorage.setItem(SK, mine); }catch(e){}
-        Array.prototype.forEach.call(box.children, function(x){ x.classList.remove("on"); });
-        b.classList.add("on");
-        show(mine);
-      };
-      box.appendChild(b);
-    });
-    if(mine) show(mine);
-  }).catch(function(){ out.textContent = "The readings could not load."; });
+  /* horoscope: the sign readings are not fetched for now */
 })();
 </script>
 <script>
