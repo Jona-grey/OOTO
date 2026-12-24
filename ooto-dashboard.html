@@ -2,7 +2,85 @@
 <title>Order of the Octopus</title>
 <meta name="claude:search" content="A working preview of a brand dashboard for a dessert company, running on sample data. Tabs for strategy, agenda, calendar, resources, inspiration, collaborators and a sales scoreboard, with a scrolling quote bar and a quick-drop button. Black lines on white with orange, lime and purple accents.">
 <style>body{margin:0;font-family:system-ui}body:has(#sdVFull:not([hidden])) #pvTag,body:has(.sd-sect) #pvTag,body:has(#lmPop:not([hidden])) #pvTag{display:none}#pvTag{position:fixed;left:10px;top:54px;z-index:2147483300;display:flex;gap:8px;align-items:center;background:#111;color:#fff;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;padding:6px 6px 6px 10px}#pvTag button{height:26px;border:1.5px solid #fff;background:none;color:#fff;font:inherit;cursor:pointer;padding:0 8px}.cz-fab{display:flex!important;align-items:center!important;justify-content:center!important}/* a red mark on the red tab would vanish, so the chosen one goes white */.sd-t[aria-selected="true"] .ooto-ic img{filter:brightness(0) invert(1)}.sd-t.on .ooto-ic img{filter:brightness(0) invert(1)}.ooto-ic{display:inline-flex;align-items:center;justify-content:center;flex:none}.ooto-ic img{width:100%;height:100%;object-fit:contain;display:block}.sd-t .ooto-ic{width:1.9em;height:1.9em}.lm-pop .ooto-ic{width:26px;height:26px}.lm-pop .ooto-ic img{filter:none}</style>
-<link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body><script>
+<link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body>
+<style>
+#ootoGate{position:fixed;inset:0;z-index:2147483000;background:#0B0B0B;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 22px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#ootoGate img.seal{width:min(34vw,150px);height:auto;margin:0 auto 18px;filter:invert(1)}
+#ootoGate img.word{width:min(74vw,300px);height:auto;margin:0 auto 24px}
+#ootoGate p{font-size:16px;line-height:1.55;color:rgba(255,255,255,.72);max-width:30em;margin:0 0 24px}
+#ootoGate .why{font-size:13px;color:rgba(255,255,255,.45);margin:18px 0 0}
+#ootoGBtn{display:flex;justify-content:center;min-height:44px}
+#ootoGate .fall{font-size:13px;color:rgba(255,255,255,.5);margin:16px 0 0}
+#ootoGate .fall button{background:none;border:0;border-bottom:1px solid rgba(255,255,255,.4);
+  color:rgba(255,255,255,.8);font:inherit;cursor:pointer;padding:0 0 2px}
+html.ooto-locked body{overflow:hidden}
+</style>
+<div id="ootoGate" hidden>
+  <img class="seal" src="https://jona-grey.github.io/OOTO/OCTOSEAL.svg" alt="">
+  <img class="word" src="https://jona-grey.github.io/OOTO/ooto-wordmark.png" alt="Order of the Octopus">
+  <p>Everything you have written is already here.</p>
+  <div id="ootoGBtn"></div>
+  <p class="why">Signing in keeps your work on your account, so it follows you to any phone or computer.</p>
+  <p class="fall" id="ootoFall" hidden>Google sign-in did not load.
+    <button type="button" id="ootoSkip">Carry on without it</button></p>
+</div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function(){
+  var CID = "766714870186-uv5t5u8qoss6mqdfu5va377tk4mg932t.apps.googleusercontent.com";
+  var WHO = "ooto_leta_who_v1";
+  var gate = document.getElementById("ootoGate");
+
+  function read(){ try{ return JSON.parse(localStorage.getItem(WHO)||"null"); }catch(e){ return null; } }
+  function unpack(jwt){
+    try{
+      var p = jwt.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+      while(p.length % 4) p += "=";
+      var o = JSON.parse(decodeURIComponent(escape(window.atob(p))));
+      return {email:o.email, name:o.name||"", given:o.given_name||"", sub:o.sub, token:jwt};
+    }catch(e){ return null; }
+  }
+  function enter(who){
+    if(who){
+      try{ localStorage.setItem(WHO, JSON.stringify(who)); }catch(e){}
+      try{
+        window.THIC_AUTH = window.THIC_AUTH || {};
+        window.THIC_AUTH.user = {username:"leta", name:who.name||"Leta Lucy",
+          person:(who.given||"Leta"), role:"admin", status:"active", hide:[]};
+        localStorage.setItem("ooto-me", who.given || "Leta");
+      }catch(e){}
+    }
+    gate.hidden = true;
+    document.documentElement.classList.remove("ooto-locked");
+  }
+
+  if(read()){ return; }                       /* already signed in, never shows */
+  gate.hidden = false;
+  document.documentElement.classList.add("ooto-locked");
+
+  var tries = 0;
+  (function ready(){
+    tries++;
+    if(window.google && google.accounts && google.accounts.id){
+      try{
+        google.accounts.id.initialize({client_id:CID, auto_select:true,
+          callback:function(res){ var w = unpack(res && res.credential); if(w){ w.when = new Date().toISOString(); enter(w); } }});
+        google.accounts.id.renderButton(document.getElementById("ootoGBtn"),
+          {theme:"filled_black", size:"large", text:"signin_with", shape:"pill", width:280});
+        google.accounts.id.prompt();
+      }catch(e){ document.getElementById("ootoFall").hidden = false; }
+      return;
+    }
+    if(tries > 40){ document.getElementById("ootoFall").hidden = false; return; }
+    setTimeout(ready, 150);
+  })();
+
+  document.getElementById("ootoSkip").onclick = function(){ enter(null); };
+})();
+</script>
+<script>
 /* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
 window.OOTO_BUILD = "20261223-1811";
 </script>
