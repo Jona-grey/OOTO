@@ -519,6 +519,15 @@ a{ color:var(--red); }
   try{ inside = (window.parent && window.parent !== window); }catch(e){ inside = true; }
   if(!inside) return;
   document.documentElement.classList.add("inside-dashboard");
+  /* she signed in at the dashboard door; do not make her walk through a second cover */
+  try{
+    if(localStorage.getItem("ooto_leta_who_v1")){
+      document.addEventListener("DOMContentLoaded", function(){
+        var go = document.getElementById("begin");
+        if(go) setTimeout(function(){ go.click(); }, 0);
+      });
+    }
+  }catch(e){}
   var s = document.createElement("style");
   s.textContent = ".inside-dashboard #tabs{display:none!important}" +
                   ".inside-dashboard #quotebar{display:none!important}" +
