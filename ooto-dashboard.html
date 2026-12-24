@@ -2,7 +2,10 @@
 <title>Order of the Octopus</title>
 <meta name="claude:search" content="A working preview of a brand dashboard for a dessert company, running on sample data. Tabs for strategy, agenda, calendar, resources, inspiration, collaborators and a sales scoreboard, with a scrolling quote bar and a quick-drop button. Black lines on white with orange, lime and purple accents.">
 <style>body{margin:0;font-family:system-ui}body:has(#sdVFull:not([hidden])) #pvTag,body:has(.sd-sect) #pvTag,body:has(#lmPop:not([hidden])) #pvTag{display:none}#pvTag{position:fixed;left:10px;top:54px;z-index:2147483300;display:flex;gap:8px;align-items:center;background:#111;color:#fff;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;padding:6px 6px 6px 10px}#pvTag button{height:26px;border:1.5px solid #fff;background:none;color:#fff;font:inherit;cursor:pointer;padding:0 8px}.cz-fab{display:flex!important;align-items:center!important;justify-content:center!important}/* a red mark on the red tab would vanish, so the chosen one goes white */.sd-t[aria-selected="true"] .ooto-ic img{filter:brightness(0) invert(1)}.sd-t.on .ooto-ic img{filter:brightness(0) invert(1)}.ooto-ic{display:inline-flex;align-items:center;justify-content:center;flex:none}.ooto-ic img{width:100%;height:100%;object-fit:contain;display:block}.sd-t .ooto-ic{width:1.9em;height:1.9em}.lm-pop .ooto-ic{width:26px;height:26px}.lm-pop .ooto-ic img{filter:none}</style>
-<link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"></head><body>
+<link rel="manifest" href="https://jona-grey.github.io/OOTO/ooto.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="https://jona-grey.github.io/OOTO/ooto-icon-180_1.png"><link rel="icon" type="image/png" sizes="192x192" href="https://jona-grey.github.io/OOTO/ooto-icon-192_1.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Octopus"><meta name="theme-color" content="#000000"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body><script>
+/* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
+window.OOTO_BUILD = "20261223-1811";
+</script>
 <script>
 /* OOTO: the thic sign-in is gone. The shell still wants to know who is looking. */
 window.THIC_AUTH={tok:"ooto",exp:9e15,user:{username:"leta",name:"Leta Lucy",person:"Leta",role:"admin",status:"active",hide:[]}};
@@ -646,31 +649,31 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
   var SLIDES_MOBILE = [{file:"img/home-m.jpg",focus:"50%"},{file:"img/plan-m.jpg",focus:"50%"},{file:"img/questions-m.jpg",focus:"42%"},{file:"img/agreement-m.jpg",focus:"50%"}];   /* phone set rotates on its own (Dec 9) */
   var SLIDE_SECONDS = 6;
   var MENU = [
-    {label:"Questions", type:"panel", cta:"Start answering", file:"leta-questions-app.html", title:"The Questions",
+    {label:"Questions", type:"panel", cta:"Start answering", file:"leta-questions-app.html?b=20261223-1811", title:"The Questions",
      desc:"The decisions that turn what you have already written into a book, a workshop and a living. One question to a screen. It saves as you type."},
-    {label:"Daily", type:"panel", cta:"Today", file:"pages/daily.html", title:"Daily",
+    {label:"Daily", type:"panel", cta:"Today", file:"pages/daily.html?b=20261223-1811", title:"Daily",
      desc:"Your line for today, and the two readings you follow."},
-    {label:"Strategy", type:"panel", cta:"See the plan", file:"pages/strategy.html", title:"Strategy",
+    {label:"Strategy", type:"panel", cta:"See the plan", file:"pages/strategy.html?b=20261223-1811", title:"Strategy",
      desc:"The spine, the three things that matter this year, and what happens between now and March. Short on purpose."},
-    {label:"Calendar", type:"panel", cta:"Open the calendar", file:"pages/calendar.html", title:"Calendar",
+    {label:"Calendar", type:"panel", cta:"Open the calendar", file:"pages/calendar.html?b=20261223-1811", title:"Calendar",
      desc:"What you are doing and when. Anything you hand over with a date in it turns up here once it is filed."},
-    {label:"Lyra", type:"panel", cta:"Hand something over", file:"pages/lyra.html", title:"Lyra",
+    {label:"Lyra", type:"panel", cta:"Hand something over", file:"pages/lyra.html?b=20261223-1811", title:"Lyra",
      desc:"Anything you have written. Chapters, notes, everything from ChatGPT. Nothing needs a title and nothing needs tidying first."},
-    {label:"Resources", type:"panel", cta:"Open the library", file:"pages/resources.html", title:"Resources",
+    {label:"Resources", type:"panel", cta:"Open the library", file:"pages/resources.html?b=20261223-1811", title:"Resources",
      desc:"Everything you have handed over, sorted. Open any of it, change it, copy it, or mark it approved for use."},
-    {label:"Inspiration", type:"panel", cta:"Open the board", file:"pages/inspiration.html", title:"Inspiration",
+    {label:"Inspiration", type:"panel", cta:"Open the board", file:"pages/inspiration.html?b=20261223-1811", title:"Inspiration",
      desc:"Links and images worth keeping. Drop them in and it sorts them for you."},
-    {label:"Workshop", type:"panel", cta:"Open the checklist", file:"pages/workshop.html", title:"Workshop",
+    {label:"Workshop", type:"panel", cta:"Open the checklist", file:"pages/workshop.html?b=20261223-1811", title:"Workshop",
      desc:"The first one, in March. Date, room, headcount, the object everyone leaves with, and everything still to decide."},
-    {label:"Booking", type:"panel", cta:"Open the list", file:"pages/booking.html", title:"Where she guests",
+    {label:"Booking", type:"panel", cta:"Open the list", file:"pages/booking.html?b=20261223-1811", title:"Where she guests",
      desc:"Shows, podcasts and channels worth appearing on. Guesting costs nothing and needs no audience of her own."},
-    {label:"Product", type:"panel", cta:"Open the product", file:"pages/product.html", title:"The product",
+    {label:"Product", type:"panel", cta:"Open the product", file:"pages/product.html?b=20261223-1811", title:"The product",
      desc:"The lozenge, the cottage food rules, and everything with a lead time that has to start early."},
-    {label:"Competitors", type:"panel", cta:"Who else is out there", file:"pages/competitors.html", title:"Competitors",
+    {label:"Competitors", type:"panel", cta:"Who else is out there", file:"pages/competitors.html?b=20261223-1811", title:"Competitors",
      desc:"Drop in anyone's website and it keeps a card on them."},{label:"Collaborators",page:"pages/collaborators.html"},
-    {label:"Agreement", type:"panel", cta:"Read it", file:"pages/agreement.html", title:"The Agreement",
+    {label:"Agreement", type:"panel", cta:"Read it", file:"pages/agreement.html?b=20261223-1811", title:"The Agreement",
      desc:"The partnership between you and Jona, clause by clause. Once you agree to sign it, this goes away."},
-    {label:"Help", type:"panel", cta:"Show me how", file:"pages/help.html", title:"Help",
+    {label:"Help", type:"panel", cta:"Show me how", file:"pages/help.html?b=20261223-1811", title:"Help",
      desc:"Where everything lives, and what to do when something looks wrong."}
   ];
   var VERSES_URL = ASSETS + "daily-verses.json";
