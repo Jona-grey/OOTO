@@ -1089,6 +1089,10 @@ try{localStorage.setItem("ooto-me","Leta")}catch(e){}
 
   /* ---------- tabs + card ---------- */
   var tabs=$('sdTabs'),card=$('sdCard'),cta=$('sdCta'),sel=0,btns=[];
+  /* once she has agreed, that tab is gone */
+  try{ if(localStorage.getItem('ooto_hide_tab_agreement')){
+    MENU = MENU.filter(function(m){ return m.label !== 'Agreement'; });
+  } }catch(e){}
   MENU.forEach(function(item,i){
     var b=document.createElement('button');
     b.type='button';b.className='sd-t'+(item.type==='hold'?' hold':'');b.setAttribute('role','tab');var ic=thicIcon(item.label,'sd-ti');if(ic){b.appendChild(ic);b.appendChild(document.createTextNode(item.label))}else b.textContent=item.label;
