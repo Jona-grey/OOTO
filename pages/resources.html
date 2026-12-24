@@ -93,6 +93,11 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
     <button type="button" class="btn plain sm" id="oneSave">Save changes</button>
     <button type="button" class="btn sm" id="oneOk">Approved for use</button>
   </div>
+  <div class="row" style="margin-top:14px;border-top:1px solid #E8E4DC;padding-top:14px">
+    <button type="button" class="btn plain sm" id="oneDel"
+            style="color:#ED1C24;border-color:#ED1C24">Remove this</button>
+    <span class="meta" id="oneDelHint" style="margin-left:10px">It leaves your library. Nothing is destroyed.</span>
+  </div>
   <p class="stat" id="oneStat"></p>
   <div class="note" style="margin-top:20px"><b>Your first words are kept.</b> Changing this never writes over what you originally dropped. That version stays where it is.</div>
 </div>
@@ -128,6 +133,7 @@ function human(n){
 
   function edits(){ try{ return JSON.parse(localStorage.getItem(EDITS)||"{}"); }catch(e){ return {}; } }
   function approved(){ try{ return JSON.parse(localStorage.getItem(OK)||"{}"); }catch(e){ return {}; } }
+  function removedIds(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_removed_v1")||"[]"); }catch(e){ return []; } }
   function setMap(k, id, v){
     var m; try{ m = JSON.parse(localStorage.getItem(k)||"{}"); }catch(e){ m = {}; }
     m[id] = v; try{ localStorage.setItem(k, JSON.stringify(m)); }catch(e){}
@@ -239,6 +245,40 @@ function human(n){
     document.getElementById("oneOk").textContent = now ? "Approved" : "Approved for use";
     stat(now ? "Marked approved for use." : "No longer approved.", now);
     post({key:KEYNAME, kind:"approve", id:current.id, approved:now}).catch(function(){});
+  };
+
+  document.getElementById("oneDel").onclick = function(){
+    if(!current) return;
+    var btn = this;
+    if(btn.getAttribute("data-armed") !== "1"){
+      btn.setAttribute("data-armed","1");
+      btn.textContent = "Tap again to remove";
+      document.getElementById("oneDelHint").textContent = "This takes it out of your library.";
+      setTimeout(function(){
+        if(btn.getAttribute("data-armed") !== "1") return;
+        btn.removeAttribute("data-armed");
+        btn.textContent = "Remove this";
+        document.getElementById("oneDelHint").textContent = "It leaves your library. Nothing is destroyed.";
+      }, 5000);
+      return;
+    }
+    btn.removeAttribute("data-armed");
+    btn.textContent = "Remove this";
+    var id = current.id;
+    stat("Removing\u2026", true);
+    post({key:KEYNAME, kind:"remove", id:id}).then(function(r){
+      if(r && r.ok){
+        try{
+          var gone = JSON.parse(localStorage.getItem("ooto_leta_removed_v1")||"[]");
+          if(gone.indexOf(id) < 0) gone.push(id);
+          localStorage.setItem("ooto_leta_removed_v1", JSON.stringify(gone.slice(-400)));
+        }catch(e){}
+        stat("Removed.", true);
+        setTimeout(function(){ location.reload(); }, 700);
+      } else {
+        stat("Could not remove it. Nothing was changed.", false);
+      }
+    }).catch(function(){ stat("Could not reach the server. Nothing was changed.", false); });
   };
 
   drawFilters(); drawList();
