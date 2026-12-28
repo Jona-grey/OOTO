@@ -835,6 +835,11 @@ function human(n){
   }
 
   var MARKS = {
+    /* the eight, recoloured from the black originals and framed to match */
+    "Reflect":"marks/reflect.png", "Receive":"marks/receive.png",
+    "Revere":"marks/revere.png",   "Realign":"marks/realign.png",
+    "Rewire":"marks/rewire.png",   "Remember":"marks/remember.png",
+    "Remain":"marks/remain.png",   "Rise":"marks/rise.png",
     "The Book":"marks/the-book.png", "Episodes":"marks/episodes.png",
     "Workshops":"marks/workshops.png", "Contemplations":"marks/contemplations.png",
     "Recovery":"marks/recovery.png", "Parenting":"marks/parenting.png",
@@ -843,8 +848,8 @@ function human(n){
     "Admin":"marks/admin.png", "New":"marks/new.png", "Unsorted":"marks/unsorted.png"
   };
   function markFor(s){
-    if(s.art) return s.art;
     if(MARKS[s.name]) return MARKS[s.name];
+    if(s.art) return s.art;
     /* a folder she invented: try a matching file, and if there is none the
        image simply hides itself rather than leaving a broken box */
     return "marks/" + String(s.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") + ".png";
@@ -916,7 +921,7 @@ function human(n){
     $("folderScreen").hidden = false;
     $("fdName").textContent = name;
     var mk = $("fdMark");
-    var src = art || MARKS[name] || "";
+    var src = MARKS[name] || art || "";
     if(src){ mk.src = ART + artPath(src); mk.hidden = false; mk.onerror = function(){ mk.hidden = true; }; }
     else { mk.hidden = true; }
     $("fdRenameBox").hidden = true;
