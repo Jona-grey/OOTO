@@ -828,6 +828,12 @@ function human(n){
 
   /* Each folder has had its own engraving all along. Moving the names into a
      sheet left the art behind, which is why the tiles came up bare. */
+  /* Two of the eight have a space in the filename, and an unencoded space in a
+     URL is a coin toss. Encode each part, leave the slashes alone. */
+  function artPath(f){
+    return String(f).split("/").map(encodeURIComponent).join("/");
+  }
+
   var MARKS = {
     "The Book":"marks/the-book.png", "Episodes":"marks/episodes.png",
     "Workshops":"marks/workshops.png", "Contemplations":"marks/contemplations.png",
@@ -848,7 +854,10 @@ function human(n){
     var b = el("button", "ei");
     b.type = "button";
     var img = document.createElement("img");
-    img.src = ART + markFor(s); img.alt = "";
+    img.src = ART + artPath(markFor(s));
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
     img.onerror = function(){ img.style.display = "none"; };
     b.appendChild(img);
     b.appendChild(el("b", null, s.name));
@@ -908,7 +917,7 @@ function human(n){
     $("fdName").textContent = name;
     var mk = $("fdMark");
     var src = art || MARKS[name] || "";
-    if(src){ mk.src = ART + src; mk.hidden = false; mk.onerror = function(){ mk.hidden = true; }; }
+    if(src){ mk.src = ART + artPath(src); mk.hidden = false; mk.onerror = function(){ mk.hidden = true; }; }
     else { mk.hidden = true; }
     $("fdRenameBox").hidden = true;
     window.scrollTo(0, 0);
