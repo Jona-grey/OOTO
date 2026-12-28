@@ -55,8 +55,17 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 .ei img{width:106px;height:106px;object-fit:contain}
 .ei{color:var(--ink)}
 /* a folder can run to sixty cards; the way out should never be a scroll away */
+/* The way back has to be obvious and always reachable, not a grey whisper */
 #fdBack{position:sticky;top:0;z-index:40;background:#fff;width:100%;text-align:left;
-  padding:12px 0 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  padding:14px 0 14px;border-bottom:1.5px solid var(--line);margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;font-family:inherit;font-size:17px;
+  letter-spacing:0;text-transform:none;color:var(--ink);font-weight:700}
+#fdBack::before{content:"";display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;flex:none;border:1.5px solid var(--ink);border-radius:50%;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15 5 L8 12 L15 19' fill='none' stroke='%231B1A17' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/18px 18px no-repeat}
+#fdBack:hover{color:var(--red)}
+#fdCrumb{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 4px}
 .ei b{font-size:16.5px;font-weight:800;color:var(--ink)}
 .ei i{color:var(--muted)}
 .ei i{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.1em;color:var(--muted)}
@@ -148,7 +157,8 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 
 <!-- ============ ONE FOLDER AT A TIME ============ -->
 <div id="folderScreen" hidden>
-  <button type="button" class="back" id="fdBack">All the folders</button>
+  <button type="button" id="fdBack">All folders</button>
+  <p id="fdCrumb"></p>
   <div class="hero"><img id="fdMark" src="" alt="" hidden><div class="ht">
     <h1 id="fdName" style="font-size:27px"></h1>
     <p class="meta" id="fdCount"></p>
@@ -925,6 +935,7 @@ function human(n){
     $("shelfScreen").hidden = true;
     $("folderScreen").hidden = false;
     $("fdName").textContent = name;
+    $("fdCrumb").textContent = "Resources  \u203a  " + name;
     var mk = $("fdMark");
     var src = MARKS[name] || "";
     if(src){ mk.src = ART + artPath(src); mk.hidden = false; mk.onerror = function(){ mk.hidden = true; }; }
