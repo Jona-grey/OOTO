@@ -113,6 +113,68 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 #idStat{font:600 15px system-ui,-apple-system,sans-serif;color:#55514A;margin:8px 0 0}
 </style>
 
+<!-- ============ THE SHELF: where she lands ============ -->
+<div id="shelfScreen">
+  <label class="lab" for="shQ">Find a phrase</label>
+  <input type="text" id="shQ" placeholder="a word or phrase she wrote" autocomplete="off">
+  <p class="stat" id="shQStat"></p>
+  <div id="shResults" hidden>
+    <div id="shResHead"></div>
+    <div id="shResList"></div>
+    <button type="button" class="btn plain sm" id="shResClear">Clear</button>
+  </div>
+
+  <div id="shBody">
+    <h2>The eight</h2>
+    <p class="sub" style="margin-bottom:0">A tag, not a shelf. A piece lives under what it is, and carries the limb it serves.</p>
+    <div class="eight" id="shEight"></div>
+
+    <h2>Everything, by what it is</h2>
+    <p class="sub" style="margin-bottom:0">Open one and work through it. You never have to look at the whole archive at once.</p>
+    <div class="folders" id="shTypes"></div>
+
+    <div class="row" style="margin-top:4px">
+      <button type="button" class="btn plain sm" id="shAdd">Add a folder</button>
+    </div>
+    <p class="stat" id="shStat"></p>
+  </div>
+</div>
+
+<!-- ============ ONE FOLDER AT A TIME ============ -->
+<div id="folderScreen" hidden>
+  <button type="button" class="back" id="fdBack">All the folders</button>
+  <div class="hero"><img id="fdMark" src="" alt="" hidden><div class="ht">
+    <h1 id="fdName" style="font-size:27px"></h1>
+    <p class="meta" id="fdCount"></p>
+  </div></div>
+
+  <div class="row" style="margin-top:0">
+    <button type="button" class="btn plain sm" id="fdRename">Rename this folder</button>
+  </div>
+  <div id="fdRenameBox" hidden style="margin-top:12px">
+    <label class="lab" for="fdNewName">What should it be called?</label>
+    <input type="text" id="fdNewName" autocomplete="off">
+    <div class="row">
+      <button type="button" class="btn red sm" id="fdRenameGo">Rename it</button>
+      <button type="button" class="btn plain sm" id="fdRenameNo">Never mind</button>
+    </div>
+    <p class="sub" style="font-size:16px;margin-top:8px">Everything already filed here follows the new name. Nothing is lost.</p>
+  </div>
+
+  <label class="lab">Order</label>
+  <div id="fdOrder"></div>
+
+  <div id="fdDupes" hidden>
+    <h2>Looks like the same thing</h2>
+    <p class="sub" style="margin-bottom:0">Pick the version to keep. The rest fold into it, under one entry.</p>
+    <div id="fdDupeList"></div>
+  </div>
+
+  <div id="fdList"></div>
+  <p class="stat" id="fdStat"></p>
+</div>
+
+<div id="oldBits" hidden>
 <div id="idWrap">
   <div id="idHead"><h2>Sitting untouched</h2><span id="idCount"></span></div>
   <p class="sub" style="margin-bottom:0">Filed over a week ago and not opened since. Use it, park it for a month, or mark it done with.</p>
@@ -136,6 +198,8 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 
 <div id="filters"></div>
 <div id="list"></div>
+</div>
+
 
 <div id="one" hidden>
   <button type="button" class="back" id="oneBack">All of it</button>
@@ -699,6 +763,406 @@ function human(n){
   else load();
   (window.OOTO_LOADERS = window.OOTO_LOADERS || []).push(load);
   setInterval(load, 120000);
+})();
+</script>
+<script>
+/* ============================================================
+   THE LIBRARY, her way round it.
+   One folder at a time, counts on everything, merging in her hands.
+   ============================================================ */
+(function(){
+  var EP = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
+  var ART = "https://jona-grey.github.io/OOTO/";
+
+  function who(){
+    if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_WHO;
+    try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; }
+  }
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(txt != null) n.textContent = txt;
+    return n;
+  }
+  function say(where, msg, good){
+    var n = $(where); if(!n) return;
+    n.textContent = msg || "";
+    n.className = "stat" + (good ? " good" : "");
+  }
+  function get(q){
+    var w = who();
+    if(!w.token) return Promise.reject(new Error("nosignin"));
+    return fetch(EP + "?" + q + "&cred=" + encodeURIComponent(w.token))
+      .then(function(r){ return r.json(); });
+  }
+  function post(body){
+    var w = who();
+    body.cred = w.token || "";
+    body.who = (w.given || w.name || "").split(" ")[0] || "";
+    return fetch(EP, {method:"POST", body:JSON.stringify(body)})
+      .then(function(r){ return r.json(); });
+  }
+
+  var state = {folder:null, order:"newest", shelves:[]};
+
+  /* ---------------- the shelf ---------------- */
+
+  function tile(s){
+    var b = el("button", "ei");
+    b.type = "button";
+    if(s.art){
+      var img = document.createElement("img");
+      img.src = ART + s.art; img.alt = "";
+      b.appendChild(img);
+    }
+    b.appendChild(el("b", null, s.name));
+    var line = s.count === 0 ? "empty"
+             : s.count + (s.count === 1 ? " piece" : " pieces");
+    b.appendChild(el("i", null, line));
+    if(s.unsure) b.appendChild(el("i", null, s.unsure + " to check"));
+    if(s.count && s.looked) b.appendChild(el("i", null, s.looked + " seen"));
+    b.onclick = function(){ openFolder(s.name, s.art); };
+    return b;
+  }
+
+  function drawShelf(){
+    say("shStat", "Counting\u2026");
+    get("action=shelf").then(function(r){
+      if(!r.ok) throw new Error(r.error || "no");
+      state.shelves = r.shelves || [];
+      var eight = $("shEight"), types = $("shTypes");
+      eight.innerHTML = ""; types.innerHTML = "";
+      var total = 0, unsure = 0;
+      state.shelves.forEach(function(s){
+        total += s.count; unsure += (s.unsure || 0);
+        (s.kind === "initiation" ? eight : types).appendChild(tile(s));
+      });
+      say("shStat", total + " pieces in all" + (unsure ? ", " + unsure + " worth a look" : ""), !unsure);
+    }).catch(function(e){
+      if(String(e.message) === "nosignin"){
+        say("shStat", "Cannot load until you are signed in on this device.");
+      } else {
+        say("shStat", "Could not reach the library. Nothing is lost; try again in a moment.");
+      }
+    });
+  }
+
+  /* ---------------- inside one folder ---------------- */
+
+  var ORDERS = [["newest","Newest"],["oldest","Oldest"],["longest","Longest"],["unsure","Check these first"]];
+
+  function drawOrder(){
+    var box = $("fdOrder"); box.innerHTML = "";
+    ORDERS.forEach(function(o){
+      var b = el("button", "pill" + (state.order === o[0] ? " on" : ""), o[1]);
+      b.type = "button";
+      b.onclick = function(){ state.order = o[0]; drawOrder(); drawFolder(); };
+      box.appendChild(b);
+    });
+  }
+
+  function openFolder(name, art){
+    state.folder = name;
+    $("shelfScreen").hidden = true;
+    $("folderScreen").hidden = false;
+    $("fdName").textContent = name;
+    var mk = $("fdMark");
+    if(art){ mk.src = ART + art; mk.hidden = false; } else { mk.hidden = true; }
+    $("fdRenameBox").hidden = true;
+    window.scrollTo(0, 0);
+    drawOrder();
+    drawFolder();
+    drawDupes();
+  }
+
+  function itemCard(it){
+    var c = el("div", "card" + (it.unsure ? " gold" : ""));
+    var h = el("h3", null, it.title || "Untitled");
+    c.appendChild(h);
+
+    var bits = [];
+    if(it.when) bits.push(String(it.when).slice(0,10));
+    if(it.characters) bits.push(Math.round(it.characters/1000 * 10)/10 + "k characters");
+    if(it.initiation) bits.push(it.initiation);
+    if(it.unsure) bits.push("not sure this is the right folder");
+    if(it.seen) bits.push("you have seen this");
+    c.appendChild(el("p", "meta", bits.join("  \u00b7  ")));
+
+    if(it.excerpt) c.appendChild(el("p", null, it.excerpt + "\u2026"));
+
+    var row = el("div", "row");
+
+    var open = el("button", "btn plain sm", "Read it");
+    open.type = "button";
+    open.onclick = function(){ expand(c, it, open); };
+    row.appendChild(open);
+
+    var move = el("select");
+    move.style.cssText = "min-height:44px;font:inherit;font-size:15px;border:1.5px solid #E8E4DC;border-radius:6px;padding:8px";
+    var first = el("option", null, "Move to\u2026"); first.value = ""; move.appendChild(first);
+    state.shelves.forEach(function(s){
+      if(s.kind === "initiation") return;
+      if(s.name === state.folder) return;
+      var o = el("option", null, s.name); o.value = s.name; move.appendChild(o);
+    });
+    move.onchange = function(){
+      if(!move.value) return;
+      var to = move.value;
+      move.disabled = true;
+      post({kind:"sort", id:it.id, folder:to, initiation:it.initiation || "", title:it.title || ""})
+        .then(function(r){
+          if(r.ok){ c.style.opacity = ".35"; say("fdStat", "Moved to " + to + ".", true); setTimeout(refresh, 700); }
+          else { say("fdStat", r.error || "That did not go through."); move.disabled = false; }
+        })
+        .catch(function(){ say("fdStat", "Could not reach the library. Nothing changed."); move.disabled = false; });
+    };
+    row.appendChild(move);
+
+    var lim = el("select");
+    lim.style.cssText = move.style.cssText;
+    var l0 = el("option", null, it.initiation ? it.initiation : "No limb"); l0.value = ""; lim.appendChild(l0);
+    state.shelves.forEach(function(s){
+      if(s.kind !== "initiation") return;
+      if(s.name === it.initiation) return;
+      var o = el("option", null, s.name); o.value = s.name; lim.appendChild(o);
+    });
+    lim.onchange = function(){
+      lim.disabled = true;
+      post({kind:"sort", id:it.id, folder:state.folder, initiation:lim.value, title:it.title || ""})
+        .then(function(r){
+          if(r.ok){ say("fdStat", lim.value ? "Tagged " + lim.value + "." : "Limb cleared.", true); setTimeout(refresh, 700); }
+          else { say("fdStat", r.error || "That did not go through."); lim.disabled = false; }
+        })
+        .catch(function(){ say("fdStat", "Could not reach the library."); lim.disabled = false; });
+    };
+    row.appendChild(lim);
+
+    var no = el("button", "btn plain sm", "Not keeping this");
+    no.type = "button";
+    no.style.cssText = "color:#ED1C24;border-color:#ED1C24";
+    var armed = false;
+    no.onclick = function(){
+      if(!armed){ armed = true; no.textContent = "Tap again to drop it"; return; }
+      no.disabled = true;
+      post({kind:"reject", id:it.id, reason:"not keeping"})
+        .then(function(r){
+          if(r.ok){ c.style.opacity = ".35"; say("fdStat", "Dropped. It leaves the shelf; nothing is destroyed.", true); setTimeout(refresh, 700); }
+          else { say("fdStat", r.error || "That did not go through."); no.disabled = false; }
+        })
+        .catch(function(){ say("fdStat", "Could not reach the library."); no.disabled = false; });
+    };
+    row.appendChild(no);
+
+    c.appendChild(row);
+    return c;
+  }
+
+  function expand(card, it, btn){
+    if(card.querySelector(".fullText")){
+      card.querySelector(".fullText").remove();
+      btn.textContent = "Read it";
+      return;
+    }
+    btn.textContent = "Loading\u2026"; btn.disabled = true;
+    get("action=drops&full=1").then(function(r){
+      btn.disabled = false; btn.textContent = "Close it";
+      var mine = (r.drops || []).filter(function(d){ return d.id === it.id; })[0];
+      var box = el("div", "fullText");
+      box.style.cssText = "margin-top:12px;border-top:1px solid #E8E4DC;padding-top:12px";
+      var ta = document.createElement("textarea");
+      ta.style.minHeight = "260px";
+      ta.value = mine ? (mine.text || "") : "(could not load the text)";
+      box.appendChild(ta);
+      var r2 = el("div", "row");
+      var cp = el("button", "btn plain sm", "Copy it"); cp.type = "button";
+      cp.onclick = function(){
+        ta.select();
+        try{ document.execCommand("copy"); cp.textContent = "Copied"; }catch(e){ cp.textContent = "Select and copy"; }
+        setTimeout(function(){ cp.textContent = "Copy it"; }, 1600);
+      };
+      r2.appendChild(cp);
+      box.appendChild(r2);
+      card.appendChild(box);
+      post({kind:"seen", id:it.id}).catch(function(){});
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = "Read it";
+      say("fdStat", "Could not load that one.");
+    });
+  }
+
+  function drawFolder(){
+    var list = $("fdList");
+    list.innerHTML = "";
+    say("fdStat", "Opening\u2026");
+    get("action=folder&folder=" + encodeURIComponent(state.folder) + "&order=" + state.order)
+      .then(function(r){
+        if(!r.ok) throw new Error(r.error || "no");
+        $("fdCount").textContent = r.count + (r.count === 1 ? " piece" : " pieces") +
+          (r.looked ? "   \u00b7   " + r.looked + " you have been through" : "");
+        if(!r.count){
+          list.appendChild(el("p", "empty", "Nothing in here yet."));
+          say("fdStat", "");
+          return;
+        }
+        r.items.forEach(function(it){ list.appendChild(itemCard(it)); });
+        say("fdStat", "");
+      })
+      .catch(function(e){
+        say("fdStat", String(e.message) === "nosignin"
+          ? "Cannot load until you are signed in on this device."
+          : "Could not open that folder.");
+      });
+  }
+
+  function drawDupes(){
+    var wrap = $("fdDupes"), list = $("fdDupeList");
+    list.innerHTML = ""; wrap.hidden = true;
+    get("action=clusters&folder=" + encodeURIComponent(state.folder)).then(function(r){
+      if(!r.ok || !r.clusters || !r.clusters.length) return;
+      wrap.hidden = false;
+      r.clusters.forEach(function(group){
+        var c = el("div", "card red");
+        c.appendChild(el("h3", null, group.length + " that look alike"));
+        var picked = group[0].id;
+        group.forEach(function(g){
+          var line = el("label");
+          line.style.cssText = "display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer";
+          var radio = document.createElement("input");
+          radio.type = "radio"; radio.name = "keep_" + group[0].id; radio.value = g.id;
+          radio.checked = g.id === picked;
+          radio.style.marginTop = "6px";
+          radio.onchange = function(){ picked = g.id; };
+          var t = el("div");
+          t.appendChild(el("b", null, g.title || "Untitled"));
+          t.appendChild(el("p", "meta", String(g.when).slice(0,10) + "  \u00b7  " +
+            Math.round(g.characters/1000 * 10)/10 + "k characters"));
+          if(g.excerpt) t.appendChild(el("p", null, g.excerpt + "\u2026"));
+          line.appendChild(radio); line.appendChild(t);
+          c.appendChild(line);
+        });
+        var row = el("div", "row");
+        var go = el("button", "btn red sm", "Keep the ticked one, fold in the rest");
+        go.type = "button";
+        go.onclick = function(){
+          go.disabled = true;
+          var others = group.map(function(g){ return g.id; }).filter(function(x){ return x !== picked; });
+          post({kind:"merge", keep:picked, others:others})
+            .then(function(res){
+              if(res.ok){ c.style.opacity = ".35"; say("fdStat", "Merged into one.", true); setTimeout(refresh, 800); }
+              else { say("fdStat", res.error || "That did not go through."); go.disabled = false; }
+            })
+            .catch(function(){ say("fdStat", "Could not reach the library. Nothing changed."); go.disabled = false; });
+        };
+        row.appendChild(go);
+        var skip = el("button", "btn plain sm", "They are different, leave them");
+        skip.type = "button";
+        skip.onclick = function(){ c.remove(); if(!list.children.length) wrap.hidden = true; };
+        row.appendChild(skip);
+        c.appendChild(row);
+        list.appendChild(c);
+      });
+    }).catch(function(){});
+  }
+
+  function refresh(){ drawFolder(); drawDupes(); }
+
+  /* ---------------- renaming ---------------- */
+
+  $("fdRename").onclick = function(){
+    var box = $("fdRenameBox");
+    box.hidden = !box.hidden;
+    if(!box.hidden){ $("fdNewName").value = state.folder; $("fdNewName").focus(); }
+  };
+  $("fdRenameNo").onclick = function(){ $("fdRenameBox").hidden = true; };
+  $("fdRenameGo").onclick = function(){
+    var to = ($("fdNewName").value || "").trim();
+    if(!to){ say("fdStat", "Give it a name first."); return; }
+    if(to === state.folder){ $("fdRenameBox").hidden = true; return; }
+    $("fdRenameGo").disabled = true;
+    post({kind:"renamefolder", from:state.folder, to:to})
+      .then(function(r){
+        $("fdRenameGo").disabled = false;
+        if(r.ok){
+          say("fdStat", "Renamed. " + (r.moved || 0) + " moved across.", true);
+          state.folder = to;
+          $("fdName").textContent = to;
+          $("fdRenameBox").hidden = true;
+          drawShelf();
+          refresh();
+        } else {
+          say("fdStat", r.exists ? "There is already a folder called " + to + "." : (r.error || "Could not rename it."));
+        }
+      })
+      .catch(function(){ $("fdRenameGo").disabled = false; say("fdStat", "Could not reach the library."); });
+  };
+
+  $("shAdd").onclick = function(){
+    var name = window.prompt("What is the folder called?");
+    if(!name) return;
+    post({kind:"addfolder", name:name.trim(), folderkind:"type"})
+      .then(function(r){
+        if(r.ok){ say("shStat", "Added " + r.added + ".", true); drawShelf(); }
+        else say("shStat", r.exists ? "Already there." : (r.error || "Could not add it."));
+      })
+      .catch(function(){ say("shStat", "Could not reach the library."); });
+  };
+
+  $("fdBack").onclick = function(){
+    $("folderScreen").hidden = true;
+    $("shelfScreen").hidden = false;
+    window.scrollTo(0, 0);
+    drawShelf();
+  };
+
+  /* ---------------- search ---------------- */
+
+  var timer = null;
+  $("shQ").oninput = function(){
+    var q = ($("shQ").value || "").trim();
+    clearTimeout(timer);
+    if(q.length < 2){
+      $("shResults").hidden = true;
+      $("shBody").hidden = false;
+      say("shQStat", "");
+      return;
+    }
+    say("shQStat", "Looking\u2026");
+    timer = setTimeout(function(){
+      get("action=search&q=" + encodeURIComponent(q) + "&limit=40").then(function(r){
+        if(!r.ok) throw new Error("no");
+        $("shResults").hidden = false;
+        $("shBody").hidden = true;
+        $("shResHead").innerHTML = "";
+        $("shResHead").appendChild(el("h2", null,
+          r.hits.length ? r.hits.length + (r.hits.length === 1 ? " match" : " matches") : "Nothing found"));
+        var list = $("shResList"); list.innerHTML = "";
+        r.hits.forEach(function(h){
+          var c = el("div", "card");
+          c.appendChild(el("h3", null, h.title || "Untitled"));
+          c.appendChild(el("p", "meta", (h.folder || "Unsorted") + (h.initiation ? "  \u00b7  " + h.initiation : "")));
+          c.appendChild(el("p", null, "\u2026" + h.around + "\u2026"));
+          var b = el("button", "btn plain sm", "Open " + (h.folder || "Unsorted"));
+          b.type = "button";
+          b.onclick = function(){
+            var sh = state.shelves.filter(function(s){ return s.name === h.folder; })[0];
+            $("shResults").hidden = true; $("shBody").hidden = false; $("shQ").value = "";
+            openFolder(h.folder || "Unsorted", sh ? sh.art : "");
+          };
+          c.appendChild(b);
+          list.appendChild(c);
+        });
+        say("shQStat", "");
+      }).catch(function(){ say("shQStat", "Could not search just now."); });
+    }, 350);
+  };
+  $("shResClear").onclick = function(){
+    $("shQ").value = ""; $("shResults").hidden = true; $("shBody").hidden = false; say("shQStat", "");
+  };
+
+  (window.OOTO_LOADERS = window.OOTO_LOADERS || []).push(drawShelf);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", drawShelf);
+  else drawShelf();
 })();
 </script>
 </body></html>
