@@ -46,17 +46,30 @@ Test user: Leta's Gmail.
 - Quotes are attributed "— Leta Lucy".
 
 ## Artwork
-Two families, both his, both brand red:
-- **Marks** — `marks/*.png`, one per tab.
-- **Engravings** — the eight initiations at root (ARMOR, CANDLE, MIRROR, MOON,
-  OCTOPUS, OCTOSEAL, STONE FEATHER, WATER BOWL) plus `folders/*.svg`.
-- `lyra.svg` and `tools.svg` were uploaded black; recoloured red here. Originals
-  kept as `lyra-source.svg` and `tools-source.svg`.
-- `tools-filled.png` is the tools mark with a white plate behind the line work.
 
-The eight initiations map to engravings: Reflect=Mirror, Receive=Water Bowl,
-Revere=Candle, Realign=Stone Feather, Rewire=Octopus, Remember=Moon,
+Four sets exist. **Only `marks/` is used.** Checked 28 Dec 2026 by reading the
+files, after an earlier version of this note got it wrong.
+
+| Set | What | Colour | Used? |
+|---|---|---|---|
+| `marks/*.png` | 24 illustrated marks, 320px, transparent | red | **Yes** - dropdown nav and folder tiles |
+| `icons/*.svg` | 24 simple line icons, 100 KB for the lot | red | No |
+| `folders/*.svg` | 13 detailed engravings, 5.4 MB for the lot | **black** | No |
+| root SVGs | the eight initiations | **black** | No - source material only |
+
+The eight initiations map to the root engravings: Reflect=Mirror, Receive=Water
+Bowl, Revere=Candle, Realign=Stone Feather, Rewire=Octopus, Remember=Moon,
 Remain=Armor, Rise=Octoseal.
+
+Also at root: `lyra.svg` and `tools.svg` were uploaded black and recoloured red
+here, originals kept as `lyra-source.svg` and `tools-source.svg`.
+`tools-filled.png` is the tools mark with a white plate behind the line work.
+
+**Decision, 28 Dec 2026:** folder tiles use `marks/` and nothing else. A folder
+with no mark of its own shows no art rather than borrowing another folder's.
+Thirteen type folders have a mark. **The eight initiations do not, and are blank
+until their marks are made** - see `MAKING-THE-MARKS.md` for the measured house
+style, the prompt shape, the ChatGPT workflow and the post-processing.
 
 ## Gotchas that cost time
 - **GitHub Pages caches.** Bump the `?b=` or `?v=` stamp after changing assets.
