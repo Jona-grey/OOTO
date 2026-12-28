@@ -210,7 +210,33 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
       return {email:o.email, name:o.name||"", given:o.given_name||"", sub:o.sub, token:jwt};
     }catch(e){ return null; }
   }
+  /* Google's sign-in lasts an hour and cannot be quietly refreshed in an app
+     launched from the home screen, which is why she was asked again every time.
+     Trade it once for a key of our own that lasts months. */
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
+  function keepSignedIn(who){
+    if(!who || !who.token) return Promise.resolve(who);
+    if(String(who.token).indexOf("ooto1.") === 0) return Promise.resolve(who);
+    return fetch(ENDPOINT, {method:"POST", body:JSON.stringify({
+        key:"ooto-leta", kind:"signin", cred:who.token, given:who.given || ""
+      })})
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        if(r && r.ok && r.session){ who.token = r.session; who.lasts = r.expires; }
+        return who;
+      })
+      .catch(function(){ return who; });   /* no worse than before if it fails */
+  }
+
   function enter(who){
+    if(who){
+      keepSignedIn(who).then(function(w){ finish(w); });
+      return;
+    }
+    finish(null);
+  }
+
+  function finish(who){
     if(who){
       try{ localStorage.setItem(WHO, JSON.stringify(who)); }catch(e){}
       try{ if(window.parent && window.parent !== window) window.parent.postMessage({ooto:"save", who:who}, "*"); }catch(e){}
@@ -358,8 +384,10 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
       google.accounts.id.prompt();     /* with an live Google session this returns without any UI */
     }catch(e){}
   }
+  function ours(w){ return w && String(w.token||"").indexOf("ooto1.") === 0; }
   function schedule(){
     var who = read(); if(!who) return;
+    if(ours(who)) return;          /* our own key lasts months; nothing to renew */
     var exp = expiryOf(who); if(!exp) return;
     var wait = exp - Date.now() - EARLY;
     clearTimeout(timer);
@@ -371,9 +399,31 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
   document.addEventListener("visibilitychange", function(){
     if(document.visibilityState !== "visible") return;
     var who = read(); if(!who) return;
+    if(ours(who)) return;
     var exp = expiryOf(who);
     if(exp && exp - Date.now() < EARLY) renew();
   });
+
+  /* Already signed in with a Google token from before this change: trade it in
+     now, while it is still good, so this is the last time they are asked. */
+  (function tradeUp(){
+    var w = read();
+    if(!w || !w.token || ours(w)) return;
+    var exp = expiryOf(w);
+    if(exp && exp < Date.now()) return;        /* too late; they sign in once more */
+    fetch("https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec",
+      {method:"POST", body:JSON.stringify({key:"ooto-leta", kind:"signin", cred:w.token, given:w.given||""})})
+      .then(function(r){ return r.json(); })
+      .then(function(r){
+        if(!r || !r.ok || !r.session) return;
+        var cur = read() || {};
+        cur.token = r.session; cur.lasts = r.expires;
+        try{ localStorage.setItem(WHO, JSON.stringify(cur)); }catch(e){}
+        try{ if(window.parent && window.parent !== window) window.parent.postMessage({ooto:"save", who:cur}, "*"); }catch(e){}
+        clearTimeout(timer);
+      })
+      .catch(function(){});
+  })();
 
   if(read()) schedule();
 
@@ -422,7 +472,7 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
 </script>
 <script>
 /* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
-window.OOTO_BUILD = "20261227-2115";
+window.OOTO_BUILD = "20261227-2340";
 </script>
 <script>
 /* OOTO: the thic sign-in is gone. The shell still wants to know who is looking.
@@ -2286,7 +2336,7 @@ html.ooto-tour-on #czFab,html.ooto-tour-on .cz-fab{visibility:hidden!important}
     item('Show the calendar intro',function(){try{window.suplayOpenSection&&window.suplayOpenSection('calendar')}catch(e){}var n=0,ok=false;function ack(e){if(e&&e.data&&e.data.thic==='caltour-ok'){ok=true;removeEventListener('message',ack)}}addEventListener('message',ack);(function go(){n++;var f=document.getElementById('sdFrame');var tt=document.getElementById('sdPanelTitle');if(f&&f.contentWindow&&tt&&/calendar/i.test(tt.textContent||'')&&n>3)f.contentWindow.postMessage({thic:'caltour'},'*');if(!ok&&n<30)setTimeout(go,400);else removeEventListener('message',ack)})()},null);
     item('Show the HUD intro again',function(){var hud=$('sdHud');if(hud&&hud.classList.contains('off'))$('sdHudToggle').click();setTimeout(function(){if(window.__thicHudTour)__thicHudTour()},300)},null);
     item('Switch to another person',function(){try{localStorage.removeItem('ooto_leta_who_v1')}catch(e){}try{window.parent&&window.parent!==window&&window.parent.postMessage({ooto:"clear"},"*")}catch(e){}try{localStorage.removeItem('ooto-me')}catch(e){}try{localStorage.setItem('ooto-switch','1')}catch(e){}try{window.google&&google.accounts&&google.accounts.id&&google.accounts.id.disableAutoSelect()}catch(e){}setTimeout(function(){location.reload()},250)},null);
-    item('Sign out',function(){(window.thicAuthCall?thicAuthCall({op:'signout'}):Promise.resolve()).catch(function(){}).then(function(){try{localStorage.removeItem('ooto_leta_who_v1')}catch(e){}try{window.parent&&window.parent!==window&&window.parent.postMessage({ooto:"clear"},"*")}catch(e){}try{localStorage.removeItem('ooto-me')}catch(e){}try{localStorage.removeItem('ooto-auth')}catch(e){}try{localStorage.setItem('ooto-switch','1')}catch(e){}try{window.google&&google.accounts&&google.accounts.id&&google.accounts.id.disableAutoSelect()}catch(e){}setTimeout(function(){location.reload()},250)})},null)}
+    item('Sign out',function(){var tk='';try{tk=(JSON.parse(localStorage.getItem('ooto_leta_who_v1')||'null')||{}).token||''}catch(e){}var bye=tk.indexOf('ooto1.')===0?fetch("https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec",{method:'POST',body:JSON.stringify({key:'ooto-leta',kind:'signout',cred:tk})}).catch(function(){}):Promise.resolve();bye.then(function(){return window.thicAuthCall?thicAuthCall({op:'signout'}):Promise.resolve()}).catch(function(){}).then(function(){try{localStorage.removeItem('ooto_leta_who_v1')}catch(e){}try{window.parent&&window.parent!==window&&window.parent.postMessage({ooto:"clear"},"*")}catch(e){}try{localStorage.removeItem('ooto-me')}catch(e){}try{localStorage.removeItem('ooto-auth')}catch(e){}try{localStorage.setItem('ooto-switch','1')}catch(e){}try{window.google&&google.accounts&&google.accounts.id&&google.accounts.id.disableAutoSelect()}catch(e){}setTimeout(function(){location.reload()},250)})},null)}
   function place(){var r=mark.getBoundingClientRect();pop.style.left=Math.max(10,r.left-4)+'px';pop.style.top=(r.bottom+12)+'px'}
   function open(){draw(0);place();pop.hidden=false;mark.setAttribute('aria-expanded','true');
     if(canApprove&&window.thicAuthPending)thicAuthPending().then(function(l){if(!pop.hidden&&l.length){draw(l.length);place()}}).catch(function(){})}
