@@ -159,11 +159,49 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 </div>
 </div>
 <script>
+/* On iPhone this page sits inside the dashboard, inside the Squarespace page, and
+   Safari can hide its storage from it. The dashboard holds the sign-in, so ask it. */
+(function(){
+  var ORIGIN = "https://jona-grey.github.io";
+  window.OOTO_LOADERS = window.OOTO_LOADERS || [];
+  window.OOTO_RELOAD_ALL = function(){
+    (window.OOTO_LOADERS || []).forEach(function(fn){ try{ fn(); }catch(e){} });
+  };
+  var have = null;
+  try{ have = JSON.parse(localStorage.getItem("ooto_leta_who_v1") || "null"); }catch(e){}
+  if(have && have.token){ window.OOTO_WHO = have; return; }
+  window.addEventListener("message", function(ev){
+    if(ev.origin !== ORIGIN) return;
+    var m = ev.data;
+    if(!m || m.ooto !== "who" || !m.who || !m.who.token) return;
+    window.OOTO_WHO = m.who;
+    try{ localStorage.setItem("ooto_leta_who_v1", JSON.stringify(m.who)); }catch(e){}
+    window.OOTO_RELOAD_ALL();
+  });
+  try{ if(window.parent && window.parent !== window) window.parent.postMessage({ooto:"who?"}, ORIGIN); }catch(e){}
+})();
+</script>
+<script>
+/* A blank section with no explanation is how this looked broken. Say it plainly. */
+function nosignin(wrapId, heading){
+  var wrap = document.getElementById(wrapId);
+  if(!wrap) return;
+  wrap.hidden = false;
+  wrap.style.display = "";
+  if(!wrap.querySelector(".nosig")){
+    var p = document.createElement("p");
+    p.className = "stat nosig";
+    p.textContent = heading + " cannot load until you are signed in on this device. Open the menu and choose Sign out, then sign in again.";
+    wrap.appendChild(p);
+  }
+}
+</script>
+<script>
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
 var KEYNAME  = "ooto-leta";
 var LOG      = "ooto_leta_drops_v1";
 var QUEUE    = "ooto_leta_pending_v1";
-function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
+function who(){ if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_WHO; try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
 function readS(k){ try{ return JSON.parse(localStorage.getItem(k)||"[]"); }catch(e){ return []; } }
 function writeS(k,a){ try{ localStorage.setItem(k, JSON.stringify(a.slice(0,400))); }catch(e){} }
 function post(body){
@@ -470,7 +508,7 @@ function human(n){
     "The Book","Episodes","Workshops","Contemplations","Recovery","Parenting",
     "Ceremony","Products","Voice","Business","Admin","New"];
 
-  function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
+  function who(){ if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_WHO; try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
   function post(b){ b.key = KEY;
     return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify(b)}).then(function(r){ return r.json(); }); }
@@ -552,7 +590,7 @@ function human(n){
 
   function load(){
     var w = who();
-    if(!w || !w.token) return;
+    if(!w || !w.token){ nosignin("rvWrap", "Needs your eye"); return; }
     fetch(EP + "?action=pending&cred=" + encodeURIComponent(w.token))
       .then(function(r){ return r.json(); })
       .then(function(r){
@@ -571,6 +609,7 @@ function human(n){
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
   else load();
+  (window.OOTO_LOADERS = window.OOTO_LOADERS || []).push(load);
   setInterval(load, 60000);
 })();
 </script>
@@ -580,7 +619,7 @@ function human(n){
   var EP = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
   var KEY = "ooto-leta", PARK = "ooto_leta_parked_v1";
 
-  function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
+  function who(){ if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_WHO; try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
   function post(b){ b.key = KEY;
     return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify(b)}).then(function(r){ return r.json(); }); }
@@ -632,7 +671,7 @@ function human(n){
   }
 
   function load(){
-    var w = who(); if(!w || !w.token) return;
+    var w = who(); if(!w || !w.token){ nosignin("idWrap", "Sitting untouched"); return; }
     fetch(EP + "?action=idle&days=7&cred=" + encodeURIComponent(w.token))
       .then(function(r){ return r.json(); })
       .then(function(r){
@@ -658,6 +697,7 @@ function human(n){
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
   else load();
+  (window.OOTO_LOADERS = window.OOTO_LOADERS || []).push(load);
   setInterval(load, 120000);
 })();
 </script>

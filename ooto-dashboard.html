@@ -237,6 +237,17 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
   }
   window.OOTO_TELL_PARENT = tellParent;
 
+  /* The inner pages (Resources and friends) live one frame deeper and on iPhone
+     cannot always read the sign-in themselves. They ask; this answers. */
+  window.addEventListener("message", function(ev){
+    try{ if(ev.origin !== "https://jona-grey.github.io") return; }catch(e){ return; }
+    var m = ev.data;
+    if(!m || m.ooto !== "who?") return;
+    if(!ev.source || ev.source === window) return;
+    var mine = read();
+    try{ ev.source.postMessage({ooto:"who", who:mine || null}, "https://jona-grey.github.io"); }catch(e){}
+  });
+
   if(read()){ tellParent({ooto:"save", who:read()}); return; }   /* already signed in here */
 
   var framed = false;
@@ -411,7 +422,7 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
 </script>
 <script>
 /* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
-window.OOTO_BUILD = "20261224-0900";
+window.OOTO_BUILD = "20261227-2115";
 </script>
 <script>
 /* OOTO: the thic sign-in is gone. The shell still wants to know who is looking.

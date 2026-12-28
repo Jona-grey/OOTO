@@ -71,9 +71,32 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 </div>
 
 <script>
+/* On iPhone this page sits inside the dashboard, inside the Squarespace page, and
+   Safari can hide its storage from it. The dashboard holds the sign-in, so ask it. */
+(function(){
+  var ORIGIN = "https://jona-grey.github.io";
+  window.OOTO_LOADERS = window.OOTO_LOADERS || [];
+  window.OOTO_RELOAD_ALL = function(){
+    (window.OOTO_LOADERS || []).forEach(function(fn){ try{ fn(); }catch(e){} });
+  };
+  var have = null;
+  try{ have = JSON.parse(localStorage.getItem("ooto_leta_who_v1") || "null"); }catch(e){}
+  if(have && have.token){ window.OOTO_WHO = have; return; }
+  window.addEventListener("message", function(ev){
+    if(ev.origin !== ORIGIN) return;
+    var m = ev.data;
+    if(!m || m.ooto !== "who" || !m.who || !m.who.token) return;
+    window.OOTO_WHO = m.who;
+    try{ localStorage.setItem("ooto_leta_who_v1", JSON.stringify(m.who)); }catch(e){}
+    window.OOTO_RELOAD_ALL();
+  });
+  try{ if(window.parent && window.parent !== window) window.parent.postMessage({ooto:"who?"}, ORIGIN); }catch(e){}
+})();
+</script>
+<script>
 var ENDPOINT = "https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";
 var KEYNAME = "ooto-leta";
-function who(){ try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
+function who(){ if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_WHO; try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
 
 (function(){
   var K = "ooto_competitors_v1";

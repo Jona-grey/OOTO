@@ -1,6 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>/* Dec 9: sign-in inside each tab: every call to the Google script carries the session; names come from the account */
+<head><script>
+/* On iPhone this page sits inside the dashboard, inside the Squarespace page, and
+   Safari can hide its storage from it. The dashboard holds the sign-in, so ask it. */
+(function(){
+  var ORIGIN = "https://jona-grey.github.io";
+  window.OOTO_LOADERS = window.OOTO_LOADERS || [];
+  window.OOTO_RELOAD_ALL = function(){
+    (window.OOTO_LOADERS || []).forEach(function(fn){ try{ fn(); }catch(e){} });
+  };
+  var have = null;
+  try{ have = JSON.parse(localStorage.getItem("ooto_leta_who_v1") || "null"); }catch(e){}
+  if(have && have.token){ window.OOTO_WHO = have; return; }
+  window.addEventListener("message", function(ev){
+    if(ev.origin !== ORIGIN) return;
+    var m = ev.data;
+    if(!m || m.ooto !== "who" || !m.who || !m.who.token) return;
+    window.OOTO_WHO = m.who;
+    try{ localStorage.setItem("ooto_leta_who_v1", JSON.stringify(m.who)); }catch(e){}
+    window.OOTO_RELOAD_ALL();
+  });
+  try{ if(window.parent && window.parent !== window) window.parent.postMessage({ooto:"who?"}, ORIGIN); }catch(e){}
+})();
+</script>
+<script>/* Dec 9: sign-in inside each tab: every call to the Google script carries the session; names come from the account */
 (function(){var F=window.fetch;function A(){try{var a=JSON.parse(localStorage.getItem('ooto-auth')||'null');if(a&&a.exp>Date.now())return a}catch(e){}return null}
   window.fetch=function(u,o){var s=String(u&&u.url||u),a=A();
     if(a&&s.indexOf('script.google.com/macros')>-1){
@@ -146,7 +169,7 @@ var KEEP=(function(){var K='ooto-keep-collaborators.html',st={},getters=[],t=nul
   var SHEET_URL='sheet';
   // ---------- shared Google Sheet sync (whole board, last save wins) ----------
   var SYNC_URL='https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec',SYNC_KEY='ooto-leta',syncT=null;
-  function ootoTok(){try{var w=JSON.parse(localStorage.getItem('ooto_leta_who_v1')||'null');return (w&&w.token)||''}catch(e){return ''}}
+  function ootoTok(){if(window.OOTO_WHO&&window.OOTO_WHO.token)return window.OOTO_WHO.token;try{var w=JSON.parse(localStorage.getItem('ooto_leta_who_v1')||'null');return (w&&w.token)||''}catch(e){return ''}}
   function syncGet(name){var t=ootoTok();if(!t)return Promise.resolve({ok:false});return fetch(SYNC_URL+'?action=board&cred='+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(r){return {ok:!!(r&&r.ok), data:(r&&r.board)||''}})}
   function syncSet(name,data){clearTimeout(syncT);syncT=setTimeout(function(){
     fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SYNC_KEY,kind:'board',cred:ootoTok(),board:JSON.stringify(data)})}).catch(function(){})},400)}

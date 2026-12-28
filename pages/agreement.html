@@ -225,7 +225,30 @@ select:focus{outline:2px solid var(--red);border-color:var(--red)}
 <p class="stat" id="nStat"></p>
 
 <div id="nList" style="margin-top:22px"></div>
-<div id="agreeBox" style="margin-top:34px"><div class="note"><b>What happens when you tap this.</b> Nothing legal. It tells Jona you have read it and you are willing to sign, and he sends you the real one to sign properly. This tab then goes away.</div><button type="button" class="btn full" id="agree">I have read it and I agree to sign</button><p class="stat" id="aStat"></p></div><div id="doneBox" hidden><div class="card go"><h3>You agreed to sign</h3><p id="doneWhen" class="meta"></p><p>Jona has been told. The real one comes by DocuSign.</p></div></div></div><script>var ENDPOINT="https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";var KEYNAME="ooto-leta";function who(){try{return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}}catch(e){return{}}}(function(){var K="ooto_agreed_v1";function done(when){ document.getElementById("agreeBox").hidden=true; var d=document.getElementById("doneBox"); d.hidden=false; try{document.getElementById("doneWhen").textContent=new Date(when).toLocaleString();}catch(e){} try{localStorage.setItem("ooto_hide_tab_agreement","1");}catch(e){}}var had=null; try{had=localStorage.getItem(K);}catch(e){}if(had) done(had);document.getElementById("agree").onclick=function(){ var b=this; b.disabled=true; var s=document.getElementById("aStat"); s.textContent="Telling Jona..."; s.className="stat good"; var when=new Date().toISOString(); try{localStorage.setItem(K,when);}catch(e){} fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},  body:JSON.stringify({key:KEYNAME,kind:"agree",who:(who().email||""),version:"1"})})  .then(function(r){return r.json()}).then(function(){ done(when); })  .catch(function(){ done(when); });};})();</script>
+<div id="agreeBox" style="margin-top:34px"><div class="note"><b>What happens when you tap this.</b> Nothing legal. It tells Jona you have read it and you are willing to sign, and he sends you the real one to sign properly. This tab then goes away.</div><button type="button" class="btn full" id="agree">I have read it and I agree to sign</button><p class="stat" id="aStat"></p></div><div id="doneBox" hidden><div class="card go"><h3>You agreed to sign</h3><p id="doneWhen" class="meta"></p><p>Jona has been told. The real one comes by DocuSign.</p></div></div></div><script>
+/* On iPhone this page sits inside the dashboard, inside the Squarespace page, and
+   Safari can hide its storage from it. The dashboard holds the sign-in, so ask it. */
+(function(){
+  var ORIGIN = "https://jona-grey.github.io";
+  window.OOTO_LOADERS = window.OOTO_LOADERS || [];
+  window.OOTO_RELOAD_ALL = function(){
+    (window.OOTO_LOADERS || []).forEach(function(fn){ try{ fn(); }catch(e){} });
+  };
+  var have = null;
+  try{ have = JSON.parse(localStorage.getItem("ooto_leta_who_v1") || "null"); }catch(e){}
+  if(have && have.token){ window.OOTO_WHO = have; return; }
+  window.addEventListener("message", function(ev){
+    if(ev.origin !== ORIGIN) return;
+    var m = ev.data;
+    if(!m || m.ooto !== "who" || !m.who || !m.who.token) return;
+    window.OOTO_WHO = m.who;
+    try{ localStorage.setItem("ooto_leta_who_v1", JSON.stringify(m.who)); }catch(e){}
+    window.OOTO_RELOAD_ALL();
+  });
+  try{ if(window.parent && window.parent !== window) window.parent.postMessage({ooto:"who?"}, ORIGIN); }catch(e){}
+})();
+</script>
+<script>var ENDPOINT="https://script.google.com/macros/s/AKfycbzPnA_gAZLRc6p3871INl5uAWQnf-9nc0_3e2A4AUfcQRHdU1DNFF01P3E_snN5zDw4/exec";var KEYNAME="ooto-leta";function who(){if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_WHO; try{return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}}catch(e){return{}}}(function(){var K="ooto_agreed_v1";function done(when){ document.getElementById("agreeBox").hidden=true; var d=document.getElementById("doneBox"); d.hidden=false; try{document.getElementById("doneWhen").textContent=new Date(when).toLocaleString();}catch(e){} try{localStorage.setItem("ooto_hide_tab_agreement","1");}catch(e){}}var had=null; try{had=localStorage.getItem(K);}catch(e){}if(had) done(had);document.getElementById("agree").onclick=function(){ var b=this; b.disabled=true; var s=document.getElementById("aStat"); s.textContent="Telling Jona..."; s.className="stat good"; var when=new Date().toISOString(); try{localStorage.setItem(K,when);}catch(e){} fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},  body:JSON.stringify({key:KEYNAME,kind:"agree",who:(who().email||""),version:"1"})})  .then(function(r){return r.json()}).then(function(){ done(when); })  .catch(function(){ done(when); });};})();</script>
 <script>
 (function(){
   var NK = "ooto_agreement_notes_v1";
