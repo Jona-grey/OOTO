@@ -130,11 +130,12 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
   </div>
 
   <div id="shBody">
-    <h2>The eight</h2>
-    <p class="sub" style="margin-bottom:0">A tag, not a shelf. A piece lives under what it is, and carries the limb it serves.</p>
-    <div class="eight" id="shEight"></div>
+    <!-- The eight are hidden for now, 28 Dec. The tags are still on the entries
+         and nothing is deleted; this section and the per-item tag are simply not
+         drawn. Putting them back is one change. -->
+    <div class="eight" id="shEight" hidden></div>
 
-    <h2>Everything, by what it is</h2>
+    <h2>Your folders</h2>
     <p class="sub" style="margin-bottom:0">Open one and work through it. You never have to look at the whole archive at once.</p>
     <div class="folders" id="shTypes"></div>
 
@@ -891,8 +892,9 @@ function human(n){
       eight.innerHTML = ""; types.innerHTML = "";
       var total = 0, unsure = 0;
       state.shelves.forEach(function(s){
+        if(s.kind === "initiation") return;      /* hidden for now */
         total += s.count; unsure += (s.unsure || 0);
-        (s.kind === "initiation" ? eight : types).appendChild(tile(s));
+        types.appendChild(tile(s));
       });
       say("shStat", total + " pieces in all" + (unsure ? ", " + unsure + " worth a look" : ""), !unsure);
     }).catch(function(e){
@@ -942,7 +944,7 @@ function human(n){
     var bits = [];
     if(it.when) bits.push(String(it.when).slice(0,10));
     if(it.characters) bits.push(Math.round(it.characters/1000 * 10)/10 + "k characters");
-    if(it.initiation) bits.push(it.initiation);
+    /* initiation tag not shown while the eight are hidden */
     if(it.unsure) bits.push("not sure this is the right folder");
     if(it.seen) bits.push("you have seen this");
     c.appendChild(el("p", "meta", bits.join("  \u00b7  ")));
@@ -978,6 +980,7 @@ function human(n){
     row.appendChild(move);
 
     var lim = el("select");
+    lim.hidden = true;                           /* the eight are hidden for now */
     lim.style.cssText = move.style.cssText;
     var l0 = el("option", null, it.initiation ? it.initiation : "No limb"); l0.value = ""; lim.appendChild(l0);
     state.shelves.forEach(function(s){
