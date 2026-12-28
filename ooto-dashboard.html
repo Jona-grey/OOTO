@@ -472,7 +472,7 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
 </script>
 <script>
 /* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
-window.OOTO_BUILD = "20261227-2340";
+window.OOTO_BUILD = "20261228-0725";
 </script>
 <script>
 /* OOTO: the thic sign-in is gone. The shell still wants to know who is looking.
@@ -1894,12 +1894,20 @@ function themeList(t){var T=(QDATA&&QDATA.themes)||{};try{var F=window.OOTO_FEED
     else if(n){h.textContent=n+(n===1?' suggestion':' suggestions')+' ready';p.textContent=(e.summary||'')+' Review them in Resources.'}
     else{h.textContent='Saved';p.textContent='It is in your library. It will be filed into a folder shortly.'}
     var r=document.createElement('div');r.className='cz-row';var c=document.createElement('button');c.className='cz-ghost';c.type='button';c.textContent='Drop another';c.onclick=function(){reset();say('');step('menu')};
-    var g=document.createElement('button');g.className='cz-send';g.type='button';g.textContent='Review in Strategy';g.onclick=function(){close();openReview()};
+    var g=document.createElement('button');g.className='cz-send';g.type='button';g.textContent='See it in Resources';g.onclick=function(){close();openReview()};
     r.appendChild(c);r.appendChild(g);box.appendChild(h);box.appendChild(p);box.appendChild(r);reset();step('done');say('');refresh();try{window.suplayHudRefresh&&window.suplayHudRefresh()}catch(err){}}
   /* open Strategy, then its Drop Zone drawer once the page has loaded */
-  function openReview(){try{window.suplayOpenSection&&window.suplayOpenSection('strategy')}catch(err){}var n=0;
-    (function look(){var fr=[].slice.call(document.querySelectorAll('.sd iframe'));for(var i=0;i<fr.length;i++){try{var d=fr[i].contentDocument,b=d&&d.getElementById('dzBtn'),z=d&&d.getElementById('dz');
-      if(b&&z){if(z.getAttribute('aria-hidden')!=='false')b.click();return}}catch(err){}}if(++n<40)setTimeout(look,250)})()}
+  /* This used to call the Suplay dashboard's Drop Zone, which does not exist in
+     her app, so the button did nothing at all. Her drops land in Resources. */
+  function openReview(){
+    try{
+      var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+      for(var i=0;i<tabs.length;i++){
+        var L=(tabs[i].textContent||'').trim().toLowerCase();
+        if(L.indexOf('resource')>-1){ tabs[i].click(); return; }
+      }
+    }catch(err){}
+  }
   function reset(){$('czText').value='';$('czUrl').value='';$('czLNote').value='';$('czPNote').value='';$('czFNote').value='';pFile=null;fFile=null;$('czPPrev').className='cz-prev';$('czPPrev').innerHTML='';$('czFPrev').className='cz-prev';$('czFPrev').innerHTML='';$('czPSend').disabled=true;$('czFSend').disabled=true}
   /* ---------- to-dos: approvals light up the lid, steps in progress get the orange count on the Strategy tab ---------- */
   var today=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
