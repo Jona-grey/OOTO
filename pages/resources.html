@@ -804,6 +804,19 @@ function human(n){
       .then(function(r){ return r.json(); });
   }
 
+  var fellBack = false;
+  function fallBack(why){
+    if(fellBack) return;
+    fellBack = true;
+    var old = $("oldBits");
+    if(old) old.hidden = false;
+    $("shBody").hidden = true;
+    $("shQ").hidden = true;
+    var lab = document.querySelector('label[for="shQ"]');
+    if(lab) lab.hidden = true;
+    say("shStat", why + " Showing the previous view until it finishes.");
+  }
+
   var state = {folder:null, order:"newest", shelves:[]};
 
   /* ---------------- the shelf ---------------- */
@@ -830,6 +843,10 @@ function human(n){
     say("shStat", "Counting\u2026");
     get("action=shelf").then(function(r){
       if(!r.ok) throw new Error(r.error || "no");
+      /* An older backend does not know this request and answers something else
+         entirely. Rather than draw an empty shelf, hand the page back to the
+         version that works. */
+      if(!r.shelves || !r.shelves.length){ fallBack("The library is mid-update."); return; }
       state.shelves = r.shelves || [];
       var eight = $("shEight"), types = $("shTypes");
       eight.innerHTML = ""; types.innerHTML = "";
@@ -843,7 +860,7 @@ function human(n){
       if(String(e.message) === "nosignin"){
         say("shStat", "Cannot load until you are signed in on this device.");
       } else {
-        say("shStat", "Could not reach the library. Nothing is lost; try again in a moment.");
+        fallBack("Could not reach the new library view.");
       }
     });
   }
