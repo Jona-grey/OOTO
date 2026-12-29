@@ -1501,7 +1501,7 @@ function human(n){
   });
 
   /* on approval: one of the 272, never dated, never explicit */
-  function showNote(){ paintNote(nextNote()); }
+  var showNote = function(){ paintNote(nextNote()); };
 
   /* on open: today's note, whatever it happens to be. Longer on screen,
      because this is the one that can be her birthday. */
@@ -1660,6 +1660,30 @@ function human(n){
             leftOver:(total || keep.total || 240) % 10,
             problems:bad.slice(0, 6)};
   };
+  /* The fallback screen is sealed off in its own script and talks to this one
+     by saying "ooto:approved" out loud. If that ever stops being heard, her
+     approvals there would stop counting silently, so it gets its own check. */
+  window.__ootoBridgeCheck = function(){
+    var keep = {total:prog.total, approved:prog.approved, party:partyAt()};
+    var realCelebrate = celebrate, fired = 0;
+    celebrate = function(){ fired++; };
+    var moved = 0, noted = false, realShow = showNote;
+    try{
+      prog.total = 100; prog.approved = 4; setPartyAt(0);
+      showNote = function(){ noted = true; };
+      window.dispatchEvent(new CustomEvent("ooto:approved", {detail:{id:"check", approved:true}}));
+      moved = prog.approved - 4;
+      var back = prog.approved;
+      window.dispatchEvent(new CustomEvent("ooto:approved", {detail:{id:"check", approved:false}}));
+      var undone = back - prog.approved;
+      return {heard: moved === 1, broughtUpANote: noted, undoWorks: undone === 1, rewards: fired};
+    } finally {
+      showNote = realShow; celebrate = realCelebrate;
+      prog.total = keep.total; prog.approved = keep.approved; setPartyAt(keep.party);
+      paintGauge();
+    }
+  };
+
   /* Every piece of art the run can reach, fetched the way her phone would. */
   window.__ootoArtCheck = function(){
     var urls = REWARDS.map(function(f){ return ART + artPath(f); })
