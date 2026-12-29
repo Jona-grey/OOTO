@@ -557,6 +557,14 @@ function human(n){
     document.getElementById("oneOk").textContent = now ? "Approved" : "Approved for use";
     stat(now ? "Marked approved for use." : "No longer approved.", now);
     post({key:KEYNAME, kind:"approve", id:current.id, approved:now}).catch(function(){});
+    /* This screen only appears when the folder view could not load. It writes
+       the same approval to the same place, so it has to count the same way:
+       move her gauge, and let Jona's note come up. The two screens are sealed
+       off from each other, so it is said out loud and the other one listens. */
+    try{ window.dispatchEvent(new CustomEvent("ooto:approved", {detail:{id:current.id, approved:now}})); }
+    catch(e){ try{ var ev = document.createEvent("CustomEvent");
+                   ev.initCustomEvent("ooto:approved", false, false, {id:current.id, approved:now});
+                   window.dispatchEvent(ev); }catch(e2){} }
   };
 
   document.getElementById("oneDel").onclick = function(){
@@ -1485,6 +1493,13 @@ function human(n){
   window.addEventListener("resize", function(){
     if(noteOpen && !$("scrim").hidden) layoutNote(noteOpen.q);
   });
+  /* the fallback screen approves through the same backend, so it counts here too */
+  window.addEventListener("ooto:approved", function(e){
+    var d = (e && e.detail) || {};
+    bumpProgress(d.approved ? 1 : -1);
+    if(d.approved) showNote();
+  });
+
   /* on approval: one of the 272, never dated, never explicit */
   function showNote(){ paintNote(nextNote()); }
 
