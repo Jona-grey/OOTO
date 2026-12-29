@@ -1147,7 +1147,13 @@ function human(n){
     var n = new Date();
     var first = Date.UTC(n.getFullYear(), 0, 0);
     var today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
-    return Math.round((today - first) / 86400000);
+    var d = Math.round((today - first) / 86400000);
+    /* His file is numbered for a full leap year: row 60 is Feb 29. In a year
+       without one, every date from March on sits one row too low, and she
+       would be handed the day before's note all the way to New Year's Eve. */
+    var leap = new Date(n.getFullYear(), 1, 29).getMonth() === 1;
+    if(!leap && d > 59) d += 1;
+    return d;
   }
   /* Stamped with the year. Without it the list of days she has already seen
      fills up over the first twelve months and she never gets another daily
