@@ -1224,6 +1224,23 @@ function human(n){
     try{ localStorage.setItem(BAG, JSON.stringify(bag)); }catch(e){}
     return allNotes[pick];
   }
+  /* Google serves the handwriting with "swap", so the page draws in a
+     stand-in first and Gloria arrives a moment later. Sizing her note
+     against the stand-in and then letting the real hand replace it is what
+     cut the bottom off: the stand-in fits 22.3px where Gloria needs 20.3,
+     and the difference is most of a line. Wait for the real hand, and
+     measure again if it turns up late. */
+  var handReady = false;
+  var handArrives = (function(){
+    try{
+      if(!document.fonts || !document.fonts.load) return Promise.resolve();
+      return Promise.race([
+        document.fonts.load('16px "Gloria Hallelujah"'),
+        new Promise(function(go){ setTimeout(go, 3000); })   /* never wait forever */
+      ])["catch"](function(){});
+    }catch(e){ return Promise.resolve(); }
+  })().then(function(){ handReady = true; });
+
   var ONE_SHEET = 21;    /* px. Above this one sheet reads well on its own. */
   var OVERLAP = 0.25;    /* how far the next sheet tucks under the one above */
   var MAX_BLEED = 1.5;   /* how far the art may run past the screen edge */
@@ -1439,7 +1456,10 @@ function human(n){
   window.__ootoNoteCheck = function(list){
     var sc = $("scrim"), wasHidden = sc.hidden, vis = sc.style.visibility;
     sc.style.visibility = "hidden"; sc.hidden = false;
+    var realHand = false;
+    try{ realHand = document.fonts.check('16px "Gloria Hallelujah"'); }catch(e){}
     var out = {screen:window.innerWidth + "x" + window.innerHeight,
+               measuringHerActualHandwriting:realHand,
                checked:0, oneSheet:0, twoSheets:0, smallest:999, fails:[]};
     try{
       (list || allNotes.map(function(n){ return n.q; })).forEach(function(q){
@@ -1476,6 +1496,8 @@ function human(n){
     noteOpen = note;
     sc.hidden = false;
     layoutNote(note.q);
+    /* if her handwriting had not arrived yet, lay it out again once it has */
+    if(!handReady) handArrives.then(function(){ if(noteOpen === note) layoutNote(note.q); });
     offerVoice(note);
     sc.classList.remove("on");
     /* a beat on its own so a second approval replays the arrival rather than
