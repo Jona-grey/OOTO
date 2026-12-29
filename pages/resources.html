@@ -47,6 +47,44 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 #mic.live span{width:24px;height:24px;border-radius:4px}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,24,32,.3)}50%{box-shadow:0 0 0 13px rgba(232,24,32,0)}}
 
+/* ---- the gauge ---- */
+#gauge[hidden]{display:none}
+#gauge{border:1.5px solid var(--line);border-radius:12px;padding:18px 16px;margin:4px 0 26px;background:#fff}
+#gauge .gRow{display:flex;align-items:center;gap:18px}
+#gauge .gDial{width:96px;height:96px;flex:none;transform:rotate(-90deg)}
+#gauge .gTrack{fill:none;stroke:#F0ECE4;stroke-width:11}
+#gauge .gFill{fill:none;stroke:var(--red);stroke-width:11;stroke-linecap:round;
+  stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.3,1)}
+#gauge .gText{display:flex;flex-direction:column;gap:3px;min-width:0}
+#gauge .gText b{font-size:34px;line-height:1;font-weight:800}
+#gauge .gText span{font-size:15px;color:var(--muted);line-height:1.4}
+#gauge .gNext{font-size:14px;color:var(--red);font-weight:600}
+#gauge #gGo{width:100%;margin-top:16px}
+/* the pill that follows her down a folder */
+#fdPill{position:sticky;bottom:10px;z-index:45;margin:14px 0 0;display:none;
+  align-items:center;gap:11px;background:#111;color:#fff;border-radius:999px;
+  padding:11px 17px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+#fdPill.on{display:flex}
+#fdPill .pBar{flex:1;height:7px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;min-width:60px}
+#fdPill .pBar i{display:block;height:100%;width:0;background:var(--red);border-radius:999px;transition:width .5s ease}
+#fdPill b{font-variant-numeric:tabular-nums;font-weight:700;flex:none}
+/* the reward */
+#party[hidden]{display:none}
+#party{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
+  background:rgba(11,11,11,.93);padding:24px;text-align:center}
+#party .pCard{max-width:380px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#party h3{margin:0;font-size:30px;font-weight:800;color:#fff;letter-spacing:-.01em}
+#party p{margin:0;font-size:16px;color:rgba(255,255,255,.72);line-height:1.5}
+#party img{width:190px;height:190px;object-fit:contain;
+  animation:popIn .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes popIn{from{transform:scale(.3) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+#party canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#party .btn{margin-top:4px}
+@media (prefers-reduced-motion:reduce){
+  #gauge .gFill{transition:none}
+  #party img{animation:none}
+}
+
 .eight{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:12px 0 26px}
 .ei{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);
     border-radius:10px;padding:18px 10px 16px;cursor:pointer;font:inherit;min-height:196px;justify-content:center}
@@ -139,6 +177,22 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
   </div>
 
   <div id="shBody">
+    <!-- The gauge. Approving is the work; this is what makes the work visible. -->
+    <div id="gauge" hidden>
+      <div class="gRow">
+        <svg class="gDial" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="gTrack" cx="60" cy="60" r="52"></circle>
+          <circle class="gFill" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="gText">
+          <b id="gPct">0%</b>
+          <span id="gLine">approved for the book</span>
+          <span class="gNext" id="gNext"></span>
+        </div>
+      </div>
+      <button type="button" class="btn red" id="gGo">Approve the next ten</button>
+    </div>
+
     <!-- The eight came back 28 Dec, once their artwork existed. -->
     <h2>The eight</h2>
     <p class="sub" style="margin-bottom:0">Each piece can carry one of these as well as a folder.</p>
@@ -188,6 +242,23 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 
   <div id="fdList"></div>
   <p class="stat" id="fdStat"></p>
+
+  <!-- follows her down the folder so the count moves while she works -->
+  <div id="fdPill">
+    <b id="pillNum">0 / 10</b>
+    <span class="pBar"><i id="pillBar"></i></span>
+    <span id="pillWord">to the next one</span>
+  </div>
+</div>
+
+<div id="party" hidden>
+  <canvas id="partyCanvas"></canvas>
+  <div class="pCard">
+    <img id="partyArt" src="" alt="">
+    <h3 id="partyTitle">Great job</h3>
+    <p id="partyLine"></p>
+    <button type="button" class="btn red" id="partyGo">Keep going</button>
+  </div>
 </div>
 
 <div id="oldBits" hidden>
@@ -912,6 +983,133 @@ function human(n){
     if(se) se.scrollTop = y;          /* in a frame the window may not be the scroller */
   }
 
+  /* ------------- the gauge, and the reward at every ten -------------
+
+     Badges are worked out from the number approved, not stored anywhere:
+     badge N is earned at ten times N. So nothing to lose if storage is
+     wiped, which on this phone it regularly is. The only thing kept on the
+     device is the last count we celebrated, so she is not congratulated
+     twice for the same ten. If that is lost she simply sees it again. */
+  var LAST_PARTY = "ooto_party_at_v1";
+  var prog = {total:0, approved:0};
+  var REWARDS = [
+    "marks/the-eight.png","marks/admin.png","marks/inspiration.png","marks/the-book.png",
+    "marks/voice.png","marks/ceremony.png","marks/strategy.png","marks/products.png",
+    "marks/contemplations.png","marks/recovery.png","marks/parenting.png","marks/agreement.png",
+    "marks/episodes.png","marks/workshops.png","marks/questions.png","marks/calendar.png",
+    "marks/business.png","marks/collaborators.png","marks/help.png","marks/new.png",
+    "marks/competitors.png","marks/resources.png","marks/workshop.png","marks/unsorted.png",
+    "marks/reflect.png","marks/receive.png","marks/revere.png","marks/realign.png",
+    "marks/rewire.png","marks/remember.png","marks/remain.png","marks/rise.png"
+  ];
+  function partyAt(){ try{ return Number(localStorage.getItem(LAST_PARTY) || 0) || 0; }catch(e){ return 0; } }
+  function setPartyAt(n){ try{ localStorage.setItem(LAST_PARTY, String(n)); }catch(e){} }
+
+  function paintGauge(){
+    var g = $("gauge");
+    if(!prog.total){ g.hidden = true; return; }
+    g.hidden = false;
+    var pct = Math.round(prog.approved / prog.total * 100);
+    $("gPct").textContent = pct + "%";
+    $("gLine").textContent = prog.approved + " of " + prog.total + " approved for the book";
+    var C = 2 * Math.PI * 52;
+    $("gauge").querySelector(".gFill").style.strokeDashoffset = String(C - C * (pct/100));
+    var into = prog.approved % 10;
+    var left = 10 - into;
+    $("gNext").textContent = prog.approved >= prog.total
+      ? "Every piece is in. That is the whole book."
+      : left + (left === 1 ? " more to the next piece of art" : " more to the next piece of art");
+    $("gGo").textContent = prog.approved ? "Carry on where you left off" : "Approve the next ten";
+    paintPill();
+  }
+  function paintPill(){
+    var pill = $("fdPill");
+    if(!prog.total || $("folderScreen").hidden){ pill.classList.remove("on"); return; }
+    pill.classList.add("on");
+    var into = prog.approved % 10;
+    $("pillNum").textContent = into + " / 10";
+    $("pillBar").style.width = (into * 10) + "%";
+    $("pillWord").textContent = into === 0 && prog.approved ? "just earned one" : "to the next one";
+  }
+  function loadProgress(){
+    return get("action=progress").then(function(r){
+      if(!r || !r.ok) return;
+      prog.total = r.total || 0; prog.approved = r.approved || 0;
+      if(!partyAt() && prog.approved) setPartyAt(Math.floor(prog.approved/10)*10);
+      paintGauge();
+    }).catch(function(){});
+  }
+  /* called the moment she taps approve, so the gauge answers immediately
+     rather than waiting on a round trip */
+  function bumpProgress(d){
+    prog.approved = Math.max(0, Math.min(prog.total, prog.approved + d));
+    paintGauge();
+    if(d > 0 && prog.approved > 0 && prog.approved % 10 === 0 && prog.approved > partyAt()){
+      setPartyAt(prog.approved);
+      celebrate(prog.approved);
+    }
+  }
+
+  function fireworks(cv){
+    var ctx = cv.getContext("2d");
+    var w = cv.width = cv.offsetWidth, h = cv.height = cv.offsetHeight;
+    var slow = false;
+    try{ slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+    var bits = [], COLS = ["#E81820","#FFB6B4","#ffffff","#F5C14E"];
+    function burst(x,y){
+      for(var i=0;i<46;i++){
+        var a = Math.random()*Math.PI*2, s = 2 + Math.random()*5.5;
+        bits.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
+                   life:1, c:COLS[(Math.random()*COLS.length)|0], r:2+Math.random()*2.4});
+      }
+    }
+    var shots = 0, timer = setInterval(function(){
+      burst(w*(0.2+Math.random()*0.6), h*(0.2+Math.random()*0.4));
+      if(++shots >= (slow ? 2 : 5)) clearInterval(timer);
+    }, slow ? 700 : 380);
+    var raf;
+    (function frame(){
+      ctx.clearRect(0,0,w,h);
+      for(var i=bits.length-1;i>=0;i--){
+        var b = bits[i];
+        b.x += b.vx; b.y += b.vy; b.vy += 0.09; b.vx *= 0.99; b.life -= 0.012;
+        if(b.life <= 0){ bits.splice(i,1); continue; }
+        ctx.globalAlpha = Math.max(0, b.life);
+        ctx.fillStyle = b.c;
+        ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,6.3); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    })();
+    return function stop(){ clearInterval(timer); cancelAnimationFrame(raf); ctx.clearRect(0,0,w,h); };
+  }
+
+  var stopParty = null;
+  function celebrate(count){
+    var n = Math.floor(count/10);
+    var art = REWARDS[(n - 1) % REWARDS.length];
+    $("partyArt").src = ART + artPath(art);
+    $("partyTitle").textContent = "Great job";
+    $("partyLine").textContent = count + " approved. Here is piece " + n +
+      " of your artwork, and " + (prog.total - prog.approved) + " to go.";
+    $("party").hidden = false;
+    try{ stopParty = fireworks($("partyCanvas")); }catch(e){ stopParty = null; }
+  }
+  $("partyGo").onclick = function(){
+    $("party").hidden = true;
+    if(stopParty){ try{ stopParty(); }catch(e){} stopParty = null; }
+  };
+  $("gGo").onclick = function(){
+    /* drop her into whichever folder still has the most left to approve */
+    var best = null;
+    state.shelves.forEach(function(s){
+      if(s.kind === "initiation") return;
+      if(!s.count) return;
+      if(!best || s.count > best.count) best = s;
+    });
+    if(best) openFolder(best.name, best.art, best.kind);
+  };
+
   function drawShelf(){
     say("shStat", "Counting\u2026");
     return get("action=shelf").then(function(r){
@@ -976,6 +1174,7 @@ function human(n){
     drawOrder();
     drawFolder();
     if(limb){ $("fdDupes").hidden = true; } else { drawDupes(); }
+    paintPill();
   }
 
   function itemCard(it){
@@ -1042,6 +1241,28 @@ function human(n){
         .catch(function(){ say("fdStat", "Could not reach the library."); lim.disabled = false; });
     };
     row.appendChild(lim);
+
+    /* The one that moves the gauge. Approving is what turns the archive into
+       something she can make a book out of. */
+    var ok = el("button", "btn sm", it.approved ? "Approved" : "Approve for the book");
+    ok.type = "button";
+    ok.className = "btn sm" + (it.approved ? " red" : " plain");
+    ok.onclick = function(){
+      var want = !it.approved;
+      ok.disabled = true;
+      post({kind:"approve", id:it.id, approved:want})
+        .then(function(r){
+          ok.disabled = false;
+          if(r && r.ok === false){ say("fdStat", r.error || "That did not go through."); return; }
+          it.approved = want;
+          ok.textContent = want ? "Approved" : "Approve for the book";
+          ok.className = "btn sm" + (want ? " red" : " plain");
+          say("fdStat", want ? "Approved." : "No longer approved.", want);
+          bumpProgress(want ? 1 : -1);
+        })
+        .catch(function(){ ok.disabled = false; say("fdStat", "Could not reach the library."); });
+    };
+    row.appendChild(ok);
 
     var no = el("button", "btn plain sm", "Not keeping this");
     no.type = "button";
@@ -1233,6 +1454,7 @@ function human(n){
     var back = shelfAt;
     $("folderScreen").hidden = true;
     $("shelfScreen").hidden = false;
+    $("fdPill").classList.remove("on");
     scrollTo_(back);                 /* straight away, so there is no jump to the top */
     /* The tiles are redrawn from the server, so the page is briefly short and
        the browser clamps the position. Put it back once they are in. */
@@ -1289,9 +1511,10 @@ function human(n){
     $("shQ").value = ""; $("shResults").hidden = true; $("shBody").hidden = false; say("shQStat", "");
   };
 
-  (window.OOTO_LOADERS = window.OOTO_LOADERS || []).push(drawShelf);
-  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", drawShelf);
-  else drawShelf();
+  function boot(){ drawShelf(); loadProgress(); }
+  (window.OOTO_LOADERS = window.OOTO_LOADERS || []).push(boot);
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
 </script>
 </body></html>
