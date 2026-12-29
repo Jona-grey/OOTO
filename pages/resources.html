@@ -82,6 +82,9 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
   pointer-events:none}
 #sticky.on{transform:translateX(0) rotate(-1.8deg);opacity:1;pointer-events:auto}
 #sticky .sFrom{display:block;margin-top:10px;font-size:13px;color:#6B5E33;letter-spacing:.04em}
+/* hearts burst out from behind the note, so this sits under it */
+#stickyFx{position:fixed;top:0;right:0;z-index:279;pointer-events:none;
+  width:380px;height:420px;max-width:100vw}
 @media (max-width:420px){ #sticky{width:200px;font-size:15px;padding:18px 16px 20px} }
 @media (prefers-reduced-motion:reduce){
   #sticky{transition:opacity .4s}
@@ -274,6 +277,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
   </div>
 </div>
 
+<canvas id="stickyFx" aria-hidden="true"></canvas>
 <div id="sticky" role="status" aria-live="polite"></div>
 
 <div id="party" hidden>
@@ -1074,6 +1078,69 @@ function human(n){
     return NOTES[pick];
   }
 
+  /* Hearts burst out from behind the note as it lands. Drawn rather than
+     imaged so they stay crisp on her screen and cost nothing to load. */
+  var fxRaf = null;
+  function heartPath(ctx, x, y, r, rot){
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.moveTo(0, r * 0.75);
+    ctx.bezierCurveTo(-r * 1.3, -r * 0.25, -r * 0.55, -r * 1.25, 0, -r * 0.5);
+    ctx.bezierCurveTo( r * 0.55, -r * 1.25,  r * 1.3, -r * 0.25, 0, r * 0.75);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  function burstHearts(){
+    var cv = $("stickyFx");
+    if(!cv || !cv.getContext) return;
+    var slow = false;
+    try{ slow = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.offsetWidth, h = cv.offsetHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    /* out from under the middle of the note, which sits top right */
+    var ox = w - 130, oy = 115;
+    var COL = ["#E81820", "#FF6B74", "#FFB6B4", "#C2101A"];
+    var hearts = [], n = slow ? 10 : 22;
+    for(var i = 0; i < n; i++){
+      var a = -Math.PI/2 + (Math.random() - 0.5) * 2.5;
+      var sp = 2.4 + Math.random() * 4.4;
+      hearts.push({x:ox + (Math.random()-0.5)*70, y:oy + (Math.random()-0.5)*40,
+                   vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+                   r:5 + Math.random()*8, rot:(Math.random()-0.5)*0.9,
+                   spin:(Math.random()-0.5)*0.11,
+                   life:1, fade:0.009 + Math.random()*0.006,
+                   c:COL[(Math.random()*COL.length)|0]});
+    }
+    if(fxRaf) cancelAnimationFrame(fxRaf);
+    (function frame(){
+      ctx.clearRect(0, 0, w, h);
+      var alive = 0;
+      for(var i = 0; i < hearts.length; i++){
+        var p = hearts[i];
+        if(p.life <= 0) continue;
+        alive++;
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.085;            /* a little weight so they arc */
+        p.vx *= 0.992;
+        p.rot += p.spin;
+        p.life -= p.fade;
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.fillStyle = p.c;
+        heartPath(ctx, p.x, p.y, p.r, p.rot);
+      }
+      ctx.globalAlpha = 1;
+      if(alive) fxRaf = requestAnimationFrame(frame);
+      else { ctx.clearRect(0, 0, w, h); fxRaf = null; }
+    })();
+  }
+
   var noteTimer = null, noteGone = null;
   function showNote(){
     var text = nextNote();
@@ -1090,7 +1157,7 @@ function human(n){
     s.classList.remove("on");
     /* a beat on its own so a second approval restarts the slide rather than
        leaving the note sitting still */
-    noteTimer = setTimeout(function(){ s.classList.add("on"); }, 40);
+    noteTimer = setTimeout(function(){ s.classList.add("on"); burstHearts(); }, 40);
     noteGone  = setTimeout(function(){ s.classList.remove("on"); }, 4600);
   }
   $("sticky").onclick = function(){
