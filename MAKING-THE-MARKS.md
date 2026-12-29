@@ -14,8 +14,8 @@ They were supplied, not generated in a chat I can read back. So everything in th
 "House style" section below is **measured off the existing files**, not recalled.
 That is a stronger basis anyway: it describes what is actually on disk.
 
-Everything in "Driving ChatGPT" is taken from the CRUCIBLE character-art sessions,
-where the same approach was used in Jona's own ChatGPT.
+Everything in "Driving Gemini" is taken from the CRUCIBLE character-art sessions,
+where the same approach was used in Jona's own Gemini.
 
 ---
 
@@ -74,9 +74,9 @@ into the picture.
 
 ---
 
-## Driving ChatGPT (from the CRUCIBLE sessions)
+## Driving Gemini (from the CRUCIBLE sessions)
 
-Uses Jona's own ChatGPT in his browser, not Claude's.
+Uses Jona's own Gemini in his browser, not Claude's.
 
 1. `mcp__claude-in-chrome__tabs_create_mcp`, then navigate to `chatgpt.com`.
 2. Optionally `mcp__claude-in-chrome__file_upload` an existing mark as a style
@@ -141,3 +141,22 @@ solid and every bit of detail was lost. They passed the numeric check and were
 obviously ruined the moment I looked at them.
 
 Match **line weight and the pale interior shading**, then look.
+
+## How the eight were actually made (28 Dec 2026)
+
+One icon at a time, described in words, does not match the set. Five tries on
+Reflect alone came out lighter and finer than the 24, because those 24 were
+made as one batch.
+
+What worked, first try:
+
+1. Drop the existing set in as a reference sheet.
+2. Lay the new icons out as numbered slots, each with a detailed mini prompt
+   underneath describing the object, the tentacle and the mass.
+3. Tell Gemini to use the sheet as the reference and fill the slots.
+
+Lyra writes the per-icon prompts. Jona runs the sheet.
+
+Post work, done here: white background lifted to transparent, trimmed to the
+art, scaled so the art fills 88.5% of a 320 square, recentred. That lands the
+eight at 88.4-88.8% fill and 35.7% mean ink, against the 24's 88-89% and 37.6%.
