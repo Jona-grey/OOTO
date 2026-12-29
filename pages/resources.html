@@ -407,8 +407,29 @@ function nosignin(wrapId, heading){
   if(!wrap.querySelector(".nosig")){
     var p = document.createElement("p");
     p.className = "stat nosig";
-    p.textContent = heading + " cannot load until you are signed in on this device. Open the menu and choose Sign out, then sign in again.";
+    p.textContent = heading + " cannot load until you are signed in on this device.";
     wrap.appendChild(p);
+    /* Telling her to go and find a menu is a dead end when the thing she
+       wants is right here. Put the way back in on the spot. */
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "nosigGo";
+    b.textContent = "Sign in again";
+    b.style.cssText = "margin-top:10px;padding:11px 18px;border-radius:999px;border:1.5px solid #E81820;" +
+      "background:#E81820;color:#fff;font:600 15px/1 inherit;cursor:pointer";
+    b.onclick = function(){
+      b.disabled = true; b.textContent = "One moment";
+      try{ localStorage.removeItem("ooto_leta_who_v1"); }catch(e){}
+      try{ localStorage.removeItem("ooto-me"); }catch(e){}
+      try{ localStorage.setItem("ooto-switch", "1"); }catch(e){}
+      try{ if(window.parent && window.parent !== window) window.parent.postMessage({ooto:"clear"}, "*"); }catch(e){}
+      try{ if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
+      setTimeout(function(){
+        try{ if(window.parent && window.parent !== window){ window.parent.location.reload(); return; } }catch(e){}
+        location.reload();
+      }, 300);
+    };
+    wrap.appendChild(b);
   }
 }
 </script>
