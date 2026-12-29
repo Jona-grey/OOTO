@@ -164,7 +164,7 @@ function who(){ if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_
     var stop = function(){ clearInterval(waiting); };
 
     fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body: JSON.stringify({key:KEYNAME, kind:"site", url:u, who:(who().email||"")})})
+      body: JSON.stringify({key:KEYNAME, kind:"site", url:u, who:(who().email||""), cred:(who().token||"")})})
       .then(function(r){ return r.json(); })
       .then(function(r){
         stop(); btn.disabled = false;

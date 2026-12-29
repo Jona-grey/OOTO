@@ -421,6 +421,8 @@ function who(){ if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_
 function readS(k){ try{ return JSON.parse(localStorage.getItem(k)||"[]"); }catch(e){ return []; } }
 function writeS(k,a){ try{ localStorage.setItem(k, JSON.stringify(a.slice(0,400))); }catch(e){} }
 function post(body){
+  /* the backend turns away a write that cannot say who is asking */
+  try{ var w = who(); body.cred = (w && w.token) || ""; }catch(e){}
   return fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
     body: JSON.stringify(body)}).then(function(r){ return r.json(); });
 }
@@ -726,6 +728,7 @@ function human(n){
 
   function who(){ if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_WHO; try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
   function post(b){ b.key = KEY;
+    try{ var w = who(); b.cred = (w && w.token) || ""; }catch(e){}
     return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify(b)}).then(function(r){ return r.json(); }); }
   function say(t){ var s=document.getElementById("rvStat"); if(s) s.textContent = t||""; }
@@ -837,6 +840,7 @@ function human(n){
 
   function who(){ if(window.OOTO_WHO && window.OOTO_WHO.token) return window.OOTO_WHO; try{ return JSON.parse(localStorage.getItem("ooto_leta_who_v1")||"null")||{}; }catch(e){ return {}; } }
   function post(b){ b.key = KEY;
+    try{ var w = who(); b.cred = (w && w.token) || ""; }catch(e){}
     return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify(b)}).then(function(r){ return r.json(); }); }
   function parked(){ try{ return JSON.parse(localStorage.getItem(PARK)||"{}"); }catch(e){ return {}; } }
