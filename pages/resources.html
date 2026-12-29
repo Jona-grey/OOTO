@@ -1104,18 +1104,19 @@ function human(n){
     var ctx = cv.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    /* out from under the middle of the note, which sits top right */
-    var ox = w - 130, oy = 115;
+    /* From behind the middle of the note, fanning out all the way round so
+       they clear its edges instead of launching off the top of the screen. */
+    var ox = w - 128, oy = 96;
     var COL = ["#E81820", "#FF6B74", "#FFB6B4", "#C2101A"];
-    var hearts = [], n = slow ? 10 : 22;
+    var hearts = [], n = slow ? 10 : 24;
     for(var i = 0; i < n; i++){
-      var a = -Math.PI/2 + (Math.random() - 0.5) * 2.5;
-      var sp = 2.4 + Math.random() * 4.4;
-      hearts.push({x:ox + (Math.random()-0.5)*70, y:oy + (Math.random()-0.5)*40,
-                   vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
-                   r:5 + Math.random()*8, rot:(Math.random()-0.5)*0.9,
-                   spin:(Math.random()-0.5)*0.11,
-                   life:1, fade:0.009 + Math.random()*0.006,
+      var a = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+      var sp = 1.9 + Math.random() * 3.1;
+      hearts.push({x:ox + Math.cos(a) * 16, y:oy + Math.sin(a) * 12,
+                   vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 0.7,
+                   r:5 + Math.random() * 7, rot:(Math.random()-0.5) * 0.9,
+                   spin:(Math.random()-0.5) * 0.11,
+                   life:1, fade:0.008 + Math.random() * 0.005,
                    c:COL[(Math.random()*COL.length)|0]});
     }
     if(fxRaf) cancelAnimationFrame(fxRaf);
