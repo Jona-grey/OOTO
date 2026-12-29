@@ -181,6 +181,19 @@ html.ooto-locked #ootoDock,html.ooto-tour-on #ootoDock{display:none!important}
 #ootoGate .fall{font-size:13px;color:rgba(255,255,255,.5);margin:16px 0 0}
 #ootoGate .fall button{background:none;border:0;border-bottom:1px solid rgba(255,255,255,.4);
   color:rgba(255,255,255,.8);font:inherit;cursor:pointer;padding:0 0 2px}
+
+/* Between her tap and the app appearing there is a round trip to the backend
+   and then a reload. Without this the gate just sits there and she taps again. */
+#ootoGate.working #ootoGBtn,#ootoGate.working .why,#ootoGate.working .fall,
+#ootoGate.working > p:not(.wait){display:none!important}
+#ootoGate .wait{display:none}
+#ootoGate.working .wait{display:flex;align-items:center;justify-content:center;gap:12px;
+  font-size:16px;color:rgba(255,255,255,.8);margin:8px 0 0;min-height:44px}
+#ootoGate .ring{width:22px;height:22px;flex:none;border-radius:50%;
+  border:2px solid rgba(255,255,255,.25);border-top-color:#fff;
+  animation:ootoSpin .9s linear infinite}
+@keyframes ootoSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#ootoGate .ring{animation-duration:2.4s}}
 html.ooto-locked body{overflow:hidden}
 html.ooto-locked #czFab,html.ooto-locked .cz-fab,
 html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
@@ -193,6 +206,7 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
   <p class="why">Signing in keeps your work on your account, so it follows you to any phone or computer.</p>
   <p class="fall" id="ootoFall" hidden>Google sign-in did not load.
     <button type="button" id="ootoSkip">Carry on without it</button></p>
+  <p class="wait"><span class="ring"></span><span id="ootoWaitText">Signing you in\u2026</span></p>
 </div>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
@@ -228,9 +242,30 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
       .catch(function(){ return who; });   /* no worse than before if it fails */
   }
 
+  /* Show the gate as busy from the moment she taps, and keep it that way
+     through the reload, so there is never a still screen she can tap twice. */
+  function working(msg){
+    try{
+      if(gate.hidden) gate.hidden = false;
+      document.documentElement.classList.add("ooto-locked");
+      var t = document.getElementById("ootoWaitText");
+      if(t && msg) t.textContent = msg;
+      gate.classList.add("working");
+    }catch(e){}
+  }
+
   function enter(who){
     if(who){
-      keepSignedIn(who).then(function(w){ finish(w); });
+      working("Signing you in\u2026");
+      var slow = setTimeout(function(){
+        var t = document.getElementById("ootoWaitText");
+        if(t) t.textContent = "Still going, this one takes a moment\u2026";
+      }, 6000);
+      keepSignedIn(who).then(function(w){
+        clearTimeout(slow);
+        working("Opening your library\u2026");
+        finish(w);
+      });
       return;
     }
     finish(null);
@@ -249,7 +284,11 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
     }
     /* the shell booted before she signed in, so it never saw her.
        reload: on the way back she is a returning user and everything wires up. */
-    if(who){ location.reload(); return; }
+    if(who){
+      try{ sessionStorage.setItem("ooto_signing_in", "1"); }catch(e){}
+      location.reload();
+      return;
+    }
     gate.hidden = true;
     document.documentElement.classList.remove("ooto-locked");
   }
@@ -273,6 +312,26 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
     var mine = read();
     try{ ev.source.postMessage({ooto:"who", who:mine || null}, "https://jona-grey.github.io"); }catch(e){}
   });
+
+  /* Coming back from the reload that sign-in triggers. Hold the dark screen up
+     until the dashboard has actually drawn, rather than flashing a half-built
+     page at her. Cleared no matter what after twelve seconds. */
+  var resuming = false;
+  try{ resuming = sessionStorage.getItem("ooto_signing_in") === "1"; }catch(e){}
+  if(resuming){
+    try{ sessionStorage.removeItem("ooto_signing_in"); }catch(e){}
+    working("Opening your library\u2026");
+    var done = false;
+    var letGo = function(){
+      if(done) return; done = true;
+      gate.classList.remove("working");
+      gate.hidden = true;
+      document.documentElement.classList.remove("ooto-locked");
+    };
+    if(document.readyState === "complete") setTimeout(letGo, 400);
+    else window.addEventListener("load", function(){ setTimeout(letGo, 400); });
+    setTimeout(letGo, 12000);        /* never leave her stuck on a spinner */
+  }
 
   if(read()){ tellParent({ooto:"save", who:read()}); return; }   /* already signed in here */
 
@@ -472,7 +531,7 @@ html.ooto-locked .cz-sheet,html.ooto-locked .cz-scrim{display:none!important}
 </script>
 <script>
 /* every page the shell pulls gets a build stamp, so a phone cannot serve yesterday's copy */
-window.OOTO_BUILD = "20261228-1955";
+window.OOTO_BUILD = "20261228-2005";
 </script>
 <script>
 /* OOTO: the thic sign-in is gone. The shell still wants to know who is looking.
@@ -1141,31 +1200,31 @@ window.OOTO_BUILD = "20261228-1955";
   var SLIDES_MOBILE = [{file:"img/home-m.jpg",focus:"50%"},{file:"img/plan-m.jpg",focus:"50%"},{file:"img/agreement-m.jpg",focus:"50%"}];   /* phone set rotates on its own (Dec 9) */
   var SLIDE_SECONDS = 6;
   var MENU = [
-    {label:"Questions", type:"panel", cta:"Start answering", file:"leta-questions-app.html?b=20261228-1955", title:"The Questions",
+    {label:"Questions", type:"panel", cta:"Start answering", file:"leta-questions-app.html?b=20261228-2005", title:"The Questions",
      desc:"The decisions that turn what you have already written into a book, a workshop and a living. One question to a screen. It saves as you type."},
-    {label:"Daily Tarot", type:"panel", cta:"Today", file:"pages/daily.html?b=20261228-1955", title:"Daily Tarot",
+    {label:"Daily Tarot", type:"panel", cta:"Today", file:"pages/daily.html?b=20261228-2005", title:"Daily Tarot",
      desc:"Your line for today, and the two readings you follow."},
-    {label:"Strategy", type:"panel", cta:"See the plan", file:"pages/strategy.html?b=20261228-1955", title:"Strategy",
+    {label:"Strategy", type:"panel", cta:"See the plan", file:"pages/strategy.html?b=20261228-2005", title:"Strategy",
      desc:"The spine, the three things that matter this year, and what happens between now and March. Short on purpose."},
-    {label:"Calendar", type:"panel", cta:"Open the calendar", file:"pages/calendar.html?b=20261228-1955", title:"Calendar",
+    {label:"Calendar", type:"panel", cta:"Open the calendar", file:"pages/calendar.html?b=20261228-2005", title:"Calendar",
      desc:"What you are doing and when. Anything you hand over with a date in it turns up here once it is filed."},
-    {label:"Lyra", type:"panel", cta:"Hand something over", file:"pages/lyra.html?b=20261228-1955", title:"Lyra",
+    {label:"Lyra", type:"panel", cta:"Hand something over", file:"pages/lyra.html?b=20261228-2005", title:"Lyra",
      desc:"Anything you have written. Chapters, notes, everything from ChatGPT. Nothing needs a title and nothing needs tidying first."},
-    {label:"Resources", type:"panel", cta:"Open the library", file:"pages/resources.html?b=20261228-1955", title:"Resources",
+    {label:"Resources", type:"panel", cta:"Open the library", file:"pages/resources.html?b=20261228-2005", title:"Resources",
      desc:"Everything you have handed over, sorted. Open any of it, change it, copy it, or mark it approved for use."},
-    {label:"Inspiration", type:"panel", cta:"Open the board", file:"pages/inspiration.html?b=20261228-1955", title:"Inspiration",
+    {label:"Inspiration", type:"panel", cta:"Open the board", file:"pages/inspiration.html?b=20261228-2005", title:"Inspiration",
      desc:"Links and images worth keeping. Drop them in and it sorts them for you."},
-    {label:"Workshop", type:"panel", cta:"Open the checklist", file:"pages/workshop.html?b=20261228-1955", title:"Workshop",
+    {label:"Workshop", type:"panel", cta:"Open the checklist", file:"pages/workshop.html?b=20261228-2005", title:"Workshop",
      desc:"The first one, in March. Date, room, headcount, the object everyone leaves with, and everything still to decide."},
-    {label:"Booking", type:"panel", cta:"Open the list", file:"pages/booking.html?b=20261228-1955", title:"Where she guests",
+    {label:"Booking", type:"panel", cta:"Open the list", file:"pages/booking.html?b=20261228-2005", title:"Where she guests",
      desc:"Shows, podcasts and channels worth appearing on. Guesting costs nothing and needs no audience of her own."},
-    {label:"Product", type:"panel", cta:"Open the product", file:"pages/product.html?b=20261228-1955", title:"The product",
+    {label:"Product", type:"panel", cta:"Open the product", file:"pages/product.html?b=20261228-2005", title:"The product",
      desc:"The lozenge, the cottage food rules, and everything with a lead time that has to start early."},
-    {label:"Competitors", type:"panel", cta:"Who else is out there", file:"pages/competitors.html?b=20261228-1955", title:"Competitors",
-     desc:"Drop in anyone's website and it keeps a card on them."},{label:"Collaborators", type:"panel", cta:"Who you bring in", file:"pages/collaborators.html?b=20261228-1955", title:"Collaborators"},
-    {label:"Agreement", type:"panel", cta:"Read it", file:"pages/agreement.html?b=20261228-1955", title:"The Agreement",
+    {label:"Competitors", type:"panel", cta:"Who else is out there", file:"pages/competitors.html?b=20261228-2005", title:"Competitors",
+     desc:"Drop in anyone's website and it keeps a card on them."},{label:"Collaborators", type:"panel", cta:"Who you bring in", file:"pages/collaborators.html?b=20261228-2005", title:"Collaborators"},
+    {label:"Agreement", type:"panel", cta:"Read it", file:"pages/agreement.html?b=20261228-2005", title:"The Agreement",
      desc:"The partnership between you and Jona, clause by clause. Once you agree to sign it, this goes away."},
-    {label:"Help", type:"panel", cta:"Show me how", file:"pages/help.html?b=20261228-1955", title:"Help",
+    {label:"Help", type:"panel", cta:"Show me how", file:"pages/help.html?b=20261228-2005", title:"Help",
      desc:"Where everything lives, and what to do when something looks wrong."}
   ];
   var VERSES_URL = ASSETS + "daily-verses.json";
