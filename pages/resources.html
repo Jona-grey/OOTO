@@ -895,7 +895,7 @@ function human(n){
     b.appendChild(el("i", null, line));
     if(s.unsure) b.appendChild(el("i", null, s.unsure + " to check"));
     if(s.count && s.looked) b.appendChild(el("i", null, s.looked + " seen"));
-    b.onclick = function(){ openFolder(s.name, s.art); };
+    b.onclick = function(){ openFolder(s.name, s.art, s.kind); };
     return b;
   }
 
@@ -953,22 +953,29 @@ function human(n){
     });
   }
 
-  function openFolder(name, art){
+  function openFolder(name, art, kind){
     shelfAt = scrollNow();
     state.folder = name;
+    /* One of the eight is a limb, not a folder. The backend has to filter on
+       the other column, and a piece opened this way keeps its own folder. */
+    state.folderKind = kind || "";
     $("shelfScreen").hidden = true;
     $("folderScreen").hidden = false;
     $("fdName").textContent = name;
-    $("fdCrumb").textContent = "Resources  \u203a  " + name;
     var mk = $("fdMark");
     var src = MARKS[name] || "";
     if(src){ mk.src = ART + artPath(src); mk.hidden = false; mk.onerror = function(){ mk.hidden = true; }; }
     else { mk.hidden = true; }
     $("fdRenameBox").hidden = true;
+    /* The eight are fixed. They are not hers to rename, and the duplicate
+       finder works folder by folder, so neither belongs on a limb. */
+    var limb = state.folderKind === "initiation";
+    $("fdRename").hidden = limb;
+    $("fdCrumb").textContent = "Resources  \u203a  " + (limb ? "The eight  \u203a  " : "") + name;
     scrollTo_(0);
     drawOrder();
     drawFolder();
-    drawDupes();
+    if(limb){ $("fdDupes").hidden = true; } else { drawDupes(); }
   }
 
   function itemCard(it){
@@ -1015,7 +1022,6 @@ function human(n){
     row.appendChild(move);
 
     var lim = el("select");
-    lim.hidden = true;                           /* the eight are hidden for now */
     lim.style.cssText = move.style.cssText;
     var l0 = el("option", null, it.initiation ? it.initiation : "No limb"); l0.value = ""; lim.appendChild(l0);
     state.shelves.forEach(function(s){
@@ -1025,7 +1031,10 @@ function human(n){
     });
     lim.onchange = function(){
       lim.disabled = true;
-      post({kind:"sort", id:it.id, folder:state.folder, initiation:lim.value, title:it.title || ""})
+      /* Inside one of the eight, state.folder is a limb name. Writing that as
+         the folder would move the piece into a folder that does not exist. */
+      var keepFolder = it.folder || (state.folderKind === "initiation" ? "Unsorted" : state.folder);
+      post({kind:"sort", id:it.id, folder:keepFolder, initiation:lim.value, title:it.title || ""})
         .then(function(r){
           if(r.ok){ say("fdStat", lim.value ? "Tagged " + lim.value + "." : "Limb cleared.", true); setTimeout(refresh, 700); }
           else { say("fdStat", r.error || "That did not go through."); lim.disabled = false; }
@@ -1103,7 +1112,8 @@ function human(n){
     var list = $("fdList");
     list.innerHTML = "";
     say("fdStat", "Opening\u2026");
-    get("action=folder&folder=" + encodeURIComponent(state.folder) + "&order=" + state.order)
+    get("action=folder&folder=" + encodeURIComponent(state.folder) + "&order=" + state.order +
+        (state.folderKind ? "&kind=" + encodeURIComponent(state.folderKind) : ""))
       .then(function(r){
         if(!r.ok) throw new Error(r.error || "no");
         $("fdCount").textContent = r.count + (r.count === 1 ? " piece" : " pieces") +
@@ -1173,7 +1183,10 @@ function human(n){
     }).catch(function(){});
   }
 
-  function refresh(){ drawFolder(); drawDupes(); }
+  function refresh(){
+    drawFolder();
+    if(state.folderKind === "initiation") $("fdDupes").hidden = true; else drawDupes();
+  }
 
   /* ---------------- renaming ---------------- */
 
