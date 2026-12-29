@@ -68,6 +68,26 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 #fdPill .pBar{flex:1;height:7px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;min-width:60px}
 #fdPill .pBar i{display:block;height:100%;width:0;background:var(--red);border-radius:999px;transition:width .5s ease}
 #fdPill b{font-variant-numeric:tabular-nums;font-weight:700;flex:none}
+/* ---- the sticky note from Jona ----
+   Slides in, sits, goes on its own. She never has to tap it, so it can fire
+   on every approval without costing her anything. Tap dismisses it early.
+   If the artwork is missing the paper look underneath still reads. */
+#sticky{position:fixed;top:12px;right:12px;z-index:280;width:232px;max-width:calc(100vw - 24px);
+  padding:22px 20px 24px;border-radius:2px;cursor:pointer;
+  background:#FFF3B0;box-shadow:0 10px 26px rgba(0,0,0,.26);
+  background-size:100% 100%;background-repeat:no-repeat;
+  font-size:16px;line-height:1.45;color:#2A2415;
+  transform:translateX(130%) rotate(2.5deg);opacity:0;
+  transition:transform .42s cubic-bezier(.2,.9,.3,1),opacity .42s;
+  pointer-events:none}
+#sticky.on{transform:translateX(0) rotate(-1.8deg);opacity:1;pointer-events:auto}
+#sticky .sFrom{display:block;margin-top:10px;font-size:13px;color:#6B5E33;letter-spacing:.04em}
+@media (max-width:420px){ #sticky{width:200px;font-size:15px;padding:18px 16px 20px} }
+@media (prefers-reduced-motion:reduce){
+  #sticky{transition:opacity .4s}
+  #sticky,#sticky.on{transform:rotate(-1.8deg)}
+}
+
 /* the reward */
 #party[hidden]{display:none}
 #party{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
@@ -253,6 +273,8 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
     <span id="pillWord">to the next one</span>
   </div>
 </div>
+
+<div id="sticky" role="status" aria-live="polite"></div>
 
 <div id="party" hidden>
   <canvas id="partyCanvas"></canvas>
@@ -1017,6 +1039,65 @@ function human(n){
   function partyAt(){ try{ return Number(localStorage.getItem(LAST_PARTY) || 0) || 0; }catch(e){ return 0; } }
   function setPartyAt(n){ try{ localStorage.setItem(LAST_PARTY, String(n)); }catch(e){} }
 
+  /* ---------------- the notes from Jona ----------------
+
+     Add lines to NOTES and they start appearing. Leave it empty and nothing
+     shows at all, which is how it ships until the real notes land.
+
+     They come out of a shuffled bag rather than at random, so she sees every
+     one before any of them comes round again. The bag is kept on the device;
+     if that is lost it just reshuffles, which costs nothing. */
+  var NOTES = [
+    /* Jona's notes go here, one per line, in quotes with a comma after.
+       Example:   "That one was always going to be in the book.", */
+  ];
+  var NOTE_FROM = "Jona";                       /* the line under the note */
+  var STICKY_ART = "anim/sticky.png";           /* his artwork, when it lands */
+  var BAG = "ooto_note_bag_v1";
+
+  function nextNote(){
+    if(!NOTES.length) return null;
+    var bag = [];
+    try{ bag = JSON.parse(localStorage.getItem(BAG) || "[]"); }catch(e){ bag = []; }
+    if(!Array.isArray(bag)) bag = [];
+    /* drop anything that no longer exists, so editing the list cannot break it */
+    bag = bag.filter(function(i){ return typeof i === "number" && i >= 0 && i < NOTES.length; });
+    if(!bag.length){
+      for(var i = 0; i < NOTES.length; i++) bag.push(i);
+      for(var j = bag.length - 1; j > 0; j--){
+        var k = Math.floor(Math.random() * (j + 1));
+        var t = bag[j]; bag[j] = bag[k]; bag[k] = t;
+      }
+    }
+    var pick = bag.pop();
+    try{ localStorage.setItem(BAG, JSON.stringify(bag)); }catch(e){}
+    return NOTES[pick];
+  }
+
+  var noteTimer = null, noteGone = null;
+  function showNote(){
+    var text = nextNote();
+    if(!text) return;                           /* no notes yet: stay quiet */
+    var s = $("sticky");
+    clearTimeout(noteTimer); clearTimeout(noteGone);
+    s.innerHTML = "";
+    s.appendChild(document.createTextNode(text));
+    if(NOTE_FROM){
+      var f = el("span", "sFrom", "\u2014 " + NOTE_FROM);
+      s.appendChild(f);
+    }
+    if(STICKY_ART) s.style.backgroundImage = "url(" + ART + artPath(STICKY_ART) + ")";
+    s.classList.remove("on");
+    /* a beat on its own so a second approval restarts the slide rather than
+       leaving the note sitting still */
+    noteTimer = setTimeout(function(){ s.classList.add("on"); }, 40);
+    noteGone  = setTimeout(function(){ s.classList.remove("on"); }, 4600);
+  }
+  $("sticky").onclick = function(){
+    clearTimeout(noteGone);
+    $("sticky").classList.remove("on");
+  };
+
   function paintGauge(){
     var g = $("gauge");
     if(!prog.total){ g.hidden = true; return; }
@@ -1290,6 +1371,7 @@ function human(n){
           ok.className = "btn sm" + (want ? " red" : " plain");
           say("fdStat", want ? "Approved." : "No longer approved.", want);
           bumpProgress(want ? 1 : -1);
+          if(want) showNote();
           /* In the still-to-approve view the card has done its job, so it
              steps aside and the next one comes up to meet her. */
           if(want && state.order === "unapproved"){
