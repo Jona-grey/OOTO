@@ -1,4 +1,7 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resources</title><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resources</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloria+Hallelujah&display=swap" rel="stylesheet">
+<style>
 :root{--red:#E81820;--red-dk:#C2101A;--ink:#1B1A17;--muted:#67635C;--line:#E8E4DC;--bg:#fff;--soft:#FAF8F4;--gold:#E0A100;--go:#2E9B55}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;line-height:1.55}
@@ -74,25 +77,40 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
    If the artwork is missing the paper look underneath still reads. */
 /* The paper sits in a different place inside each of the three drawings, so
    the padding is set per drawing in script rather than here. */
-#sticky{position:fixed;top:10px;right:8px;z-index:280;width:250px;
-  max-width:calc(100vw - 16px);cursor:pointer;
-  display:flex;flex-direction:column;justify-content:center;
+/* Everything behind it goes dark, so the note is the only thing on screen.
+   She closes it with the X, or by tapping the dark. */
+#scrim[hidden]{display:none}
+#scrim{position:fixed;inset:0;z-index:280;background:rgba(8,8,8,.84);
+  display:flex;align-items:center;justify-content:center;padding:14px;
+  opacity:0;transition:opacity .34s}
+#scrim.on{opacity:1}
+
+#sticky{position:relative;cursor:pointer;
   background-size:100% 100%;background-repeat:no-repeat;background-position:center;
-  font-size:15.5px;line-height:1.4;color:#1B1A17;
-  transform:translateX(130%) rotate(2.5deg);opacity:0;
-  transition:transform .42s cubic-bezier(.2,.9,.3,1),opacity .42s;
-  pointer-events:none;filter:drop-shadow(0 10px 22px rgba(0,0,0,.3))}
-#sticky.on{transform:translateX(0) rotate(-1.5deg);opacity:1;pointer-events:auto}
-#sticky .sFrom{display:block;margin-top:8px;font-size:12.5px;color:#7A736A;letter-spacing:.04em}
-#sticky.long{font-size:14px;line-height:1.34}
-@media (max-width:420px){ #sticky{width:224px;font-size:14.5px} }
+  transform:scale(.9);transition:transform .42s cubic-bezier(.2,1.25,.4,1);
+  filter:drop-shadow(0 18px 44px rgba(0,0,0,.55))}
+#scrim.on #sticky{transform:scale(1)}
+/* The paper inside each drawing is tilted about 7 degrees, so his writing is
+   tilted with it. The box it sits in is the part of the paper no tentacle
+   covers, measured off each drawing. Its size is set in script per note. */
+#stickyInk{position:absolute;transform:rotate(-7.2deg);
+  display:flex;flex-direction:column;justify-content:center;
+  font-family:"Gloria Hallelujah",cursive;color:#B10E16;text-align:left}
+#stickyInk .sFrom{display:block;margin-top:.5em;font-size:.76em;opacity:.7}
+
+.nCorner{position:absolute;top:14px;z-index:281;width:50px;height:50px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.32);background:rgba(255,255,255,.1);color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nCorner[hidden]{display:none}
+#noteX{right:14px;font-size:24px;line-height:1}
+#notePlay{left:14px}
+#notePlay svg{width:19px;height:19px;margin-left:3px}
+#notePlay.playing{background:#E81820;border-color:#E81820}
+
 /* hearts burst out from behind the note, so this sits under it */
-#stickyFx{position:fixed;top:0;right:0;z-index:279;pointer-events:none;
-  width:380px;height:420px;max-width:100vw}
-@media (max-width:420px){ #sticky{width:200px;font-size:15px;padding:18px 16px 20px} }
+#stickyFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media (prefers-reduced-motion:reduce){
-  #sticky{transition:opacity .4s}
-  #sticky,#sticky.on{transform:rotate(-1.8deg)}
+  #sticky,#scrim.on #sticky{transform:none}
 }
 
 /* the reward */
@@ -281,8 +299,14 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
   </div>
 </div>
 
-<canvas id="stickyFx" aria-hidden="true"></canvas>
-<div id="sticky" role="status" aria-live="polite"></div>
+<div id="scrim" hidden>
+  <canvas id="stickyFx" aria-hidden="true"></canvas>
+  <button id="notePlay" class="nCorner" type="button" aria-label="Read it to me" hidden>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+  </button>
+  <button id="noteX" class="nCorner" type="button" aria-label="Close">&times;</button>
+  <div id="sticky" role="status" aria-live="polite"><div id="stickyInk"></div></div>
+</div>
 
 <div id="party" hidden>
   <canvas id="partyCanvas"></canvas>
@@ -1066,11 +1090,15 @@ function human(n){
      r  its height as a fraction of its width, so the paper never distorts
      p  where the white paper sits inside it, as percentages: left top right bottom.
         Measured off the artwork, not guessed. */
+  /* p is the box on each drawing that no tentacle reaches, found by measuring
+     the artwork rather than by eye. Drawing 1's box is the smallest, which is
+     why his longest notes end up on drawing 2. */
   var NOTE_ART = [
-    {f:"notes/note1.webp", r:553/560, p:[24, 38, 16, 15]},
-    {f:"notes/note2.webp", r:632/560, p:[11, 22, 18, 15]},
-    {f:"notes/note3.webp", r:610/560, p:[11, 23, 19, 11]}
+    {f:"notes/note1.webp", r:553/560, p:[26.3, 42.0,  5.8, 18.4]},
+    {f:"notes/note2.webp", r:632/560, p:[ 2.8, 39.1,  7.0, 18.4]},
+    {f:"notes/note3.webp", r:610/560, p:[ 4.2, 31.3, 36.6, 20.8]}
   ];
+  var INK_FLOOR = 16;   /* px. Below this his writing is too small to enjoy. */
   var BAG = "ooto_note_bag_v2";
   var SEEN_LOCAL = "ooto_notes_seen_v1";        /* a copy, in case the server is slow */
   var allNotes = [], seenDays = [], lastArt = -1;
@@ -1135,12 +1163,52 @@ function human(n){
     try{ localStorage.setItem(BAG, JSON.stringify(bag)); }catch(e){}
     return allNotes[pick];
   }
-  /* never the same paper twice running */
-  function nextArt(){
-    var i = Math.floor(Math.random() * NOTE_ART.length);
-    if(i === lastArt) i = (i + 1) % NOTE_ART.length;
-    lastArt = i;
-    return NOTE_ART[i];
+  /* How big the note itself can be on this screen, and how big his writing
+     comes out on a given drawing. Measured on the page, so it is right on
+     whatever phone she is holding rather than right on one we guessed. */
+  function noteBox(art){
+    var w = Math.min(Math.min(window.innerWidth - 28, 560),
+                     (window.innerHeight - 28) / art.r);
+    return {w:w, h:w * art.r};
+  }
+  function fitInk(text, art){
+    var s = $("sticky"), ink = $("stickyInk"), b = noteBox(art);
+    s.style.width = Math.round(b.w) + "px";
+    s.style.height = Math.round(b.h) + "px";
+    ink.style.left = art.p[0] + "%"; ink.style.top = art.p[1] + "%";
+    ink.style.right = art.p[2] + "%"; ink.style.bottom = art.p[3] + "%";
+    ink.innerHTML = "";
+    ink.appendChild(el("span", "", text));
+    if(NOTE_FROM) ink.appendChild(el("span", "sFrom", "\u2014 " + NOTE_FROM));
+    /* shrink until it sits inside the clear box, rather than hoping it will */
+    var hi = b.w * 0.085, lo = b.w * 0.02, best = lo, i, mid;
+    for(i = 0; i < 18; i++){
+      mid = (hi + lo) / 2;
+      ink.style.fontSize = mid + "px"; ink.style.lineHeight = 1.5;
+      if(ink.scrollHeight <= ink.clientHeight + 0.5 && ink.scrollWidth <= ink.clientWidth + 0.5){
+        best = mid; lo = mid;
+      } else hi = mid;
+    }
+    ink.style.fontSize = best + "px";
+    return best;
+  }
+  /* Pick the drawing by how well his words land on it. Any drawing that keeps
+     the writing readable is fair game, so she still gets variety; a long note
+     only ever goes on the one with room for it. Never the same twice running
+     when there is a choice. */
+  function pickArt(text){
+    var sizes = NOTE_ART.map(function(a){ return fitInk(text, a); });
+    var ok = [];
+    sizes.forEach(function(px, i){ if(px >= INK_FLOOR) ok.push(i); });
+    if(!ok.length){
+      var top = sizes.indexOf(Math.max.apply(null, sizes));
+      lastArt = top; return NOTE_ART[top];
+    }
+    if(ok.length > 1 && ok.indexOf(lastArt) > -1)
+      ok = ok.filter(function(i){ return i !== lastArt; });
+    var pick = ok[Math.floor(Math.random() * ok.length)];
+    lastArt = pick;
+    return NOTE_ART[pick];
   }
 
   /* Hearts burst out from behind the note as it lands. Drawn rather than
@@ -1171,13 +1239,18 @@ function human(n){
 
     /* From behind the middle of the note, fanning out all the way round so
        they clear its edges instead of launching off the top of the screen. */
-    var ox = w - 128, oy = 96;
+    var ox = w / 2, oy = h / 2;
+    /* they start at the paper's own edge, so they read as coming out from
+       behind it rather than crawling out from under the middle */
+    var sr = $("sticky").getBoundingClientRect();
+    var rx = (sr.width ? sr.width : 240) / 2 - 6;
+    var ry = (sr.height ? sr.height : 260) / 2 - 6;
     var COL = ["#E81820", "#FF6B74", "#FFB6B4", "#C2101A"];
     var hearts = [], n = slow ? 10 : 24;
     for(var i = 0; i < n; i++){
       var a = (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
       var sp = 1.9 + Math.random() * 3.1;
-      hearts.push({x:ox + Math.cos(a) * 16, y:oy + Math.sin(a) * 12,
+      hearts.push({x:ox + Math.cos(a) * rx, y:oy + Math.sin(a) * ry,
                    vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 0.7,
                    r:5 + Math.random() * 7, rot:(Math.random()-0.5) * 0.9,
                    spin:(Math.random()-0.5) * 0.11,
@@ -1207,30 +1280,61 @@ function human(n){
     })();
   }
 
-  var noteTimer = null, noteGone = null;
+  var noteTimer = null, noteGone = null, noteOpen = null;
+  function closeNote(){
+    clearTimeout(noteTimer); clearTimeout(noteGone);
+    stopVoice();
+    var sc = $("scrim");
+    sc.classList.remove("on");
+    setTimeout(function(){ if(!sc.classList.contains("on")) sc.hidden = true; }, 360);
+  }
   function paintNote(note, hold){
     if(!note) return;
-    var s = $("sticky");
+    var sc = $("scrim"), s = $("sticky");
     clearTimeout(noteTimer); clearTimeout(noteGone);
-    s.innerHTML = "";
-    s.appendChild(document.createTextNode(note.q));
-    if(NOTE_FROM) s.appendChild(el("span", "sFrom", "\u2014 " + NOTE_FROM));
-
-    var art = nextArt();
+    noteOpen = note;
+    sc.hidden = false;
+    var art = pickArt(note.q);          /* also leaves the writing sized to it */
+    fitInk(note.q, art);
     s.style.backgroundImage = "url(" + ART + artPath(art.f) + ")";
-    /* the paper is a different shape and sits in a different spot on each
-       drawing, so the box and its padding follow the drawing */
-    var w = s.offsetWidth || 250;
-    s.style.height = Math.round(w * art.r) + "px";
-    s.style.padding = art.p[1] + "% " + art.p[2] + "% " + art.p[3] + "% " + art.p[0] + "%";
-    /* his longest notes run to 180 characters; shrink rather than overflow */
-    s.classList.toggle("long", String(note.q).length > 105);
-    s.classList.remove("on");
-    /* a beat on its own so a second approval restarts the slide rather than
+    offerVoice(note);
+    sc.classList.remove("on");
+    /* a beat on its own so a second approval replays the arrival rather than
        leaving the note sitting still */
-    noteTimer = setTimeout(function(){ s.classList.add("on"); burstHearts(); }, 40);
-    noteGone  = setTimeout(function(){ s.classList.remove("on"); }, hold || 4600);
+    noteTimer = setTimeout(function(){ sc.classList.add("on"); burstHearts(); }, 40);
+    if(hold !== 0) noteGone = setTimeout(closeNote, hold || 4600);
   }
+
+  /* The play button only shows for a note he has actually recorded, so it is
+     never a button that does nothing. Nothing is spoken by a machine voice. */
+  var voice = null;
+  function stopVoice(){
+    if(voice){ voice.pause(); voice = null; }
+    $("notePlay").classList.remove("playing");
+  }
+  function voiceSrc(note){
+    return (window.NOTE_VOICE && window.NOTE_VOICE[note.d]) || "";
+  }
+  function offerVoice(note){
+    stopVoice();
+    $("notePlay").hidden = !voiceSrc(note);
+  }
+  $("notePlay").onclick = function(e){
+    e.stopPropagation();
+    clearTimeout(noteGone);           /* let it finish rather than slide away */
+    if(voice){ stopVoice(); return; }
+    var src = noteOpen && voiceSrc(noteOpen);
+    if(!src) return;
+    voice = new Audio(src);
+    voice.onended = voice.onerror = stopVoice;
+    this.classList.add("playing");
+    voice.play().catch(stopVoice);
+  };
+  $("noteX").onclick = function(e){ e.stopPropagation(); closeNote(); };
+  $("scrim").onclick = function(e){ if(e.target === $("scrim")) closeNote(); };
+  window.addEventListener("resize", function(){
+    if(noteOpen && !$("scrim").hidden) fitInk(noteOpen.q, pickArt(noteOpen.q));
+  });
   /* on approval: one of the 272, never dated, never explicit */
   function showNote(){ paintNote(nextNote()); }
 
@@ -1244,10 +1348,9 @@ function human(n){
     setTimeout(function(){ paintNote(n, n.sp ? 11000 : 8000); }, 900);
   }
 
-  $("sticky").onclick = function(){
-    clearTimeout(noteGone);
-    $("sticky").classList.remove("on");
-  };
+  /* tapping the paper keeps it up rather than dismissing it, so she can read
+     a long one at her own pace; the X is how it closes */
+  $("sticky").onclick = function(e){ e.stopPropagation(); clearTimeout(noteGone); };
 
   function paintGauge(){
     var g = $("gauge");
