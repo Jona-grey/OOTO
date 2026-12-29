@@ -80,23 +80,29 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 /* Everything behind it goes dark, so the note is the only thing on screen.
    She closes it with the X, or by tapping the dark. */
 #scrim[hidden]{display:none}
-#scrim{position:fixed;inset:0;z-index:280;background:rgba(8,8,8,.84);
+#scrim{position:fixed;inset:0;overflow:hidden;z-index:280;background:rgba(8,8,8,.84);
   display:flex;align-items:center;justify-content:center;padding:14px;
   opacity:0;transition:opacity .34s}
 #scrim.on{opacity:1}
 
-#sticky{position:relative;cursor:pointer;
-  background-size:100% 100%;background-repeat:no-repeat;background-position:center;
-  transform:scale(.9);transition:transform .42s cubic-bezier(.2,1.25,.4,1);
-  filter:drop-shadow(0 18px 44px rgba(0,0,0,.55))}
+/* A long note runs onto a second sheet, the way it would if he ran out of
+   room on the first one. The phone is tall, so two sheets fit at full width
+   and his writing comes out far bigger than squeezing it all onto one. */
+#sticky{position:relative;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;transform:scale(.9);
+  transition:transform .42s cubic-bezier(.2,1.25,.4,1)}
 #scrim.on #sticky{transform:scale(1)}
+#sticky .sheet{position:relative;flex:none;
+  background-size:100% 100%;background-repeat:no-repeat;background-position:center;
+  filter:drop-shadow(0 14px 34px rgba(0,0,0,.55))}
 /* The paper inside each drawing is tilted about 7 degrees, so his writing is
    tilted with it. The box it sits in is the part of the paper no tentacle
-   covers, measured off each drawing. Its size is set in script per note. */
-#stickyInk{position:absolute;transform:rotate(-7.2deg);
+   covers, measured off each drawing. Both are set in script. */
+#sticky .sTilt{position:absolute;inset:0;transform:rotate(-7.2deg)}
+#sticky .sInk{position:absolute;overflow:hidden;
   display:flex;flex-direction:column;justify-content:center;
   font-family:"Gloria Hallelujah",cursive;color:#B10E16;text-align:left}
-#stickyInk .sFrom{display:block;margin-top:.5em;font-size:.76em;opacity:.7}
+#sticky .sFrom{display:block;margin-top:.5em;font-size:.76em;opacity:.7}
 
 .nCorner{position:absolute;top:14px;z-index:281;width:50px;height:50px;border-radius:50%;
   border:1.5px solid rgba(255,255,255,.32);background:rgba(255,255,255,.1);color:#fff;
@@ -305,7 +311,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
   </button>
   <button id="noteX" class="nCorner" type="button" aria-label="Close">&times;</button>
-  <div id="sticky" role="status" aria-live="polite"><div id="stickyInk"></div></div>
+  <div id="sticky" role="status" aria-live="polite"></div>
 </div>
 
 <div id="party" hidden>
@@ -1094,9 +1100,9 @@ function human(n){
      the artwork rather than by eye. Drawing 1's box is the smallest, which is
      why his longest notes end up on drawing 2. */
   var NOTE_ART = [
-    {f:"notes/note1.webp", r:553/560, p:[26.3, 42.0,  5.8, 18.4]},
-    {f:"notes/note2.webp", r:632/560, p:[ 2.8, 39.1,  7.0, 18.4]},
-    {f:"notes/note3.webp", r:610/560, p:[ 4.2, 31.3, 36.6, 20.8]}
+    {f:"notes/note1.webp", r:553/560, p:[30.0, 43.0, 18.5, 26.0]},
+    {f:"notes/note2.webp", r:632/560, p:[24.0, 42.0, 18.5, 26.0]},
+    {f:"notes/note3.webp", r:610/560, p:[22.0, 37.0, 36.0, 27.5]}
   ];
   var INK_FLOOR = 16;   /* px. Below this his writing is too small to enjoy. */
   var BAG = "ooto_note_bag_v2";
@@ -1163,25 +1169,49 @@ function human(n){
     try{ localStorage.setItem(BAG, JSON.stringify(bag)); }catch(e){}
     return allNotes[pick];
   }
-  /* How big the note itself can be on this screen, and how big his writing
-     comes out on a given drawing. Measured on the page, so it is right on
-     whatever phone she is holding rather than right on one we guessed. */
-  function noteBox(art){
-    var w = Math.min(Math.min(window.innerWidth - 28, 560),
-                     (window.innerHeight - 28) / art.r);
+  var ONE_SHEET = 20;    /* px. Above this one sheet reads well on its own. */
+  var OVERLAP = 0.25;    /* how far the next sheet tucks under the one above */
+  var BLEED = 1.2;       /* how far the art may run past the screen edge */
+
+  /* Break it where he would have: on a word, as near the middle as the words
+     allow. Running out of room mid-sentence is what actually happens on a
+     post-it, and it keeps both sheets carrying the same amount so they can
+     share one size. */
+  function splitNote(q, n){
+    if(n < 2) return [q];
+    var w = String(q).split(/\s+/);
+    if(w.length < n * 2) return [q];
+    var target = q.length / n, out = [], cur = "", i, next;
+    for(i = 0; i < w.length; i++){
+      next = cur ? cur + " " + w[i] : w[i];
+      if(out.length < n - 1 && cur &&
+         Math.abs(cur.length - target) <= Math.abs(next.length - target)){
+        out.push(cur); cur = w[i];
+      } else cur = next;
+    }
+    out.push(cur);
+    return out.filter(function(t){ return t.length; });
+  }
+
+  /* How big one sheet can be when n of them share the screen. The art runs a
+     little past the screen edge so the paper, not the octopus, fills it. */
+  function sheetBox(art, n){
+    var h = (window.innerHeight - 24) / (n - OVERLAP * (n - 1));
+    var w = Math.min((window.innerWidth - 24) * BLEED, 560, h / art.r);
     return {w:w, h:w * art.r};
   }
-  function fitInk(text, art){
-    var s = $("sticky"), ink = $("stickyInk"), b = noteBox(art);
-    s.style.width = Math.round(b.w) + "px";
-    s.style.height = Math.round(b.h) + "px";
+  /* Shrink the writing until it sits inside the clear box, rather than
+     hoping it will. Measured on her own screen, not on one we guessed. */
+  function fitSheet(node, text, art, box, sign){
+    var ink = node.firstChild.firstChild;
+    node.style.width = Math.round(box.w) + "px";
+    node.style.height = Math.round(box.h) + "px";
     ink.style.left = art.p[0] + "%"; ink.style.top = art.p[1] + "%";
     ink.style.right = art.p[2] + "%"; ink.style.bottom = art.p[3] + "%";
     ink.innerHTML = "";
     ink.appendChild(el("span", "", text));
-    if(NOTE_FROM) ink.appendChild(el("span", "sFrom", "\u2014 " + NOTE_FROM));
-    /* shrink until it sits inside the clear box, rather than hoping it will */
-    var hi = b.w * 0.085, lo = b.w * 0.02, best = lo, i, mid;
+    if(sign && NOTE_FROM) ink.appendChild(el("span", "sFrom", "\u2014 " + NOTE_FROM));
+    var hi = box.w * 0.085, lo = box.w * 0.02, best = lo, i, mid;
     for(i = 0; i < 18; i++){
       mid = (hi + lo) / 2;
       ink.style.fontSize = mid + "px"; ink.style.lineHeight = 1.5;
@@ -1189,26 +1219,49 @@ function human(n){
         best = mid; lo = mid;
       } else hi = mid;
     }
-    ink.style.fontSize = best + "px";
     return best;
   }
-  /* Pick the drawing by how well his words land on it. Any drawing that keeps
-     the writing readable is fair game, so she still gets variety; a long note
-     only ever goes on the one with room for it. Never the same twice running
-     when there is a choice. */
-  function pickArt(text){
-    var sizes = NOTE_ART.map(function(a){ return fitInk(text, a); });
-    var ok = [];
-    sizes.forEach(function(px, i){ if(px >= INK_FLOOR) ok.push(i); });
-    if(!ok.length){
-      var top = sizes.indexOf(Math.max.apply(null, sizes));
-      lastArt = top; return NOTE_ART[top];
+  function newSheet(){
+    var d = el("div", "sheet"), t = el("div", "sTilt");
+    t.appendChild(el("div", "sInk"));
+    d.appendChild(t);
+    return d;
+  }
+  /* Try it on one sheet. If his words come out too small to enjoy, run them
+     onto two. Both sheets then take the same size, so it reads as one hand
+     writing one message rather than two unrelated notes. */
+  function layoutNote(text){
+    var s = $("sticky"), n, best = null;
+    for(n = 1; n <= 2; n++){
+      var pieces = splitNote(text, n);
+      if(pieces.length < n) continue;
+      /* a different drawing per sheet, and not the one shown last time */
+      var arts = [], avoid = n === 1 ? lastArt : -1, k;
+      for(k = 0; k < pieces.length; k++){
+        var pool = [], j;
+        for(j = 0; j < NOTE_ART.length; j++)
+          if(j !== avoid && arts.indexOf(j) < 0) pool.push(j);
+        if(!pool.length) pool = [k % NOTE_ART.length];
+        arts.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
+      while(s.childNodes.length < pieces.length) s.appendChild(newSheet());
+      while(s.childNodes.length > pieces.length) s.removeChild(s.lastChild);
+      var sizes = pieces.map(function(t, i){
+        var node = s.childNodes[i], art = NOTE_ART[arts[i]];
+        node.style.backgroundImage = "url(" + ART + artPath(art.f) + ")";
+        node.style.marginTop = i ? Math.round(-OVERLAP * sheetBox(art, pieces.length).h) + "px" : "0";
+        node.style.transform = "rotate(" + (i % 2 ? 2.1 : -2.6) + "deg)";
+        node.style.zIndex = String(10 - i);
+        return fitSheet(node, t, art, sheetBox(art, pieces.length), i === pieces.length - 1);
+      });
+      var common = Math.min.apply(null, sizes);
+      best = {n:pieces.length, px:common};
+      for(k = 0; k < s.childNodes.length; k++)
+        s.childNodes[k].firstChild.firstChild.style.fontSize = common + "px";
+      lastArt = arts[0];
+      if(common >= ONE_SHEET) break;    /* one sheet was enough */
     }
-    if(ok.length > 1 && ok.indexOf(lastArt) > -1)
-      ok = ok.filter(function(i){ return i !== lastArt; });
-    var pick = ok[Math.floor(Math.random() * ok.length)];
-    lastArt = pick;
-    return NOTE_ART[pick];
+    return best;
   }
 
   /* Hearts burst out from behind the note as it lands. Drawn rather than
@@ -1294,9 +1347,7 @@ function human(n){
     clearTimeout(noteTimer); clearTimeout(noteGone);
     noteOpen = note;
     sc.hidden = false;
-    var art = pickArt(note.q);          /* also leaves the writing sized to it */
-    fitInk(note.q, art);
-    s.style.backgroundImage = "url(" + ART + artPath(art.f) + ")";
+    layoutNote(note.q);
     offerVoice(note);
     sc.classList.remove("on");
     /* a beat on its own so a second approval replays the arrival rather than
@@ -1333,7 +1384,7 @@ function human(n){
   $("noteX").onclick = function(e){ e.stopPropagation(); closeNote(); };
   $("scrim").onclick = function(e){ if(e.target === $("scrim")) closeNote(); };
   window.addEventListener("resize", function(){
-    if(noteOpen && !$("scrim").hidden) fitInk(noteOpen.q, pickArt(noteOpen.q));
+    if(noteOpen && !$("scrim").hidden) layoutNote(noteOpen.q);
   });
   /* on approval: one of the 272, never dated, never explicit */
   function showNote(){ paintNote(nextNote()); }
