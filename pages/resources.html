@@ -1250,41 +1250,49 @@ function human(n){
   /* Try it on one sheet. If his words come out too small to enjoy, run them
      onto two. Both sheets then take the same size, so it reads as one hand
      writing one message rather than two unrelated notes. */
-  function layoutNote(text){
-    var s = $("sticky"), n, best = null;
-    for(n = 1; n <= 2; n++){
-      var pieces = splitNote(text, n);
-      if(pieces.length < n) continue;
-      /* a different drawing per sheet, and not the one shown last time */
-      var arts = [], avoid = n === 1 ? lastArt : -1, k;
-      for(k = 0; k < pieces.length; k++){
-        var pool = [], j;
-        for(j = 0; j < NOTE_ART.length; j++)
-          if(j !== avoid && arts.indexOf(j) < 0) pool.push(j);
-        if(!pool.length) pool = [k % NOTE_ART.length];
-        arts.push(pool[Math.floor(Math.random() * pool.length)]);
-      }
-      while(s.childNodes.length < pieces.length) s.appendChild(newSheet());
-      while(s.childNodes.length > pieces.length) s.removeChild(s.lastChild);
-      var sizes = pieces.map(function(t, i){
-        var node = s.childNodes[i], art = NOTE_ART[arts[i]];
-        node.style.backgroundImage = "url(" + ART + artPath(art.f) + ")";
-        node.style.marginTop = i ? Math.round(-OVERLAP * sheetBox(art, pieces.length).h) + "px" : "0";
-        node.style.transform = "rotate(" + (i % 2 ? 2.1 : -2.6) + "deg)";
-        node.style.zIndex = String(10 - i);
-        return fitSheet(node, t, art, sheetBox(art, pieces.length), i === pieces.length - 1);
-      });
-      var common = Math.min.apply(null, sizes);
-      best = {n:pieces.length, px:common};
-      for(k = 0; k < s.childNodes.length; k++)
-        {
-        s.childNodes[k].firstChild.firstChild.style.fontSize = common + "px";
-        fillSheet(s.childNodes[k]);
-      }
-      lastArt = arts[0];
-      if(common >= ONE_SHEET) break;    /* one sheet was enough */
+  /* Lay the note out on exactly n sheets and report how big the writing came
+     out. Both sheets take the smaller of the two sizes, so it reads as one
+     hand writing one message rather than two unrelated notes. */
+  function renderOn(text, n){
+    var s = $("sticky"), pieces = splitNote(text, n);
+    if(pieces.length < n) return null;
+    /* a different drawing per sheet, and not the one shown last time */
+    var arts = [], avoid = n === 1 ? lastArt : -1, k;
+    for(k = 0; k < pieces.length; k++){
+      var pool = [], j;
+      for(j = 0; j < NOTE_ART.length; j++)
+        if(j !== avoid && arts.indexOf(j) < 0) pool.push(j);
+      if(!pool.length) pool = [k % NOTE_ART.length];
+      arts.push(pool[Math.floor(Math.random() * pool.length)]);
     }
-    return best;
+    while(s.childNodes.length < pieces.length) s.appendChild(newSheet());
+    while(s.childNodes.length > pieces.length) s.removeChild(s.lastChild);
+    var sizes = pieces.map(function(t, i){
+      var node = s.childNodes[i], art = NOTE_ART[arts[i]];
+      node.style.backgroundImage = "url(" + ART + artPath(art.f) + ")";
+      node.style.marginTop = i ? Math.round(-OVERLAP * sheetBox(art, pieces.length).h) + "px" : "0";
+      node.style.transform = "rotate(" + (i % 2 ? 2.1 : -2.6) + "deg)";
+      node.style.zIndex = String(10 - i);
+      return fitSheet(node, t, art, sheetBox(art, pieces.length), i === pieces.length - 1);
+    });
+    var common = Math.min.apply(null, sizes);
+    for(k = 0; k < s.childNodes.length; k++){
+      s.childNodes[k].firstChild.firstChild.style.fontSize = common + "px";
+      fillSheet(s.childNodes[k]);
+    }
+    lastArt = arts[0];
+    return {n:pieces.length, px:common};
+  }
+  /* One sheet if his words come out big enough on one. Otherwise try two and
+     keep whichever is actually bigger: on a short screen two sheets are each
+     so small that splitting makes the writing worse, not better. */
+  function layoutNote(text){
+    var one = renderOn(text, 1);
+    if(one && one.px >= ONE_SHEET) return one;
+    var two = renderOn(text, 2);
+    if(!two) return one;
+    if(one && one.px > two.px) return renderOn(text, 1);
+    return two;
   }
 
   /* Hearts burst out from behind the note as it lands. Drawn rather than
