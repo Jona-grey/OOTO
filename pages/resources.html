@@ -1117,22 +1117,37 @@ function human(n){
       allNotes = (r.notes || []).map(function(n){
         return {d:n[0], q:n[1], sp:(n[2] & 1) === 1, x:(n[2] & 2) === 2};
       });
-      if(r.seen) seenDays = r.seen;
+      /* The backend keeps its own record for the archive, but what she has
+         already read today is decided on her phone: the stored list is the
+         only one that carries the year, and showing a note twice is a far
+         smaller failure than never showing one again. */
       try{ localStorage.setItem(SEEN_LOCAL, JSON.stringify(seenDays)); }catch(e){}
     }).catch(function(){});
   }
   function markSeen(day){
-    if(seenDays.indexOf(day) < 0) seenDays.push(day);
+    var st = seenStamp(day);
+    if(seenDays.indexOf(st) < 0) seenDays.push(st);
+    /* keep only this year, so the list cannot grow forever */
+    var yr = new Date().getFullYear() + "-";
+    seenDays = seenDays.filter(function(v){ return String(v).indexOf(yr) === 0; });
     try{ localStorage.setItem(SEEN_LOCAL, JSON.stringify(seenDays)); }catch(e){}
     post({kind:"noteseen", day:day}).catch(function(){});
   }
 
-  /* day of the year, counting Feb 29 so the file's own numbering lines up */
+  /* Day of the year, counting Feb 29 so his file's own numbering lines up.
+     Worked out from the date parts in UTC rather than by subtracting two
+     local times: the hour that daylight saving adds or takes away was enough
+     to hand her yesterday's note if she opened the app before 1am. */
   function dayOfYear(){
-    var now = new Date();
-    var start = new Date(now.getFullYear(), 0, 0);
-    return Math.floor((now - start) / 86400000);
+    var n = new Date();
+    var first = Date.UTC(n.getFullYear(), 0, 0);
+    var today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((today - first) / 86400000);
   }
+  /* Stamped with the year. Without it the list of days she has already seen
+     fills up over the first twelve months and she never gets another daily
+     note again. */
+  function seenStamp(day){ return new Date().getFullYear() + "-" + day; }
   function todaysNote(){
     if(!allNotes.length) return null;
     var want = dayOfYear();
@@ -1454,7 +1469,7 @@ function human(n){
   function showTodaysNote(){
     var n = todaysNote();
     if(!n) return;
-    if(seenDays.indexOf(n.d) > -1) return;      /* already read today's */
+    if(seenDays.indexOf(seenStamp(n.d)) > -1) return;   /* already read today's */
     markSeen(n.d);
     setTimeout(function(){ paintNote(n, n.sp ? 11000 : 8000); }, 900);
   }
@@ -1543,7 +1558,7 @@ function human(n){
   }
 
   var stopParty = null;
-  function celebrate(count){
+  var celebrate = function(count){
     var n = Math.floor(count/10);
     var art = REWARDS[(n - 1) % REWARDS.length];
     $("partyArt").src = ART + artPath(art);
@@ -1561,12 +1576,64 @@ function human(n){
       var go = function(){ try{ v.play(); }catch(e){} };
       go(); setTimeout(go, 500);
     }catch(e){}
-  }
+  };
   $("partyGo").onclick = function(){
     $("party").hidden = true;
     if(stopParty){ try{ stopParty(); }catch(e){} stopParty = null; }
     try{ var v = $("partyDance"); v.pause(); v.classList.remove("on"); }catch(e){}
   };
+  /* Walks her whole daily run without touching the library: every approval
+     from nothing to the full archive, checking the reward lands on each tenth
+     and only once, that the artwork behind it exists, and that the dial and
+     the counter never disagree with each other. */
+  window.__ootoFlowCheck = function(total){
+    var keep = {total:prog.total, approved:prog.approved, party:partyAt()};
+    var fired = [], realCelebrate = celebrate, bad = [];
+    celebrate = function(c){ fired.push(c); };
+    try{
+      prog.total = total || keep.total || 240;
+      prog.approved = 0; setPartyAt(0);
+      for(var i = 1; i <= prog.total; i++){
+        bumpProgress(1);
+        var into = prog.approved % 10;
+        if($("pillNum").textContent !== into + " / 10")
+          bad.push("counter says " + $("pillNum").textContent + " at " + prog.approved);
+        if($("gPct").textContent !== Math.round(prog.approved/prog.total*100) + "%")
+          bad.push("dial says " + $("gPct").textContent + " at " + prog.approved);
+      }
+      /* going back down must not hand out a reward she already has */
+      var before = fired.length;
+      bumpProgress(-1); bumpProgress(1);
+      if(fired.length !== before) bad.push("undo and redo handed out a second reward");
+    } finally {
+      celebrate = realCelebrate;
+      prog.total = keep.total; prog.approved = keep.approved; setPartyAt(keep.party);
+      paintGauge();
+    }
+    var want = [], k;
+    for(k = 10; k <= (total || keep.total || 240); k += 10) want.push(k);
+    var missed = want.filter(function(v){ return fired.indexOf(v) < 0; });
+    var extra = fired.filter(function(v){ return want.indexOf(v) < 0; });
+    var marksNeeded = want.length;
+    return {rewards:fired.length, expected:want.length, missed:missed, extra:extra,
+            marksOnHand:REWARDS.length, enoughMarks:REWARDS.length >= marksNeeded,
+            repeatedMark:marksNeeded > REWARDS.length,
+            leftOver:(total || keep.total || 240) % 10,
+            problems:bad.slice(0, 6)};
+  };
+  /* Every piece of art the run can reach, fetched the way her phone would. */
+  window.__ootoArtCheck = function(){
+    var urls = REWARDS.map(function(f){ return ART + artPath(f); })
+      .concat(NOTE_ART.map(function(a){ return ART + artPath(a.f); }))
+      .concat([ART + "anim/dancer-lg.mp4", ART + "anim/dancer-sm.mp4"]);
+    return Promise.all(urls.map(function(u){
+      return fetch(u, {method:"GET"}).then(function(r){ return {u:u, s:r.status}; })
+                                     .catch(function(){ return {u:u, s:0}; });
+    })).then(function(rows){
+      return {checked:rows.length, missing:rows.filter(function(r){ return r.s !== 200; })};
+    });
+  };
+
   function leftIn(s){ return Math.max(0, (s.count || 0) - (s.approved || 0)); }
 
   $("gGo").onclick = function(){
