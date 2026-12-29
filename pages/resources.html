@@ -1169,9 +1169,9 @@ function human(n){
     try{ localStorage.setItem(BAG, JSON.stringify(bag)); }catch(e){}
     return allNotes[pick];
   }
-  var ONE_SHEET = 20;    /* px. Above this one sheet reads well on its own. */
+  var ONE_SHEET = 21;    /* px. Above this one sheet reads well on its own. */
   var OVERLAP = 0.25;    /* how far the next sheet tucks under the one above */
-  var BLEED = 1.2;       /* how far the art may run past the screen edge */
+  var MAX_BLEED = 1.5;   /* how far the art may run past the screen edge */
 
   /* Break it where he would have: on a word, as near the middle as the words
      allow. Running out of room mid-sentence is what actually happens on a
@@ -1193,11 +1193,16 @@ function human(n){
     return out.filter(function(t){ return t.length; });
   }
 
-  /* How big one sheet can be when n of them share the screen. The art runs a
-     little past the screen edge so the paper, not the octopus, fills it. */
+  /* How big one sheet can be when n of them share the screen. It grows until
+     one of three things stops it: the clear paper would get wider than the
+     screen (his words would be cut off), the stack would get taller than the
+     screen, or the art would run so far past the edge that the octopus is
+     gone. The last is why MAX_BLEED exists. */
   function sheetBox(art, n){
-    var h = (window.innerHeight - 24) / (n - OVERLAP * (n - 1));
-    var w = Math.min((window.innerWidth - 24) * BLEED, 560, h / art.r);
+    var clear = (100 - art.p[0] - art.p[2]) / 100;
+    var room = window.innerWidth - 20;
+    var w = Math.min(room / clear, room * MAX_BLEED, 900,
+                     ((window.innerHeight - 20) / (n - OVERLAP * (n - 1))) / art.r);
     return {w:w, h:w * art.r};
   }
   /* Shrink the writing until it sits inside the clear box, rather than
@@ -1211,7 +1216,7 @@ function human(n){
     ink.innerHTML = "";
     ink.appendChild(el("span", "", text));
     if(sign && NOTE_FROM) ink.appendChild(el("span", "sFrom", "\u2014 " + NOTE_FROM));
-    var hi = box.w * 0.085, lo = box.w * 0.02, best = lo, i, mid;
+    var hi = box.w * 0.13, lo = box.w * 0.02, best = lo, i, mid;
     for(i = 0; i < 18; i++){
       mid = (hi + lo) / 2;
       ink.style.fontSize = mid + "px"; ink.style.lineHeight = 1.5;
@@ -1220,6 +1225,21 @@ function human(n){
       } else hi = mid;
     }
     return best;
+  }
+  /* Fill the paper instead of floating in the middle of it. The size above
+     is as big as the words can go before they spill onto another line, which
+     usually leaves a gap at the bottom; this opens the lines up until they
+     reach it. Per sheet, because each one has its own slack. */
+  function fillSheet(node){
+    var ink = node.firstChild.firstChild;
+    var lo = 1.5, hi = 2.15, best = lo, i, mid;
+    for(i = 0; i < 12; i++){
+      mid = (lo + hi) / 2;
+      ink.style.lineHeight = mid;
+      if(ink.scrollHeight <= ink.clientHeight + 0.5){ best = mid; lo = mid; }
+      else hi = mid;
+    }
+    ink.style.lineHeight = best;
   }
   function newSheet(){
     var d = el("div", "sheet"), t = el("div", "sTilt");
@@ -1257,7 +1277,10 @@ function human(n){
       var common = Math.min.apply(null, sizes);
       best = {n:pieces.length, px:common};
       for(k = 0; k < s.childNodes.length; k++)
+        {
         s.childNodes[k].firstChild.firstChild.style.fontSize = common + "px";
+        fillSheet(s.childNodes[k]);
+      }
       lastArt = arts[0];
       if(common >= ONE_SHEET) break;    /* one sheet was enough */
     }
