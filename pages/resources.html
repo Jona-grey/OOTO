@@ -899,9 +899,22 @@ function human(n){
     return b;
   }
 
+  /* Where she was on the folder screen before she opened one, so that coming
+     back puts her where she left off instead of at the top. */
+  var shelfAt = 0;
+  function scrollNow(){
+    return window.pageYOffset ||
+           (document.scrollingElement || document.documentElement).scrollTop || 0;
+  }
+  function scrollTo_(y){
+    window.scrollTo(0, y);
+    var se = document.scrollingElement || document.documentElement;
+    if(se) se.scrollTop = y;          /* in a frame the window may not be the scroller */
+  }
+
   function drawShelf(){
     say("shStat", "Counting\u2026");
-    get("action=shelf").then(function(r){
+    return get("action=shelf").then(function(r){
       if(!r.ok) throw new Error(r.error || "no");
       /* An older backend does not know this request and answers something else
          entirely. Rather than draw an empty shelf, hand the page back to the
@@ -941,6 +954,7 @@ function human(n){
   }
 
   function openFolder(name, art){
+    shelfAt = scrollNow();
     state.folder = name;
     $("shelfScreen").hidden = true;
     $("folderScreen").hidden = false;
@@ -951,7 +965,7 @@ function human(n){
     if(src){ mk.src = ART + artPath(src); mk.hidden = false; mk.onerror = function(){ mk.hidden = true; }; }
     else { mk.hidden = true; }
     $("fdRenameBox").hidden = true;
-    window.scrollTo(0, 0);
+    scrollTo_(0);
     drawOrder();
     drawFolder();
     drawDupes();
@@ -1203,10 +1217,18 @@ function human(n){
   };
 
   $("fdBack").onclick = function(){
+    var back = shelfAt;
     $("folderScreen").hidden = true;
     $("shelfScreen").hidden = false;
-    window.scrollTo(0, 0);
-    drawShelf();
+    scrollTo_(back);                 /* straight away, so there is no jump to the top */
+    /* The tiles are redrawn from the server, so the page is briefly short and
+       the browser clamps the position. Put it back once they are in. */
+    var p = drawShelf();
+    function settle(){ scrollTo_(back); }
+    if(p && p.then) p.then(settle, settle);
+    requestAnimationFrame(settle);
+    setTimeout(settle, 60);
+    setTimeout(settle, 260);
   };
 
   /* ---------------- search ---------------- */
