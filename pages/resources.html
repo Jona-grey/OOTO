@@ -1276,14 +1276,27 @@ function human(n){
   function renderOn(text, n){
     var s = $("sticky"), pieces = splitNote(text, n);
     if(pieces.length < n) return null;
-    /* a different drawing per sheet, and not the one shown last time */
-    var arts = [], avoid = n === 1 ? lastArt : -1, k;
+    /* Pick the drawing by how his words land on it, not at random. The
+       octopus covers a different amount of each sheet - the roomiest has
+       half again the clear paper of the tightest - so the same note can
+       come out a third smaller just by landing on the wrong one. Every
+       drawing that keeps the writing within a hair of the best is still
+       fair game, so she keeps the variety; the ones that would shrink it
+       are dropped. */
+    var arts = [], k;
+    var sized = NOTE_ART.map(function(art, i){
+      return {i:i, px:fitSheet(s.childNodes[0] || (s.appendChild(newSheet()), s.childNodes[0]),
+                               pieces[0], art, sheetBox(art, pieces.length), pieces.length === 1)};
+    });
     for(k = 0; k < pieces.length; k++){
-      var pool = [], j;
-      for(j = 0; j < NOTE_ART.length; j++)
-        if(j !== avoid && arts.indexOf(j) < 0) pool.push(j);
-      if(!pool.length) pool = [k % NOTE_ART.length];
-      arts.push(pool[Math.floor(Math.random() * pool.length)]);
+      var room = sized.filter(function(x){ return arts.indexOf(x.i) < 0; });
+      var top = Math.max.apply(null, room.map(function(x){ return x.px; }));
+      var good = room.filter(function(x){ return x.px >= top * 0.92; });
+      if(k === 0 && good.length > 1)
+        good = good.filter(function(x){ return x.i !== lastArt; }) .length
+             ? good.filter(function(x){ return x.i !== lastArt; }) : good;
+      if(!good.length) good = room.length ? room : sized;
+      arts.push(good[Math.floor(Math.random() * good.length)].i);
     }
     while(s.childNodes.length < pieces.length) s.appendChild(newSheet());
     while(s.childNodes.length > pieces.length) s.removeChild(s.lastChild);
