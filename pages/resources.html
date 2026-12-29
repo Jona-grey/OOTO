@@ -1356,6 +1356,35 @@ function human(n){
     })();
   }
 
+  /* Runs notes through the real layout at whatever size the screen is now and
+     reports any that do not fit, so his whole set can be checked after a
+     change instead of spot-checking a few. Measuring needs the note on screen,
+     so it is put up and taken down again without being shown. */
+  window.__ootoNoteCheck = function(list){
+    var sc = $("scrim"), wasHidden = sc.hidden, vis = sc.style.visibility;
+    sc.style.visibility = "hidden"; sc.hidden = false;
+    var out = {screen:window.innerWidth + "x" + window.innerHeight,
+               checked:0, oneSheet:0, twoSheets:0, smallest:999, fails:[]};
+    try{
+      (list || allNotes.map(function(n){ return n.q; })).forEach(function(q){
+        var r = layoutNote(q);
+        out.checked++;
+        if(r.n > 1) out.twoSheets++; else out.oneSheet++;
+        if(r.px < out.smallest) out.smallest = Math.round(r.px * 10) / 10;
+        var spill = [].slice.call(sc.querySelectorAll(".sInk")).some(function(e){
+          return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1;
+        });
+        var tall = $("sticky").getBoundingClientRect().height > window.innerHeight;
+        if(spill || tall || r.px < 14)
+          out.fails.push({note:q.slice(0, 44), px:Math.round(r.px * 10) / 10,
+                          sheets:r.n, spill:spill, tooTall:tall});
+      });
+    } finally {
+      sc.hidden = wasHidden; sc.style.visibility = vis;
+    }
+    return out;
+  };
+
   var noteTimer = null, noteGone = null, noteOpen = null;
   function closeNote(){
     clearTimeout(noteTimer); clearTimeout(noteGone);
