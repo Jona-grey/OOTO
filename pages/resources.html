@@ -1498,6 +1498,11 @@ function human(n){
     layoutNote(note.q);
     /* if her handwriting had not arrived yet, lay it out again once it has */
     if(!handReady) handArrives.then(function(){ if(noteOpen === note) layoutNote(note.q); });
+    /* and again on a plain timer, because this has to be right on her phone
+       whatever the font machinery does there. The note is still sliding in,
+       so she sees none of it. */
+    setTimeout(function(){ if(noteOpen === note) layoutNote(note.q); }, 450);
+    setTimeout(function(){ if(noteOpen === note) layoutNote(note.q); }, 1400);
     offerVoice(note);
     sc.classList.remove("on");
     /* a beat on its own so a second approval replays the arrival rather than
