@@ -71,8 +71,11 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 /* the reward */
 #party[hidden]{display:none}
 #party{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
-  background:rgba(11,11,11,.93);padding:24px;text-align:center}
+  background:#0B0B0B;padding:24px;text-align:center}
 #party .pCard{max-width:380px;display:flex;flex-direction:column;align-items:center;gap:14px}
+/* The clip is matted to #0B0B0B to match this screen exactly, so it has no edge. */
+#party video{width:226px;height:226px;display:none;background:#0B0B0B;border-radius:4px}
+#party video.on{display:block}
 #party h3{margin:0;font-size:30px;font-weight:800;color:#fff;letter-spacing:-.01em}
 #party p{margin:0;font-size:16px;color:rgba(255,255,255,.72);line-height:1.5}
 #party img{width:190px;height:190px;object-fit:contain;
@@ -254,6 +257,7 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
 <div id="party" hidden>
   <canvas id="partyCanvas"></canvas>
   <div class="pCard">
+    <video id="partyDance" muted loop playsinline preload="none"></video>
     <img id="partyArt" src="" alt="">
     <h3 id="partyTitle">Great job</h3>
     <p id="partyLine"></p>
@@ -1094,10 +1098,20 @@ function human(n){
       " of your artwork, and " + (prog.total - prog.approved) + " to go.";
     $("party").hidden = false;
     try{ stopParty = fireworks($("partyCanvas")); }catch(e){ stopParty = null; }
+    /* Only fetched when she actually earns one, never on page load. The mark
+       carries the screen on its own if the clip will not play. */
+    try{
+      var v = $("partyDance");
+      if(!v.src) v.src = ART + "anim/dancer-lg.mp4";
+      v.addEventListener("playing", function(){ v.classList.add("on"); }, {once:true});
+      var go = function(){ try{ v.play(); }catch(e){} };
+      go(); setTimeout(go, 500);
+    }catch(e){}
   }
   $("partyGo").onclick = function(){
     $("party").hidden = true;
     if(stopParty){ try{ stopParty(); }catch(e){} stopParty = null; }
+    try{ var v = $("partyDance"); v.pause(); v.classList.remove("on"); }catch(e){}
   };
   $("gGo").onclick = function(){
     /* drop her into whichever folder still has the most left to approve */
