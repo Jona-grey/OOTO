@@ -72,16 +72,20 @@ input:focus,textarea:focus{outline:2px solid var(--red);border-color:var(--red)}
    Slides in, sits, goes on its own. She never has to tap it, so it can fire
    on every approval without costing her anything. Tap dismisses it early.
    If the artwork is missing the paper look underneath still reads. */
-#sticky{position:fixed;top:12px;right:12px;z-index:280;width:232px;max-width:calc(100vw - 24px);
-  padding:22px 20px 24px;border-radius:2px;cursor:pointer;
-  background:#FFF3B0;box-shadow:0 10px 26px rgba(0,0,0,.26);
-  background-size:100% 100%;background-repeat:no-repeat;
-  font-size:16px;line-height:1.45;color:#2A2415;
+/* The paper sits in a different place inside each of the three drawings, so
+   the padding is set per drawing in script rather than here. */
+#sticky{position:fixed;top:10px;right:8px;z-index:280;width:250px;
+  max-width:calc(100vw - 16px);cursor:pointer;
+  display:flex;flex-direction:column;justify-content:center;
+  background-size:100% 100%;background-repeat:no-repeat;background-position:center;
+  font-size:15.5px;line-height:1.4;color:#1B1A17;
   transform:translateX(130%) rotate(2.5deg);opacity:0;
   transition:transform .42s cubic-bezier(.2,.9,.3,1),opacity .42s;
-  pointer-events:none}
-#sticky.on{transform:translateX(0) rotate(-1.8deg);opacity:1;pointer-events:auto}
-#sticky .sFrom{display:block;margin-top:10px;font-size:13px;color:#6B5E33;letter-spacing:.04em}
+  pointer-events:none;filter:drop-shadow(0 10px 22px rgba(0,0,0,.3))}
+#sticky.on{transform:translateX(0) rotate(-1.5deg);opacity:1;pointer-events:auto}
+#sticky .sFrom{display:block;margin-top:8px;font-size:12.5px;color:#7A736A;letter-spacing:.04em}
+#sticky.long{font-size:14px;line-height:1.34}
+@media (max-width:420px){ #sticky{width:224px;font-size:14.5px} }
 /* hearts burst out from behind the note, so this sits under it */
 #stickyFx{position:fixed;top:0;right:0;z-index:279;pointer-events:none;
   width:380px;height:420px;max-width:100vw}
@@ -1045,29 +1049,83 @@ function human(n){
 
   /* ---------------- the notes from Jona ----------------
 
-     Add lines to NOTES and they start appearing. Leave it empty and nothing
-     shows at all, which is how it ships until the real notes land.
+     366 of them, one per calendar date. They come from the backend, not
+     from this repo, because this repo is public. His words, not touched.
+     Two different moments:
 
-     They come out of a shuffled bag rather than at random, so she sees every
-     one before any of them comes round again. The bag is kept on the device;
-     if that is lost it just reshuffles, which costs nothing. */
-  var NOTES = [
-    /* Jona's notes go here, one per line, in quotes with a comma after.
-       Example:   "That one was always going to be in the book.", */
+       on open      today's note, whatever it is. This is the one that can be
+                    a birthday, an anniversary, or one of the explicit ones.
+                    A note is spent by being read, not by its date going past,
+                    so if she does not open the app that day nothing is lost.
+       on approval  one of the 272 that are neither dated nor explicit.
+
+     Which note she has seen lives on the server, because a note read once
+     should stay read even when the phone clears its storage. */
+  var NOTE_FROM = "Jona";
+  /* f  the file
+     r  its height as a fraction of its width, so the paper never distorts
+     p  where the white paper sits inside it, as percentages: left top right bottom.
+        Measured off the artwork, not guessed. */
+  var NOTE_ART = [
+    {f:"notes/note1.webp", r:553/560, p:[24, 38, 16, 15]},
+    {f:"notes/note2.webp", r:632/560, p:[11, 22, 18, 15]},
+    {f:"notes/note3.webp", r:610/560, p:[11, 23, 19, 11]}
   ];
-  var NOTE_FROM = "Jona";                       /* the line under the note */
-  var STICKY_ART = "anim/sticky.png";           /* his artwork, when it lands */
-  var BAG = "ooto_note_bag_v1";
+  var BAG = "ooto_note_bag_v2";
+  var SEEN_LOCAL = "ooto_notes_seen_v1";        /* a copy, in case the server is slow */
+  var allNotes = [], seenDays = [], lastArt = -1;
 
+  function loadNotes(){
+    try{ seenDays = JSON.parse(localStorage.getItem(SEEN_LOCAL) || "[]") || []; }catch(e){ seenDays = []; }
+    return get("action=notes").then(function(r){
+      if(!r || !r.ok) return;
+      /* [day, text, flags] where flags 1 = tied to a date, 2 = explicit */
+      allNotes = (r.notes || []).map(function(n){
+        return {d:n[0], q:n[1], sp:(n[2] & 1) === 1, x:(n[2] & 2) === 2};
+      });
+      if(r.seen) seenDays = r.seen;
+      try{ localStorage.setItem(SEEN_LOCAL, JSON.stringify(seenDays)); }catch(e){}
+    }).catch(function(){});
+  }
+  function markSeen(day){
+    if(seenDays.indexOf(day) < 0) seenDays.push(day);
+    try{ localStorage.setItem(SEEN_LOCAL, JSON.stringify(seenDays)); }catch(e){}
+    post({kind:"noteseen", day:day}).catch(function(){});
+  }
+
+  /* day of the year, counting Feb 29 so the file's own numbering lines up */
+  function dayOfYear(){
+    var now = new Date();
+    var start = new Date(now.getFullYear(), 0, 0);
+    return Math.floor((now - start) / 86400000);
+  }
+  function todaysNote(){
+    if(!allNotes.length) return null;
+    var want = dayOfYear();
+    for(var i = 0; i < allNotes.length; i++){
+      if(allNotes[i].d === want) return allNotes[i];
+    }
+    return null;
+  }
+
+  /* the approval pool: nothing dated, nothing explicit */
+  function poolNotes(){
+    var out = [];
+    for(var i = 0; i < allNotes.length; i++){
+      var n = allNotes[i];
+      if(!n.sp && !n.x) out.push(i);
+    }
+    return out;
+  }
   function nextNote(){
-    if(!NOTES.length) return null;
+    var pool = poolNotes();
+    if(!pool.length) return null;
     var bag = [];
     try{ bag = JSON.parse(localStorage.getItem(BAG) || "[]"); }catch(e){ bag = []; }
     if(!Array.isArray(bag)) bag = [];
-    /* drop anything that no longer exists, so editing the list cannot break it */
-    bag = bag.filter(function(i){ return typeof i === "number" && i >= 0 && i < NOTES.length; });
+    bag = bag.filter(function(i){ return pool.indexOf(i) > -1; });
     if(!bag.length){
-      for(var i = 0; i < NOTES.length; i++) bag.push(i);
+      bag = pool.slice();
       for(var j = bag.length - 1; j > 0; j--){
         var k = Math.floor(Math.random() * (j + 1));
         var t = bag[j]; bag[j] = bag[k]; bag[k] = t;
@@ -1075,7 +1133,14 @@ function human(n){
     }
     var pick = bag.pop();
     try{ localStorage.setItem(BAG, JSON.stringify(bag)); }catch(e){}
-    return NOTES[pick];
+    return allNotes[pick];
+  }
+  /* never the same paper twice running */
+  function nextArt(){
+    var i = Math.floor(Math.random() * NOTE_ART.length);
+    if(i === lastArt) i = (i + 1) % NOTE_ART.length;
+    lastArt = i;
+    return NOTE_ART[i];
   }
 
   /* Hearts burst out from behind the note as it lands. Drawn rather than
@@ -1143,24 +1208,42 @@ function human(n){
   }
 
   var noteTimer = null, noteGone = null;
-  function showNote(){
-    var text = nextNote();
-    if(!text) return;                           /* no notes yet: stay quiet */
+  function paintNote(note, hold){
+    if(!note) return;
     var s = $("sticky");
     clearTimeout(noteTimer); clearTimeout(noteGone);
     s.innerHTML = "";
-    s.appendChild(document.createTextNode(text));
-    if(NOTE_FROM){
-      var f = el("span", "sFrom", "\u2014 " + NOTE_FROM);
-      s.appendChild(f);
-    }
-    if(STICKY_ART) s.style.backgroundImage = "url(" + ART + artPath(STICKY_ART) + ")";
+    s.appendChild(document.createTextNode(note.q));
+    if(NOTE_FROM) s.appendChild(el("span", "sFrom", "\u2014 " + NOTE_FROM));
+
+    var art = nextArt();
+    s.style.backgroundImage = "url(" + ART + artPath(art.f) + ")";
+    /* the paper is a different shape and sits in a different spot on each
+       drawing, so the box and its padding follow the drawing */
+    var w = s.offsetWidth || 250;
+    s.style.height = Math.round(w * art.r) + "px";
+    s.style.padding = art.p[1] + "% " + art.p[2] + "% " + art.p[3] + "% " + art.p[0] + "%";
+    /* his longest notes run to 180 characters; shrink rather than overflow */
+    s.classList.toggle("long", String(note.q).length > 105);
     s.classList.remove("on");
     /* a beat on its own so a second approval restarts the slide rather than
        leaving the note sitting still */
     noteTimer = setTimeout(function(){ s.classList.add("on"); burstHearts(); }, 40);
-    noteGone  = setTimeout(function(){ s.classList.remove("on"); }, 4600);
+    noteGone  = setTimeout(function(){ s.classList.remove("on"); }, hold || 4600);
   }
+  /* on approval: one of the 272, never dated, never explicit */
+  function showNote(){ paintNote(nextNote()); }
+
+  /* on open: today's note, whatever it happens to be. Longer on screen,
+     because this is the one that can be her birthday. */
+  function showTodaysNote(){
+    var n = todaysNote();
+    if(!n) return;
+    if(seenDays.indexOf(n.d) > -1) return;      /* already read today's */
+    markSeen(n.d);
+    setTimeout(function(){ paintNote(n, n.sp ? 11000 : 8000); }, 900);
+  }
+
   $("sticky").onclick = function(){
     clearTimeout(noteGone);
     $("sticky").classList.remove("on");
@@ -1726,7 +1809,11 @@ function human(n){
     $("shQ").value = ""; $("shResults").hidden = true; $("shBody").hidden = false; say("shQStat", "");
   };
 
-  function boot(){ drawShelf(); loadProgress(); }
+  function boot(){
+    drawShelf();
+    loadProgress();
+    loadNotes().then(showTodaysNote);
+  }
   (window.OOTO_LOADERS = window.OOTO_LOADERS || []).push(boot);
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
